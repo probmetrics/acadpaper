@@ -11,8 +11,8 @@ jobs:
     name: Hygiene & LyX Structural Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Check repository hygiene (public scope)
@@ -23,10 +23,10 @@ jobs:
           python tests/audit_lyx_struct.py templates/lyx/paper_pdflatex.lyx --require-relative-widths --forbid-ert --expected-format 544
 
   linux-xelatex-9variants:
-    name: Linux XeLaTeX 9 Variants (Fandol Fallback)
+    name: Linux XeLaTeX 9 Variants (Yinshui) & Real Templates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: zauguin/install-texlive@v4
         with:
           packages: >
@@ -40,7 +40,8 @@ jobs:
             collection-bibtexextra
             libertinus-fonts
             libertinus-otf
-            fandol
+            yinshui
+            caption
             biblatex-gb7714-2015
             biber
             siunitx
@@ -53,8 +54,7 @@ jobs:
             tabulary
             footmisc
             placeins
-            subcaption
-      - name: Verify 9 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Fandol fallback)
+      - name: Verify 9 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Yinshui)
         env:
           TEXINPUTS: "${{ github.workspace }}/tex/latex/acadpaper:"
         run: |
@@ -73,14 +73,14 @@ jobs:
               p = Path(td) / f"{lay}_{orn}.tex"
               p.write_text(
                 "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
-                f"\\usepackage[layout={lay},ornament={orn},cjkfont=fandol,font=libertinus,bib=none]{{acadpaper}}\n"
+                f"\\usepackage[layout={lay},ornament={orn},cjkfont=yinshui,font=libertinus,bib=none]{{acadpaper}}\n"
                 "\\begin{document}\\title{CI Smoke}\\author{Author}\\date{}\\maketitle\n"
                 "\\begin{abstract}Abstract.\\end{abstract}\\section{引言}正文。\\end{document}\n",
                 encoding="utf-8",
               )
               for _ in range(2):
-                subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td, check=True)
-          # Real XeLaTeX starter template (cjkfont=auto Fandol fallback + GB/T 7714-2015 biblatex + Biber)
+                subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", p.name], cwd=td, check=True)
+          # Real XeLaTeX starter template (cjkfont=auto Yinshui + GB/T 7714-2015 biblatex + Biber)
           with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             shutil.copy2(root / "templates/latex/paper_xelatex.tex", td_p / "paper_xelatex.tex")
@@ -105,7 +105,7 @@ jobs:
     name: Windows pdfLaTeX 9 Variants (Windows Fontset) & Fandol Reject
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: zauguin/install-texlive@v4
         with:
           packages: >
@@ -166,8 +166,10 @@ jobs:
               "\\begin{document}x\\end{document}\n",
               encoding="utf-8",
             )
-            r = subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td)
+            r = subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", p.name], cwd=td, capture_output=True, text=True)
+            out = (r.stdout or "") + (r.stderr or "")
             assert r.returncode != 0, "Expected pdflatex + fandol to fail!"
+            assert "acadpaper" in out.lower() and "fandol" in out.lower(), f"Unexpected failure output:\n{out[-800:]}"
 
           # Check whether Windows system SimSun font is installed on this runner before running cjkfont=windows matrix
           win_fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
@@ -192,6 +194,6 @@ jobs:
                 encoding="utf-8",
               )
               for _ in range(2):
-                subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td, check=True)
+                subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", p.name], cwd=td, check=True)
           print("Windows pdfLaTeX 9-variant + Fandol reject PASS")
           PY
