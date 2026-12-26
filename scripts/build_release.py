@@ -93,7 +93,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
             (REPO_ROOT / "LICENSE", "doc/latex/acadpaper/LICENSE"),
             (REPO_ROOT / "CHANGELOG.md", "doc/latex/acadpaper/CHANGELOG.md"),
             (REPO_ROOT / "README.md", "doc/latex/acadpaper/README.md"),
-            (REPO_ROOT / "README_zh.md", "doc/latex/acadpaper/README_zh.md"),
+            (REPO_ROOT / "README_en.md", "doc/latex/acadpaper/README_en.md"),
             (REPO_ROOT / "docs" / "user-guide.md", "doc/latex/acadpaper/user-guide.md"),
             (REPO_ROOT / "docs" / "layouts.md", "doc/latex/acadpaper/layouts.md"),
             (REPO_ROOT / "docs" / "fonts.md", "doc/latex/acadpaper/fonts.md"),
@@ -115,7 +115,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
             for sf in sty_files:
                 _add_file(zf, sf, sf.name)
             _add_file(zf, REPO_ROOT / "LICENSE", "LICENSE")
-            _add_file(zf, REPO_ROOT / "README_zh.md", "README_zh.md")
+            _add_file(zf, REPO_ROOT / "README.md", "README.md")
             _add_file(zf, REPO_ROOT / "docs" / "user-guide.md", "user-guide.md")
         archives[f"latex_{eng}"] = zpath
 
