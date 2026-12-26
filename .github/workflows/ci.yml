@@ -102,7 +102,7 @@ jobs:
           PY
 
   windows-pdflatex-9variants:
-    name: Windows pdfLaTeX 9 Variants (Windows Fontset) & Fandol Reject
+    name: Windows pdfLaTeX 9 Variants (Yinshui) + Starter Biber & Fandol Reject
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -149,15 +149,16 @@ jobs:
             amsmath
             mathtools
             amsthm
-      - name: Verify Windows pdfLaTeX 9 variants (cjkfont=windows if system CJK fonts present) + explicit pdfLaTeX Fandol reject
+      - name: Verify Windows pdfLaTeX 9 variants (Yinshui) + starter template (Biber) + explicit Fandol reject
         shell: bash
         env:
           TEXINPUTS: "${{ github.workspace }}\\tex\\latex\\acadpaper;"
         run: |
           python - <<'PY'
-          import os, subprocess, tempfile
+          import shutil, subprocess, tempfile
           from pathlib import Path
-          # Negative check: pdflatex + cjkfont=fandol MUST be rejected on every Windows runner!
+          root = Path(".")
+          # 1. Negative check: pdflatex + cjkfont=fandol MUST be rejected on every runner!
           with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "reject_fandol.tex"
             p.write_text(
@@ -171,12 +172,7 @@ jobs:
             assert r.returncode != 0, "Expected pdflatex + fandol to fail!"
             assert "acadpaper" in out.lower() and "fandol" in out.lower(), f"Unexpected failure output:\n{out[-800:]}"
 
-          # Check whether Windows system SimSun font is installed on this runner before running cjkfont=windows matrix
-          win_fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
-          if not ((win_fonts / "simsun.ttc").is_file() or (win_fonts / "simsun.ttf").is_file()):
-            print("Windows runner lacks system SimSun CJK font; skipping positive windows-fontset matrix honestly (Fandol reject passed).")
-            raise SystemExit(0)
-
+          # 2. All 9 layout/ornament variants under Windows pdfLaTeX + TeX Live 2026 Yinshui
           variants = [
             ("classic","minimal"),("classic","refined"),("minimal","minimal"),
             ("oxford","minimal"),("oxford","refined"),
@@ -188,12 +184,22 @@ jobs:
               p = Path(td) / f"{lay}_{orn}.tex"
               p.write_text(
                 "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
-                f"\\usepackage[layout={lay},ornament={orn},cjkfont=windows,font=libertinus,bib=none]{{acadpaper}}\n"
+                f"\\usepackage[layout={lay},ornament={orn},cjkfont=yinshui,font=libertinus,bib=none]{{acadpaper}}\n"
                 "\\begin{document}\\title{CI Win pdfLaTeX}\\author{Author}\\date{}\\maketitle\n"
                 "\\begin{abstract}Abstract.\\end{abstract}\\section{引言}正文。\\end{document}\n",
                 encoding="utf-8",
               )
               for _ in range(2):
                 subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", p.name], cwd=td, check=True)
-          print("Windows pdfLaTeX 9-variant + Fandol reject PASS")
+
+          # 3. Real pdfLaTeX starter template (cjkfont=auto -> Yinshui + GB/T 7714-2015 biblatex + Biber)
+          with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            shutil.copy2(root / "templates/latex/paper_pdflatex.tex", td_p / "paper_pdflatex.tex")
+            shutil.copy2(root / "templates/latex/refs.bib", td_p / "refs.bib")
+            subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_pdflatex.tex"], cwd=td, check=True)
+            subprocess.run(["biber", "paper_pdflatex"], cwd=td, check=True)
+            for _ in range(2):
+              subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_pdflatex.tex"], cwd=td, check=True)
+          print("Windows pdfLaTeX 9-variant + starter Biber + Fandol reject PASS")
           PY
