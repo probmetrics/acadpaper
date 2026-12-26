@@ -1,0 +1,152 @@
+#LyX 2.3 created this file. For more info see http://www.lyx.org/
+\lyxformat 544
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass ctex-article
+\begin_preamble
+% M1 fixture: LyX post-preamble biblatex + Biber (lyx=true follows LyX!)
+\usepackage[lyx,layout=oxford,ornament=auto,cjkfont=auto,font=libertinus]{acadpaper}
+\acadsetup{
+  shorttitle = {LyX 后置 biblatex 文献测试},
+  keywords   = {biblatex；Biber；后置挂载}
+}
+\end_preamble
+\options UTF8,fontset=none
+\use_default_options true
+\begin_modules
+theorems-ams-bytype
+theorems-ams-extended-bytype
+\end_modules
+\maintain_unincluded_children false
+\language chinese-simplified
+\language_package default
+\inputencoding utf8-plain
+\fontencoding global
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts true
+\font_sc false
+\font_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format pdf4
+\output_sync 0
+\bibtex_command biber
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref false
+\papersize a4paper
+\use_geometry false
+\use_package amsmath 0
+\use_package amssymb 0
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 0
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_options backend=biber
+\biblatex_bibstyle authoryear
+\biblatex_citestyle authoryear
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\end_header
+
+\begin_body
+
+\begin_layout Title
+LyX 后置 biblatex 与 Biber 文献适配验证
+\end_layout
+
+\begin_layout Author
+测试作者
+\end_layout
+
+\begin_layout Date
+2026年12月
+\end_layout
+
+\begin_layout Abstract
+本样例验证 LyX 在用户导言区之后加载 biblatex 宏包时，acadpaper 能否通过 package/biblatex/after 钩子无冲突接管标题与分页设置。
+\end_layout
+
+\begin_layout Section
+文献引用检验
+\end_layout
+
+\begin_layout Standard
+参考既有定量决策研究
+\begin_inset CommandInset citation
+LatexCommand citep
+key "smith2021,chen2022a,chen2022b"
+literal "false"
+
+\end_inset
+
+以及
+\begin_inset CommandInset citation
+LatexCommand citet
+key "lin2020"
+literal "false"
+
+\end_inset
+
+和
+\begin_inset CommandInset citation
+LatexCommand citet
+key "zhao2024"
+literal "false"
+
+\end_inset
+
+的实证方法。
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "refs"
+options "bibtotoc"
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

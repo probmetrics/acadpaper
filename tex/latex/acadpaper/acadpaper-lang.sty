@@ -1,0 +1,70 @@
+%% ============================================================================
+%% acadpaper-lang.sty — Localization tokens (v1.0 zh + bilingual abstract)
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-lang}[2026/12/26 v1.0.0 Acadpaper Localization]
+
+% Chinese primary localization tokens
+\newcommand{\acad@str@abstract}{摘要}
+\newcommand{\acad@str@abstractspaced}{摘\hspace{1.0em}要}
+\newcommand{\acad@str@abstracttight}{摘\enspace 要}
+\newcommand{\acad@str@keywords}{关键词}
+\newcommand{\acad@str@jel}{JEL 分类号}
+\newcommand{\acad@str@msc}{MSC 2020}
+\newcommand{\acad@str@ccs}{CCS 分类}
+\newcommand{\acad@str@pacs}{PACS}
+\newcommand{\acad@str@classification}{中图分类号}
+\newcommand{\acad@str@documentcode}{文献标识码}
+\newcommand{\acad@str@note}{注}
+\newcommand{\acad@str@bibtitle}{参考文献}
+\newcommand{\acad@str@appendixprefix}{附录}
+\newcommand{\acad@str@continued}{（续）}
+\newcommand{\acad@str@step}{步骤}
+\newcommand{\acad@str@algorithm}{算法}
+\newcommand{\acad@str@table}{表}
+\newcommand{\acad@str@figure}{图}
+
+% Theorem family localized names (core + LyX extended AMS modules)
+\newcommand{\acad@str@assumption}{假设}
+\newcommand{\acad@str@theorem}{定理}
+\newcommand{\acad@str@proposition}{命题}
+\newcommand{\acad@str@lemma}{引理}
+\newcommand{\acad@str@corollary}{推论}
+\newcommand{\acad@str@definition}{定义}
+\newcommand{\acad@str@hypothesis}{假说}
+\newcommand{\acad@str@axiom}{公理}
+\newcommand{\acad@str@condition}{条件}
+\newcommand{\acad@str@conjecture}{猜想}
+\newcommand{\acad@str@claim}{断言}
+\newcommand{\acad@str@fact}{事实}
+\newcommand{\acad@str@notation}{记号}
+\newcommand{\acad@str@question}{问题}
+\newcommand{\acad@str@example}{例}
+\newcommand{\acad@str@remark}{注}
+\newcommand{\acad@str@proof}{证明}
+
+% Bilingual English abstract & caption tokens
+\newcommand{\acad@str@en@abstract}{Abstract}
+\newcommand{\acad@str@en@keywords}{Keywords}
+\newcommand{\acad@str@en@defaultclass}{Classification}
+\newcommand{\acad@str@en@table}{Table}
+\newcommand{\acad@str@en@figure}{Figure}
+\newcommand{\acad@str@blind}{【匿名隐去】}
+
+% Standard Chinese punctuation, unified half-width equation brackets & date formatting
+\newcommand{\acad@str@colon}{：}
+\newcommand{\acad@str@lparen}{(}
+\newcommand{\acad@str@rparen}{)}
+
+\newcommand{\acad@apply@zh@names}{%
+  \def\figurename{\acad@str@figure}%
+  \def\tablename{\acad@str@table}%
+  \def\refname{\acad@str@bibtitle}%
+  \def\proofname{\acad@str@proof}%
+  \def\today{\the\year 年\the\month 月\the\day 日}%
+}
+\AddToHook{begindocument/before}{\acad@apply@zh@names}
+% Defend Chinese localization tokens if babel or polyglossia hooks overwrite them at \begin{document}
+\AddToHook{begindocument/after}{\acad@apply@zh@names}
+
+\endinput

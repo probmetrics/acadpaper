@@ -1,0 +1,67 @@
+%% ============================================================================
+%% acadpaper-lyx.sty — Non-intrusive LyX 2.3/2.4 bridge
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-lyx}[2026/12/26 v1.0.0 Acadpaper LyX Bridge]
+
+% Localize standard & extended LyX AMS theorem module names cleanly without re-declaring environments.
+\newcommand{\acad@lyx@apply@thmnames}{%
+  \def\assumptionname{\acad@str@assumption}%
+  \def\theoremname{\acad@str@theorem}%
+  \def\propositionname{\acad@str@proposition}%
+  \def\lemmaname{\acad@str@lemma}%
+  \def\corollaryname{\acad@str@corollary}%
+  \def\definitionname{\acad@str@definition}%
+  \def\axiomname{\acad@str@axiom}%
+  \def\conditionname{\acad@str@condition}%
+  \def\conjecturename{\acad@str@conjecture}%
+  \def\claimname{\acad@str@claim}%
+  \def\factname{\acad@str@fact}%
+  \def\notationname{\acad@str@notation}%
+  \def\questionname{\acad@str@question}%
+  \def\examplename{\acad@str@example}%
+  \def\remarkname{\acad@str@remark}%
+  \def\proofname{\acad@str@proof}%
+}
+\AddToHook{begindocument/before}{\acad@lyx@apply@thmnames}
+\AddToHook{begindocument/after}{\acad@lyx@apply@thmnames}
+
+% Bind local AMS theorem style to ALREADY-DECLARED LyX environments via \AddToHook{env/<name>/begin},
+% isolating internal AMS style-name dependency (\th@plain / \th@definition / \th@remark) per environment!
+\newcommand{\acad@lyx@adapt@env}[2]{%
+  % #1 = environment name (e.g. thm, assumption), #2 = style group (asmp|thm|rem)
+  \ifcsdef{#1}{%
+    \csuse{acad@skin@wrapthm@#2}{#1}%
+    \AddToHook{env/#1/begin}{%
+      \letcs{\th@plain}{th@acad@style@#2}%
+      \letcs{\th@definition}{th@acad@style@#2}%
+      \letcs{\th@remark}{th@acad@style@#2}%
+    }%
+  }{}%
+  \ifcsdef{#1*}{%
+    \csuse{acad@skin@wrapthm@#2}{#1*}%
+    \AddToHook{env/#1*/begin}{%
+      \letcs{\th@plain}{th@acad@style@#2}%
+      \letcs{\th@definition}{th@acad@style@#2}%
+      \letcs{\th@remark}{th@acad@style@#2}%
+    }%
+  }{}%
+}
+
+% Run adaptation at begindocument/before so any late-declared environments are also seen,
+% while never re-declaring existing environments and never touching lyxalgorithm/algorithm/algorithm2e.
+\AddToHook{begindocument/before}{%
+  \@ifpackageloaded{amsthm}{}{%
+    \ifcsdef{thm}{%
+      \PackageWarning{acadpaper}{Theorem environment 'thm' was declared without amsthm under lyx=true; select 'Theorems (AMS, Numbered by Type)' in LyX Document -> Settings -> Modules}%
+    }{}%
+  }%
+  \forcsvlist{\acad@lyx@adapt@asmp}{assumption,axiom,condition}%
+  \forcsvlist{\acad@lyx@adapt@thm}{thm,prop,lem,cor,defn,conjecture,claim,fact}%
+  \forcsvlist{\acad@lyx@adapt@rem}{example,rem,notation,question}%
+}
+\newcommand{\acad@lyx@adapt@asmp}[1]{\acad@lyx@adapt@env{#1}{asmp}}
+\newcommand{\acad@lyx@adapt@thm}[1]{\acad@lyx@adapt@env{#1}{thm}}
+\newcommand{\acad@lyx@adapt@rem}[1]{\acad@lyx@adapt@env{#1}{rem}}
+
+\endinput

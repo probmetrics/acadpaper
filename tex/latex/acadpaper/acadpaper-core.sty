@@ -1,0 +1,474 @@
+%% ============================================================================
+%% acadpaper-core.sty — Ordered dependencies, geometry, ltmarks headers,
+%%                      math & pagination, safe full-span cross-references
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-core}[2026/12/26 v1.0.0 Acadpaper Core]
+
+%% -------------------- S3. Ordered dependency loading (respect pre-loaded packages!) --------------------
+\@ifpackageloaded{amsmath}{}{\RequirePackage{amsmath}}
+\@ifpackageloaded{mathtools}{}{\RequirePackage{mathtools}}
+\@ifpackageloaded{amsthm}{}{\RequirePackage{amsthm}}
+\@ifundefined{equation*@qed}{\expandafter\let\csname equation*@qed\endcsname\displaymath@qed}{}
+\@ifpackageloaded{mleftright}{}{\RequirePackage{mleftright}}
+\mleftright
+
+% Geometry MUST precede fancyhdr so \headwidth is exact.
+\@ifpackageloaded{geometry}{}{\RequirePackage{geometry}}
+\@ifpackageloaded{xcolor}{}{\RequirePackage{xcolor}}
+\@ifpackageloaded{graphicx}{}{\RequirePackage{graphicx}}
+\@ifpackageloaded{booktabs}{}{\RequirePackage{booktabs}}
+\@ifpackageloaded{tabularx}{}{\RequirePackage{tabularx}}
+\@ifpackageloaded{multirow}{}{\RequirePackage{multirow}}
+\@ifpackageloaded{array}{}{\RequirePackage{array}}
+\@ifpackageloaded{colortbl}{}{\RequirePackage{colortbl}}
+\@ifpackageloaded{placeins}{}{\RequirePackage{placeins}}
+\@ifpackageloaded{enumitem}{}{\RequirePackage{enumitem}}
+\@ifpackageloaded{fancyhdr}{}{\RequirePackage{fancyhdr}}
+\@ifpackageloaded{caption}{}{\RequirePackage{caption}}
+\@ifpackageloaded{footmisc}{}{\RequirePackage[hang,flushmargin]{footmisc}}
+\@ifpackageloaded{xurl}{}{\RequirePackage{xurl}}
+\@ifpackageloaded{refcount}{}{\RequirePackage{refcount}}
+\@ifpackageloaded{tcolorbox}{}{\RequirePackage[skins,breakable]{tcolorbox}}
+\tcbuselibrary{skins,breakable}
+
+% Subtle micro-typography (protrusion on both engines; font expansion on pdfLaTeX)
+\@ifpackageloaded{microtype}{}{%
+  \ifacad@xe
+    \RequirePackage[protrusion=true,expansion=false]{microtype}%
+  \else
+    \RequirePackage[protrusion=true,expansion=true]{microtype}%
+  \fi
+}
+% Discourage mid-word URL breaks inside xurl when slash/hyphen/dot breaks exist
+\def\UrlBigBreakPenalty{100}
+\def\UrlBreakPenalty{200}
+\setlength{\skip\footins}{13.5pt plus 4pt minus 2pt}
+
+%% -------------------- Page geometry (from active skin parameters) --------------------
+\ifnum\@ptsize=2\relax
+  \def\acad@eff@headheight{23pt}%
+\else
+  \def\acad@eff@headheight{22pt}%
+\fi
+
+\ifacad@runninghead
+  \geometry{
+    a4paper,
+    left       = \acad@skin@marginlr,
+    right      = \acad@skin@marginlr,
+    top        = \acad@skin@margintop,
+    bottom     = \acad@skin@marginbot,
+    headheight = \acad@eff@headheight,
+    headsep    = \acad@skin@headsep,
+    footskip   = \acad@skin@footskip
+  }
+\else
+  \geometry{
+    a4paper,
+    left       = \acad@skin@marginlr,
+    right      = \acad@skin@marginlr,
+    top        = \acad@skin@margintop,
+    bottom     = \acad@skin@marginbot,
+    footskip   = \acad@skin@footskip
+  }
+\fi
+
+%% -------------------- Body rhythm, pagination & math display spacing --------------------
+\linespread{\acad@skin@linespread}
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{0pt}
+\newdimen\acad@indent@body
+\acad@indent@body=2\ccwd\relax
+\AddToHook{begindocument/before}{%
+  \normalsize
+  \setlength{\parindent}{2\ccwd}%
+  \acad@indent@body=\parindent
+}
+% Public helper for referee-requested body line spacing (e.g., \acadSetBodySpread{1.5})
+\newcommand{\acadSetBodySpread}[1]{\linespread{#1}\selectfont}
+% Engine-adaptive optical subsection indent for Chinese opening parenthesis （:
+% - XeLaTeX (xeCJK quanjiao) already strips left whitespace on line-start （ -> exact body 2\ccwd;
+% - pdfLaTeX (CJK) retains ~0.48\ccwd left whitespace inside （ -> compensate on CJK grid.
+\ifacad@xe
+  \newcommand{\acad@indent@subsec}{\acad@indent@body}
+\else
+  \newcommand{\acad@indent@subsec}{\dimexpr\acad@indent@body - 0.48\ccwd\relax}
+\fi
+\setlength{\emergencystretch}{2.5em}
+\ifdefstring{\acad@opt@pagebreak}{strict}{%
+  \widowpenalty=10000
+  \clubpenalty=10000
+  \displaywidowpenalty=10000
+}{%
+  \widowpenalty=1500
+  \clubpenalty=1500
+  \displaywidowpenalty=2500
+}
+\raggedbottom
+
+\newif\ifacad@in@tightmath
+\def\acad@math@spread{1.06}
+\def\acad@text@spread{1.04}
+
+% Public user helpers for fine-tuning math / narrow-text environment leading
+\newcommand{\acadSetMathSpread}[1]{\def\acad@math@spread{#1}}
+\newcommand{\acadSetTextSpread}[1]{\def\acad@text@spread{#1}}
+
+\newcommand{\acad@tightmath@enter}{%
+  \ifacad@in@tightmath\else
+    \acad@in@tightmathtrue
+    \linespread{\acad@math@spread}\selectfont
+  \fi
+}
+\newcommand{\acad@hook@tightmath}[1]{%
+  \AddToHook{env/#1/begin}{\acad@tightmath@enter}%
+}
+\newcommand{\acad@hook@tighttext}[1]{%
+  \AddToHook{env/#1/begin}{\linespread{\acad@text@spread}\selectfont}%
+}
+\newcommand{\acadTightenMathEnv}[1]{\forcsvlist{\acad@hook@tightmath}{#1}}
+\newcommand{\acadTightenTextEnv}[1]{\forcsvlist{\acad@hook@tighttext}{#1}}
+
+% 1) Inner math sub-environments (already inside math mode -> safe to hook at env/#1/begin):
+\acadTightenMathEnv{%
+  array,matrix,pmatrix,bmatrix,Bmatrix,vmatrix,Vmatrix,smallmatrix,%
+  matrix*,pmatrix*,bmatrix*,Bmatrix*,vmatrix*,Vmatrix*,%
+  cases,cases*,dcases,dcases*,rcases,rcases*,drcases,drcases*,%
+  aligned,alignedat,gathered,lgathered,rgathered,multlined%
+}
+% 2) Top-level display math environments (align, align*, alignat*, xalignat*, xxalignat,
+%    flalign*, gather*, multline*, and split): NEVER alter \linespread BEFORE $$ (which would
+%    collapse the preceding Chinese paragraph!). Instead tighten \strutbox@ and display \baselineskip
+%    strictly INSIDE \spread@equation (after $$ has closed the preceding paragraph, while leaving
+%    \normalbaselineskip untouched so \intertext keeps full CJK body leading!).
+\newcommand{\acad@tight@strutbox}{%
+  \ifacad@in@tightmath\else
+    \acad@in@tightmathtrue
+    \begingroup
+      \dimen@=\acad@math@spread\dimexpr\f@baselineskip\relax
+      \setbox\strutbox\hbox{%
+        \vrule\@height.7\dimen@\@depth.3\dimen@\@width\z@}%
+      \reset@strutbox@
+    \endgroup
+    \baselineskip=\acad@math@spread\dimexpr\f@baselineskip\relax
+  \fi
+}
+\patchcmd{\spread@equation}{\reset@strutbox@}{\acad@tight@strutbox}{}{%
+  \PackageWarning{acadpaper}{Could not patch amsmath \string\spread@equation; top-level display math spacing may inherit body leading}%
+}
+\patchcmd{\insplit@}{\vbox\bgroup}{\vbox\bgroup\ifacad@in@tightmath\else\acad@tightmath@enter\reset@strutbox@\openup\jot\fi}{}{%
+  \PackageWarning{acadpaper}{Could not patch amsmath \string\insplit@}%
+}
+
+\AddToHook{begindocument/before}{%
+  \setlength{\abovedisplayskip}{\acad@skin@displayskip}%
+  \setlength{\belowdisplayskip}{\acad@skin@displayskip}%
+  \setlength{\abovedisplayshortskip}{\acad@skin@shortaboveskip}%
+  \setlength{\belowdisplayshortskip}{\acad@skin@shortbelowskip}%
+  \setlength{\jot}{3.5pt}%
+  % Decouple footnote leading from CJK body \linespread so each skin's \acad@skin@footnotesize
+  % renders at its true calibrated ~1.45-1.47x ratio (never double-stretched to >2.0x!).
+  \renewcommand{\footnotelayout}{\linespread{1.0}\selectfont}%
+  % Bottom-of-page footnotes follow Chinese publishing standard (clreq):
+  % baseline-aligned mark in a uniform 2.0em hanging box (in-text mark stays superscript!).
+  \renewcommand\@makefntext[1]{%
+    \linespread{1.0}\selectfont
+    \setlength{\parindent}{0pt}%
+    \ifx\@thefnmark\@empty
+      \noindent#1%
+    \else
+      \hangindent=1.85em\hangafter=1\noindent
+      \makebox[1.85em][l]{\normalfont\footnotesize\@thefnmark}#1%
+    \fi
+  }%
+  \begingroup
+    \footnotesize\linespread{1.0}\selectfont
+    \global\footnotesep=\ht\strutbox
+  \endgroup
+}
+\allowdisplaybreaks[1]
+
+%% -------------------- Opt-in zero-overhead package cooperation hooks --------------------
+% siunitx: decimal, parentheses SE, square-bracket [t/p-stat], & significance-star alignment
+\newif\ifacad@disable@siunitx
+\newcommand{\acadDisableSiunitxHook}{\acad@disable@siunitxtrue}
+\newcommand{\acad@configure@siunitx}{%
+  \ifacad@disable@siunitx\else
+    \IfPackageAtLeastTF{siunitx}{2021-05-01}{%
+      \sisetup{
+        mode                     = match,
+        reset-text-family        = false,
+        reset-text-series        = false,
+        reset-text-shape         = false,
+        propagate-math-font      = true,
+        input-symbols            = {()[]},
+        table-align-text-before  = false,
+        table-align-text-after   = false,
+        table-format             = {(}-1.3{)***},
+        group-digits             = false
+      }%
+    }{%
+      \sisetup{
+        detect-all,
+        input-symbols            = {()[]},
+        table-align-text-pre     = false,
+        table-align-text-post    = false,
+        table-space-text-pre     = {(},
+        table-space-text-post    = {)***},
+        group-digits             = false
+      }%
+    }%
+  \fi
+}
+\@ifpackageloaded{siunitx}{\acad@configure@siunitx}{%
+  \AddToHook{package/siunitx/after}{\acad@configure@siunitx}%
+}
+
+% Opt-in landscape support with upright visually bottom-centered landscape page number
+\ifacad@landscape
+  \@ifpackageloaded{pdflscape}{}{\RequirePackage{pdflscape}}
+\fi
+\newif\ifacad@in@landscape
+\AddToHook{shipout/background}{%
+  \ifacad@in@landscape
+    \put(\dimexpr\paperwidth - 13.5mm\relax, -0.5\paperheight){%
+      \makebox(0,0)[c]{\rotatebox{90}{\fontsize{9.2pt}{11pt}\selectfont\color{acadfurn}\thepage}}%
+    }%
+  \fi
+}
+\newenvironment{acadlandscape}{%
+  \@ifundefined{landscape}{%
+    \PackageError{acadpaper}{Environment 'acadlandscape' requires package 'pdflscape'}%
+      {Add 'landscape=true' to \string\usepackage[...]{acadpaper} or load \string\usepackage{pdflscape} in your preamble.}%
+  }{}%
+  \begin{landscape}%
+  \acad@in@landscapetrue
+  \pagestyle{empty}\thispagestyle{empty}%
+}{%
+  \end{landscape}%
+  \acad@in@landscapefalse
+}
+
+% Float placement hygiene
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\floatsep}{11pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10.5pt plus 2pt minus 2pt}
+
+%% -------------------- Native LaTeX2e ltmarks + \pdfsavepos Running Header Engine --------------------
+% Eliminates BOTH \leftmark (\botmark) bleed from bottom-of-page headings AND TeX async \pagetotal bugs!
+% How it works:
+%   1. Every numbered section, bibliography start, English abstract, and appendix section calls
+%      \acad@insert@headmark{<text>} which inserts a native ltmarks mark AND records its shipped (page, ypos).
+%   2. At header shipout on page P:
+%      - If the FIRST heading on page P actually landed at the top of page P's text block
+%        (ypos > texttop - 36pt, whether via \clearpage OR natural TeX page break), show \FirstMark{acadsec}.
+%      - Otherwise (top of page P continues previous section/bib), show \TopMark{acadsec}
+%        (falling back to \FirstMark{acadsec} only if \TopMark is empty).
+\NewMarkClass{acadsec}
+\newcounter{acad@hmarkid}
+\newdimen\acad@texttop@y
+
+\AddToHook{begindocument/before}{%
+  % Compute exact y-coordinate of top of text block from paper bottom (both XeTeX & pdfTeX use bottom-left origin!)
+  \acad@texttop@y=\dimexpr\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep\relax
+}
+
+% Called from .aux on pass 2+: records ONLY the FIRST heading that landed on physical page #1.
+\newcommand{\acad@reg@pgfirsty}[2]{%
+  \ifcsdef{acad@pgfirsty@#1}{}{%
+    \csgdef{acad@pgfirsty@#1}{#2}%
+  }%
+}
+% Records physical pages started by \acadappendix (\clearpage\appendix) so they never inherit main-text \TopMark
+\newcommand{\acad@reg@apxstartpg}[1]{\csgdef{acad@apxstartpg@#1}{1}}
+\newcommand{\acad@chk@pgfirsty}[2]{%
+  % Check at most ONCE per page (first heading on page #1) so multi-section pages never loop!
+  \ifcsdef{acad@chkseen@#1}{}{%
+    \csgdef{acad@chkseen@#1}{1}%
+    \ifcsdef{acad@pgfirsty@#1}{%
+      \edef\acad@chk@old{\csuse{acad@pgfirsty@#1}}%
+      \def\acad@chk@new{#2}%
+      \ifx\acad@chk@old\acad@chk@new\else
+        \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+      \fi
+    }{%
+      \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+    }%
+  }%
+}
+% enddocument/info runs right BEFORE LaTeX2e rereads \jobname.aux (enddocument/afteraux was too late!).
+\AddToHook{enddocument/info}{%
+  \let\acad@reg@pgfirsty\acad@chk@pgfirsty
+}
+
+\gdef\acad@lastsec{}
+\newcommand{\acad@insert@headmark}[1]{%
+  \begingroup
+  \let\label\@gobble
+  \let\index\@gobble
+  \let\glossary\@gobble
+  \protected@edef\acad@hmark@cmd{\endgroup\noexpand\gdef\noexpand\acad@lastsec{#1}\noexpand\InsertMark{acadsec}{#1}}%
+  \acad@hmark@cmd
+  \ifdefined\pdfsavepos
+    \pdfsavepos
+    \if@filesw
+      \write\@auxout{%
+        \string\ifdefined\string\acad@reg@pgfirsty
+          \string\acad@reg@pgfirsty{\the\value{page}}{\the\pdflastypos}%
+        \string\fi
+      }%
+    \fi
+  \fi
+}
+
+\newif\ifacad@pg@starts@newhead
+\newcommand{\acad@hdr@righttext}{%
+  \acad@pg@starts@newheadfalse
+  \edef\acad@curpg{\the\value{page}}%
+  % Appendix clearpage never inherits main-text \TopMark; also allow up to 43pt for 2-line top-of-page headings.
+  \ifcsdef{acad@apxstartpg@\acad@curpg}{%
+    \acad@pg@starts@newheadtrue
+  }{%
+    \ifcsdef{acad@pgfirsty@\acad@curpg}{%
+      \ifdim\csuse{acad@pgfirsty@\acad@curpg}sp>\dimexpr\acad@texttop@y - 43pt\relax
+        \acad@pg@starts@newheadtrue
+      \fi
+    }{}%
+  }%
+  \ifacad@pg@starts@newhead
+    % New section/bib/abstract/appendix starts on this page -> use FIRST mark on this page!
+    \protected@edef\acad@tmp@fm{\FirstMark{acadsec}}%
+    \ifdefempty{\acad@tmp@fm}{%
+      \ifcsdef{acad@apxstartpg@\acad@curpg}{\acad@str@appendixprefix}{\TopMark{acadsec}}%
+    }{\FirstMark{acadsec}}%
+  \else
+    % Top of this page continues previous section/bib -> use TOP mark carried in from previous page,
+    % falling back to \FirstMark or \acad@lastsec when longtable's \LT@output consumes ltmarks!
+    \protected@edef\acad@tmp@tm{\TopMark{acadsec}}%
+    \ifdefempty{\acad@tmp@tm}{%
+      \protected@edef\acad@tmp@fm{\FirstMark{acadsec}}%
+      \ifdefempty{\acad@tmp@fm}{\acad@lastsec}{\FirstMark{acadsec}}%
+    }{\TopMark{acadsec}}%
+  \fi
+}
+
+\newsavebox{\acad@hdr@lbox}
+\newsavebox{\acad@hdr@rbox}
+\newif\ifacad@hdr@warnedleft
+\newif\ifacad@hdr@warnedright
+
+\newcommand{\acad@hdr@render}{%
+  \sbox{\acad@hdr@lbox}{\linespread{1.0}\acad@skin@headfont\acad@get@headleft}%
+  \sbox{\acad@hdr@rbox}{\linespread{1.0}\acad@skin@headfont\acad@hdr@righttext}%
+  % Check right box FIRST so an overlong right section never wipes out BOTH left and right!
+  \ifdim\wd\acad@hdr@rbox>0.88\headwidth\relax
+    \ifacad@hdr@warnedright\else
+      \global\acad@hdr@warnedrighttrue
+      \PackageWarning{acadpaper}{Running header right section title exceeds available width on page \thepage; omitting right mark}%
+    \fi%
+    \sbox{\acad@hdr@rbox}{}%
+  \fi%
+  \ifdim\dimexpr\wd\acad@hdr@lbox+\wd\acad@hdr@rbox+1.5em\relax>\headwidth\relax
+    \ifacad@hdr@warnedleft\else
+      \global\acad@hdr@warnedlefttrue
+      \PackageWarning{acadpaper}{Running header left title exceeds available width (omitted on page \thepage); set a shorter shorttitle via \string\acadsetup}%
+    \fi%
+    \sbox{\acad@hdr@lbox}{}%
+  \fi%
+  \hbox to\headwidth{\usebox{\acad@hdr@lbox}\hfill\usebox{\acad@hdr@rbox}}%
+}
+
+\newcommand{\acad@setup@pagestyle}{%
+  \@ifundefined{fancyheadinit}{}{\fancyheadinit{\linespread{1.0}\selectfont}}%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[C]{\fontsize{9.2pt}{11pt}\selectfont\color{acadfurn}\thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\headrule}{}%
+  }%
+  \ifacad@runninghead
+    \pagestyle{fancy}%
+    \fancyhf{}%
+    \fancyhead[C]{\acad@hdr@render}%
+    \fancyfoot[C]{\fontsize{9.2pt}{11pt}\selectfont\color{acadfurn}\thepage}%
+    \renewcommand{\sectionmark}[1]{%
+      \acad@insert@headmark{\ifnum\value{secnumdepth}>0 \CTEXthesection\fi ##1}%
+    }%
+    \renewcommand{\headrule}{\acad@skin@headrule}%
+    \renewcommand{\footrulewidth}{0pt}%
+  \else
+    \pagestyle{plain}%
+    \fancyhf{}%
+    \fancyfoot[C]{\fontsize{9.2pt}{11pt}\selectfont\color{acadfurn}\thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\headrule}{}%
+  \fi
+}
+\AddToHook{begindocument/before}{\acad@setup@pagestyle}
+
+%% -------------------- Safe full-span cross-references (ZERO \mbox blocking xeCJK & ZERO nested \textcolor!) --------------------
+% In XeLaTeX, hyperref's trailing pdf:endlink whatsit prevents xeCJK from seeing the adjacent CJK ideograph;
+% Define \acad@postref@glue at load time (no \ifacad@xe...\fi inside body!) so \peek_catcode peeks past the macro
+% directly at the next user token (Hanzi carry catcode 11 in XeLaTeX; punctuation is catcode 12 & outside range).
+\ExplSyntaxOn
+\ifacad@xe
+  \cs_new_protected:Npn \acad@postref@glue
+    {
+      \peek_catcode:NTF a
+        { \__acad_check_cjk_next:N }
+        { }
+    }
+\else
+  \cs_new_protected:Npn \acad@postref@glue { }
+\fi
+\cs_new_protected:Npn \__acad_check_cjk_next:N #1
+  {
+    \int_compare:nNnT { `#1 } > { "33FF }
+      { \int_compare:nNnT { `#1 } < { "A000 } { \hskip 0.17em plus 0.06em minus 0.03em\relax } }
+    #1
+  }
+\ExplSyntaxOff
+
+% Unified half-width brackets (\eqref -> (1)) preserving mathtools showonlyrefs when enabled.
+\newcommand{\acad@eqref@inner}[1]{%
+  \ifcsname MT@newlabel\endcsname
+    \if@filesw\protected@write\@auxout{}{\string\MT@newlabel{#1}}\fi
+  \fi
+  \@ifundefined{hyperref}{%
+    \textup{\acad@str@lparen\ref{#1}\acad@str@rparen}%
+  }{%
+    \hyperref[#1]{\textup{\acad@str@lparen\ref*{#1}\acad@str@rparen}}\acad@postref@glue
+  }%
+}
+\AddToHook{begindocument/before}{%
+  \renewcommand{\eqref}[1]{\acad@eqref@inner{#1}}%
+}
+
+% Short label + unbreakable gap + number as ONE clickable link, restoring xeCJK CJKecglue before following Hanzi!
+\newcommand{\acadref}[2]{%
+  \@ifundefined{hyperref}{%
+    #1\nolinebreak\hspace{0.20em}\nolinebreak\textup{\ref{#2}}%
+  }{%
+    \hyperref[#2]{#1\nolinebreak\hspace{0.20em}\nolinebreak\textup{\ref*{#2}}}\acad@postref@glue
+  }%
+}
+
+% Minimum remaining-height guard (pure TeX, zero extra dependency) for break-safe headings/abstracts
+\newcommand{\acad@needspace}[1]{%
+  \par\penalty-100\begingroup
+  \setlength{\dimen@}{#1}%
+  \dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@ii<\dimen@
+    \ifdim\dimen@ii>0pt\relax
+      \vfil\break
+    \fi
+  \fi
+  \endgroup
+}
+
+\endinput

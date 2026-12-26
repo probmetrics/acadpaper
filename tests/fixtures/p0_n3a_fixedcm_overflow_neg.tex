@@ -1,0 +1,38 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage[a4paper,left=30.5mm,right=30.5mm,top=25.4mm,bottom=30.0mm]{geometry}
+\usepackage{booktabs,array}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\newsavebox{\acadtestbox}
+\newdimen\acaddiff
+\newcommand{\measuretbl}[2]{%
+  \sbox{\acadtestbox}{#2}%
+  \acaddiff=\wd\acadtestbox
+  \advance\acaddiff by -\linewidth
+  \typeout{ACAD-TBL-DIFF:#1:\the\acaddiff}%
+  \noindent\usebox{\acadtestbox}\par
+}
+\begin{document}
+\setlength{\tabcolsep}{5.2pt}
+\measuretbl{fixed4}{%
+\begin{tabular}{>{\centering\arraybackslash}p{2.4cm}p{4.5cm}p{3.4cm}p{4.4cm}}
+\toprule
+变量符号 & 变量含义与度量方式 & 数据来源 & 识别与规则角色 \\
+\midrule
+$\Delta Y$ & 个体在试点后相对基期的结果变化量 & 合成追踪调查 & 评估核心结果变量 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{12pt}
+\measuretbl{fixed5}{%
+\begin{tabular}{p{4.4cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.5cm}>{\centering\arraybackslash}p{2.5cm}>{\centering\arraybackslash}p{2.6cm}}
+\toprule
+候选决策方案 & 净收益均值 & 模拟标准差 & 最优占比 & 覆盖比例 \\
+\midrule
+理想最优基准（不可行上界） & 0.340 & 0.007 & 100.0\% & 0.400 \\
+\bottomrule
+\end{tabular}}
+\end{document}

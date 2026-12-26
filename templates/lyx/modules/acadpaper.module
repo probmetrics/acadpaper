@@ -1,0 +1,201 @@
+#\DeclareLyXModule{Acadpaper Enhanced Components}
+#\DeclareCategory{Academic Publishing}
+#DescriptionBegin
+#Optional LyX visual components for the acadpaper package (Format 66, LyX 2.3 & 2.4):
+#  - Acad Algorithm (breakable numbered algorithm box supporting nested lists)
+#  - Acad English Abstract (structured bilingual abstract with optional label)
+#  - Acad Table Note & Acad Figure Note (localized notes with optional prefix)
+#  - Acad Enhanced Table Scope (local refined-mode booktabs spacing scope)
+#  - Blind Redact (inline redaction toggled by anonymous=true)
+#  - Acad Landscape Page (cross-version pdflscape wrapper for LyX 2.3 & 2.4)
+#  - Bilingual Caption (EN) (skin-aligned secondary English table/figure title)
+#  - Acad Statement (back-matter statement with optional blindhide flag)
+#  - Acad Callout (restrained breakable callout following active skin)
+#Base acadpaper LyX templates do NOT require this module.
+#DescriptionEnd
+#Authors: acadpaper contributors (MIT License)
+
+Format 66
+
+Style Acad_Algorithm
+  Category              "Acadpaper"
+  Margin                Static
+  LatexType             Item_Environment
+  LatexName             acadalgorithm
+  NextNoIndent          0
+  LeftMargin            MMMM
+  LabelSep              xx
+  ParSkip               0.0
+  ItemSep               0.2
+  TopSep                0.6
+  BottomSep             0.6
+  ParSep                0.3
+  Align                 Block
+  AlignPossible         Block, Left
+  LabelType             Enumerate
+  LabelCounter          "enum"
+  LabelFont
+    Series              Bold
+    Color               blue
+  EndFont
+  Argument 1
+    LabelString         "Alg. Label"
+    MenuString          "Algorithm Label"
+    Tooltip             "Optional cross-reference label (e.g. alg:main); you may also place native Insert -> Label inside Algorithm Title"
+    PassThru            1
+  EndArgument
+  Argument 2
+    LabelString         "Algorithm Title"
+    Tooltip             "Required algorithm title"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+End
+
+InsetLayout Flex:Acad_English_Abstract
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Acad English Abstract"
+  LatexType             environment
+  LatexName             acadenabstract
+  MultiPar              true
+  ResetsFont            true
+  Argument 1
+    LabelString         "Class Label"
+    Tooltip             "Optional classification label (e.g. JEL Classification, CLC Number, Subject Area)"
+  EndArgument
+  Argument 2
+    LabelString         "English Title"
+    Tooltip             "Required English title"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+  Argument 3
+    LabelString         "Keywords"
+    Tooltip             "English keywords (leave empty to hide)"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+  Argument 4
+    LabelString         "Classification"
+    Tooltip             "Classification value (leave empty to hide classification row)"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Table_Note
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Table Note"
+  LatexType             command
+  LatexName             acadtablenote
+  ResetsFont            true
+  Argument 1
+    LabelString         "Prefix"
+    Tooltip             "Optional note prefix (default: 注)"
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Figure_Note
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Figure Note"
+  LatexType             command
+  LatexName             acadfignote
+  ResetsFont            true
+  Argument 1
+    LabelString         "Prefix"
+    Tooltip             "Optional note prefix (default: 注)"
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Enhanced_Table
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Acad Enhanced Table Scope"
+  LatexType             environment
+  LatexName             acadenhancedtable
+  MultiPar              true
+  CustomPars            true
+  ResetsFont            true
+End
+
+InsetLayout Flex:Acad_Blind_Redact
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Blind Redact"
+  LatexType             command
+  LatexName             acadblind
+  ResetsFont            false
+  Argument 1
+    LabelString         "Replacement"
+    Tooltip             "Optional replacement text shown under anonymous=true (default: 【匿名隐去】)"
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Landscape
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Acad Landscape Page"
+  LatexType             environment
+  LatexName             acadlandscape
+  MultiPar              true
+  CustomPars            true
+  ResetsFont            true
+  Preamble
+    \@ifpackageloaded{pdflscape}{}{\usepackage{pdflscape}}
+  EndPreamble
+End
+
+InsetLayout Flex:Acad_BiCaption
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Bilingual Caption (EN)"
+  LatexType             command
+  LatexName             acadbien
+  ResetsFont            true
+  Argument 1
+    LabelString         "Custom Label"
+    Tooltip             "Optional English label override (default auto-detects Table N / Figure N)"
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Statement
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Acad Statement"
+  LatexType             environment
+  LatexName             acadstatement
+  MultiPar              true
+  CustomPars            true
+  ResetsFont            true
+  Argument 1
+    LabelString         "Blind Flag"
+    Tooltip             "Optional: enter 'blindhide' to hide this statement under anonymous=true"
+    PassThru            1
+  EndArgument
+  Argument 2
+    LabelString         "Statement Title"
+    Tooltip             "Required statement heading (e.g. 致谢, 数据与代码可获取性, 利益冲突声明)"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+End
+
+InsetLayout Flex:Acad_Callout
+  LyXType               custom
+  Decoration            classic
+  LabelString           "Acad Callout"
+  LatexType             environment
+  LatexName             acadcallout
+  MultiPar              true
+  CustomPars            true
+  ResetsFont            true
+  Argument 1
+    LabelString         "Callout Title"
+    Tooltip             "Required restrained callout heading"
+    Mandatory           1
+    AutoInsert          1
+  EndArgument
+End

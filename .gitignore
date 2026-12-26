@@ -1,0 +1,64 @@
+# Local planning, audit, and review blueprints (never commit to public history)
+acadpaper_*audit*.md
+acadpaper_*review*.md
+acadpaper_technical_design.md
+acadpaper_development_plan.md
+
+# Local-only licensed demo and optional local hygiene pattern overrides
+templates/lyx/paper_pdflatex_minion.lyx
+tests/.local_hygiene_patterns.txt
+
+# Font binaries and TeX font metrics/maps (never commit commercial or binary fonts)
+*.otf
+*.ttf
+*.ttc
+*.woff
+*.woff2
+*.pfb
+*.pfm
+*.afm
+*.tfm
+*.vf
+*.map
+*.enc
+
+# Build, release, and test scratch outputs
+_build/
+dist/
+release/
+tests/_runs/
+tests/_tmp/
+tests/_artifacts/
+
+# LaTeX / BibTeX / Biber / LyX temporary files
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.bbl
+*.bcf
+*.blg
+*.out
+*.toc
+*.lof
+*.lot
+*.run.xml
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.dvi
+*.ps
+*.lyx~
+*.lyx#
+*.bak
+
+# Python & OS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
+Thumbs.db

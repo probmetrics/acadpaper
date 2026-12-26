@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage[a4paper,left=23.5mm,right=23.5mm,top=24.8mm,bottom=24.8mm]{geometry}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{xurl}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\definecolor{econink}{HTML}{1E242B}
+\definecolor{econcite}{HTML}{1B4F72}
+\definecolor{econeq}{HTML}{5C486B}
+\definecolor{econnavy}{HTML}{1D4E89}
+\definecolor{econsurface}{HTML}{F8FAFC}
+
+% Preamble \color{econink} sets \default@color/\normalcolor WITHOUT \AtBeginDocument{\color{...}}.
+\color{econink}
+
+\usepackage[colorlinks=true,citecolor=econcite,linkcolor=econeq,urlcolor=econcite]{hyperref}
+
+\begin{document}
+\section{第一页正文测试}\label{sec:p1}
+
+PAGE1-BODY-MARKER：这是处于第一页顶部的 classic 正文墨色测试段落。
+
+\vspace*{21.6cm}
+\noindent 强制构造跨页长超链接：\href{https://example.org/long-cross-page-link-probe/one/two/three/four/five/six/seven/eight/nine/ten}{LINK-START：这里是一段故意横跨页面底部的长链接文本，用于检验 XeLaTeX 在导言区改写默认墨色后，长链接从第一页底部断入第二页顶部时，后续普通正文是否能干净恢复为目标墨色而不发生跨页颜色栈泄漏。继续补充多行链接文字以确保链接前半段落在第一页底部，后半段稳定跨越进入第二页顶部，再追加一行占位句保证稳定分页，最后以标记 LINK-END 结束本条跨页链接。}
+
+\medskip
+\noindent PAGE2-AFTER-LINK-MARKER：紧随跨页链接之后的普通正文，应当恢复为 classic 目标墨色 \#1E242B，不得残留链接蓝色。
+
+\vspace*{11.5cm}
+\begin{tcolorbox}[enhanced jigsaw,breakable=true,sharp corners,boxrule=0pt,borderline west={2.5pt}{0pt}{econnavy},colback=econsurface,colupper=econink]
+BOX-START：跨页卡片第一段，位于第二页下半部。
+\par\newcount\boxi\boxi=1
+\loop\ifnum\boxi<26
+  第\the\boxi 段填充文本，用于驱动可断页卡片在第二页底部自然断开并延续至第三页。\par
+  \advance\boxi by 1
+\repeat
+BOX-END：跨页卡片末段，稳定跨越进入第三页，检验可断页盒子内部的墨色保持。
+\end{tcolorbox}
+
+\medskip
+\noindent PAGE3-AFTER-BOX-MARKER：紧随跨页盒子之后的普通正文，应当保持目标墨色 \#1E242B。
+\end{document}

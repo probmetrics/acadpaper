@@ -1,0 +1,139 @@
+name: acadpaper CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene-and-lyx-struct:
+    name: Hygiene & LyX Structural Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check repository hygiene (public scope)
+        run: python tests/check_repo_hygiene.py --mode public
+      - name: Audit LyX 544 base templates (stdlib only)
+        run: |
+          python tests/audit_lyx_struct.py templates/lyx/paper_xelatex.lyx --require-relative-widths --forbid-ert --expected-format 544
+          python tests/audit_lyx_struct.py templates/lyx/paper_pdflatex.lyx --require-relative-widths --forbid-ert --expected-format 544
+
+  linux-xelatex-9variants:
+    name: Linux XeLaTeX 9 Variants (Fandol Fallback)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/texlive-action@v1
+        with:
+          scheme: full
+      - name: Verify 9 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Fandol fallback)
+        env:
+          TEXINPUTS: "${{ github.workspace }}/tex/latex/acadpaper:"
+        run: |
+          python3 - <<'PY'
+          import shutil, subprocess, tempfile
+          from pathlib import Path
+          root = Path(".")
+          variants = [
+            ("classic","minimal"),("classic","refined"),("minimal","minimal"),
+            ("oxford","minimal"),("oxford","refined"),
+            ("moss","minimal"),("moss","refined"),
+            ("swiss","minimal"),("swiss","refined"),
+          ]
+          for lay, orn in variants:
+            with tempfile.TemporaryDirectory() as td:
+              p = Path(td) / f"{lay}_{orn}.tex"
+              p.write_text(
+                "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
+                f"\\usepackage[layout={lay},ornament={orn},cjkfont=fandol,font=libertinus,bib=none]{{acadpaper}}\n"
+                "\\begin{document}\\title{CI Smoke}\\author{Author}\\date{}\\maketitle\n"
+                "\\begin{abstract}Abstract.\\end{abstract}\\section{引言}正文。\\end{document}\n",
+                encoding="utf-8",
+              )
+              for _ in range(2):
+                subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td, check=True)
+          # Real XeLaTeX starter template (cjkfont=auto Fandol fallback + GB/T 7714-2015 biblatex + Biber)
+          with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            shutil.copy2(root / "templates/latex/paper_xelatex.tex", td_p / "paper_xelatex.tex")
+            shutil.copy2(root / "templates/latex/refs.bib", td_p / "refs.bib")
+            subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_xelatex.tex"], cwd=td, check=True)
+            subprocess.run(["biber", "paper_xelatex"], cwd=td, check=True)
+            for _ in range(2):
+              subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_xelatex.tex"], cwd=td, check=True)
+          # Real empirical workflow example (multi-panel siunitx table, landscape, subcaption, bilingual abstract)
+          with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            (td_p / "disciplines").mkdir()
+            (td_p / "tables").mkdir()
+            shutil.copy2(root / "examples/disciplines/empirical_workflow.tex", td_p / "disciplines/empirical_workflow.tex")
+            shutil.copy2(root / "examples/tables/empirical_reg_sample.tex", td_p / "tables/empirical_reg_sample.tex")
+            for _ in range(2):
+              subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "empirical_workflow.tex"], cwd=td_p / "disciplines", check=True)
+          print("Linux XeLaTeX 9-variant + starter Biber + empirical workflow PASS")
+          PY
+
+  windows-pdflatex-9variants:
+    name: Windows pdfLaTeX 9 Variants (Windows Fontset) & Fandol Reject
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/texlive-action@v1
+        with:
+          scheme: medium
+          extra_packages: |
+            ctex xecjk fandol zhmetrics libertinus-type1 newtx tex-gyre boondox mathalpha
+            mleftright tcolorbox pgf enumitem fancyhdr caption footmisc xurl refcount
+            placeins tabulary natbib biblatex biber biblatex-gb7714-2015 microtype
+            booktabs colortbl multirow tools etoolbox hyperref
+            geometry xcolor amsmath mathtools amsthm
+      - name: Verify Windows pdfLaTeX 9 variants (cjkfont=windows if system CJK fonts present) + explicit pdfLaTeX Fandol reject
+        shell: bash
+        env:
+          TEXINPUTS: "${{ github.workspace }}\\tex\\latex\\acadpaper;"
+        run: |
+          python - <<'PY'
+          import os, subprocess, tempfile
+          from pathlib import Path
+          # Negative check: pdflatex + cjkfont=fandol MUST be rejected on every Windows runner!
+          with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "reject_fandol.tex"
+            p.write_text(
+              "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
+              "\\usepackage[cjkfont=fandol,font=libertinus,bib=none]{acadpaper}\n"
+              "\\begin{document}x\\end{document}\n",
+              encoding="utf-8",
+            )
+            r = subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td)
+            assert r.returncode != 0, "Expected pdflatex + fandol to fail!"
+
+          # Check whether Windows system SimSun font is installed on this runner before running cjkfont=windows matrix
+          win_fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+          if not ((win_fonts / "simsun.ttc").is_file() or (win_fonts / "simsun.ttf").is_file()):
+            print("Windows runner lacks system SimSun CJK font; skipping positive windows-fontset matrix honestly (Fandol reject passed).")
+            raise SystemExit(0)
+
+          variants = [
+            ("classic","minimal"),("classic","refined"),("minimal","minimal"),
+            ("oxford","minimal"),("oxford","refined"),
+            ("moss","minimal"),("moss","refined"),
+            ("swiss","minimal"),("swiss","refined"),
+          ]
+          for lay, orn in variants:
+            with tempfile.TemporaryDirectory() as td:
+              p = Path(td) / f"{lay}_{orn}.tex"
+              p.write_text(
+                "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
+                f"\\usepackage[layout={lay},ornament={orn},cjkfont=windows,font=libertinus,bib=none]{{acadpaper}}\n"
+                "\\begin{document}\\title{CI Win pdfLaTeX}\\author{Author}\\date{}\\maketitle\n"
+                "\\begin{abstract}Abstract.\\end{abstract}\\section{引言}正文。\\end{document}\n",
+                encoding="utf-8",
+              )
+              for _ in range(2):
+                subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", str(p)], cwd=td, check=True)
+          print("Windows pdfLaTeX 9-variant + Fandol reject PASS")
+          PY

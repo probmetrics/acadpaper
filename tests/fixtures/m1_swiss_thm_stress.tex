@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+
+% Declare an unadapted plain theorem BEFORE acadpaper to verify local env hook isolation.
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{myclaim}{断言}
+
+\usepackage[layout=swiss,ornament=refined,cjkfont=auto,font=libertinus,bib=none]{acadpaper}
+
+\acadsetup{
+  shorttitle = {瑞士修饰版原生定理边界压力测试},
+  keywords   = {原生定理；标题带；首行列表；跨页断点}
+}
+
+\begin{document}
+\title{瑞士修饰版原生定理压力测试}
+\author{测试作者}
+\date{}
+\maketitle
+
+\begin{abstract}
+本样例集中检验瑞士修饰版对原生 AMS 定理环境标题带在八种典型边界下的稳定性，同时验证未适配环境不受干扰。
+\end{abstract}
+
+\section{八类边界情形}
+
+\begin{myclaim}[邻接未适配环境]
+本环境在宏包加载前按标准 \texttt{plain} 样式声明且不在适配名单内，应保持原始无框斜体/行内样式，不出现灰色标题带。
+\end{myclaim}
+
+\begin{theorem}[常规带题名定理]\label{thm:titled}
+给定严格重叠与有限复杂度条件，经验最优规则满足收敛界 $O_p(\sqrt{v/n})$。
+\end{theorem}
+
+\begin{theorem}\label{thm:untitled}
+无可选题名时，标题带仅显示“定理 2”，不得残留多余竖分隔线。
+\end{theorem}
+
+\begin{theorem*}[带星无编号定理]
+带星号定理不推进编号，也不应残留多余空格或错位竖线。
+\end{theorem*}
+
+\begin{theorem}[一个超过单行宽度从而触发自然折行并保持纯黑文字、左右齐平与底线完整闭合的长定理标题压力测试]\label{thm:longtitle}
+检验超长定理题名在标题带内自动换行时的上下留白与底线贴合度。
+\end{theorem}
+
+\begin{theorem}[首行紧接陈列公式]\label{thm:firstmath}
+\[
+  \widehat{W}_n(\pi) = \frac{1}{n}\sum_{i=1}^n \pi(X_i)\widehat{\Gamma}_i^{\mathrm{DR}}
+\]
+紧跟在公式之后的续行文字应保持正常缩进与间距。
+\end{theorem}
+
+\begin{theorem}[首行紧接有序列表]\label{thm:firstlist}
+\begin{enumerate}
+  \item 第一条条件：样本独立同分布且协变量支撑集紧致。
+  \item 第二条条件：交叉拟合干扰函数满足乘积一致收敛阶。
+\end{enumerate}
+\end{theorem}
+
+\vspace*{6.5cm}
+
+\begin{theorem}[跨页长定理与编号单次步进]\label{thm:crosspage}
+第一段（CROSS-START）：本定理故意填入多段合成文本以迫使其自然跨越页面边界，验证分页后不重复生成标题带、不二次步进定理编号，且底线收束在末页。
+
+第二段：在复杂多期决策评估中，样本外福利分解需要同时追踪估计方差、策略类复杂度与预算约束乘子的有限样本扰动。通过交叉拟合消除过拟合偏差后，可以在不依赖强参数设定假设的前提下得到一致可检验的收敛速率界。
+
+第三段：进一步考察高维特征空间下的分层抽样结构，若各层权重在样本量趋于无穷时保持严格正下界，则分层加权经验福利函数仍满足一致大数定律与中心极限定理，从而保证样本外决策规则在跨页推导中结构稳定。
+
+第四段：对于非凸约束或离散深度限制的规则树类，结合分支定界与动态规划可在有限步内求得全局最优经验解，其超额风险受限于该规则类的拉德马赫复杂度。
+
+第五段：当政策干预覆盖率受到区域名额与财政支出双重约束时，拉格朗日对偶乘子的样本估计误差同样呈现根号阶收敛，从而保证阈值边界两侧的分类错误概率随样本量扩大一致趋近于零。
+
+第六段：若进一步引入时间维度的交错采纳结构，则各期处理组与对照组的平行趋势偏差可通过双重稳健加权得分予以剥离，并在有限期数面板中保持各阶段条件期望估计量的正交性。
+
+第七段：在多轮蒙特卡洛抽样检验中，交叉拟合折数取五折至十折通常能够在有限样本偏差与估计方差之间取得稳健平衡，避免单一划分带来的偶然波动影响最终规则排序。
+
+第八段：当协变量维度随样本量温和增长时，采用带正则化惩罚的广义线性或树集成模型作为第一阶段干扰项学习器，只要结果回归与倾向得分的均方误差乘积满足快于根号阶的条件，第二阶段目标函数仍保持无偏性。
+
+第九段：在非线性预算约束情形下，利用分段线性近似与迭代凸松弛能够将全局最优决策规则问题转化为可精确求解的混合整数规划，从而在合理计算时间内验证最优性间隙。
+
+第十段：当观测数据存在轻度样本删失或测量误差时，借助工具变量或控制函数修正局部平均效应得分，依然可以将识别阶段的不确定性透明传递至决策评估层。
+
+第十一段：此外，针对异质性成本函数的设定误差，采用极大极小遗憾准则可以在最不利成本扰动集合上提供一致的样本外下界保护，防止规则在极端边缘群体上出现过度干预。
+
+第十二段：在跨区域外部有效性检验中，通过协变量分布偏移权重重新校准目标总体期望收益，能够量化不同样本结构下的规则迁移损失并指导局部再训练。
+
+第十三段：综合以上各项条件（CROSS-END），跨页定理末段应平稳收束于下一页顶部或中部，并由正文紧随其后的证明环境自然承接。
+\end{theorem}
+
+\begin{proof}[定理\thinspace\ref{thm:crosspage}\thinspace 的证明]
+由前述各步推导，可得核心不等式
+\[
+  W(\pi^*) - W(\widehat{\pi}_n) \le 2\sup_{\pi\in\Pi}\bigl\lvert\widehat{W}_n(\pi) - W(\pi)\bigr\rvert.\qedhere
+\]
+\end{proof}
+
+验证计数器连续性：\acadref{定理}{thm:titled}（应为 1）、\acadref{定理}{thm:untitled}（应为 2）、\acadref{定理}{thm:longtitle}（应为 3）、\acadref{定理}{thm:firstmath}（应为 4）、\acadref{定理}{thm:firstlist}（应为 5）、\acadref{定理}{thm:crosspage}（应为 6）。
+
+\end{document}

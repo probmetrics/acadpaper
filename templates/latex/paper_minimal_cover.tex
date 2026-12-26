@@ -1,0 +1,100 @@
+% !TeX program = xelatex
+% acadpaper v1.0.0 — 极简独立封面工作论文起步模板（XeLaTeX + Biber）
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[
+  layout=minimal,
+  ornament=auto,
+  coverabstract=true,
+  cjkfont=auto,
+  font=libertinus,
+  bib=biblatex,
+  bibstyle=gb7714-2015ay
+]{acadpaper}
+\addbibresource{refs.bib}
+
+\acadsetup{
+  shorttitle  = {极简工作论文封面示范},
+  subtitle    = {159\,mm 统一版心、1.39 行距与带“摘要”独立无框封面页},
+  affiliation = {示例作者甲：第一示范学院；示例作者乙：第二示范研究院},
+  authornote  = {本文为 acadpaper 开源模板极简工作论文（minimal）单文件开箱示例。},
+  keywords    = {工作论文排版；极简主义；可复现模板；经管社科示范},
+  jel         = {C14, C88}
+}
+
+\begin{document}
+\title{宽边距与无框封面页设计：\\极简工作论文版式开箱示范}
+\author{示例作者甲\thanks{通讯作者，第一示范学院。}\and 示例作者乙}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本模板演示 \texttt{layout=minimal} 极简工作论文版式：首页为独立无框封面（隐藏页眉与页脚，顶部额外留白 20\,mm，含居中“摘\enspace 要”标题，主摘要结束后自动清页进入正文第 2 页），正文采用与其他版式统一的 159\,mm 版心与 1.39 行距，假设、定理与证明采用严格对齐正文的 2\,em 缩进排印，算法采用纯黑三线可分页框体，全稿无需改动正文即可一键切换至 \texttt{oxford}、\texttt{moss}、\texttt{swiss} 或 \texttt{classic} 版式。
+\end{abstract}
+
+\section{引言}
+在工作论文传阅与同行评审阶段，充裕的页边留白有助于审稿人批注公式与逻辑链条\citep{smith2021,chen2022a}。如\citet{lin2020}所示，将假设、定理与算法流程清晰分层可显著降低核验成本\footnote{本模板页下脚注采用圈码编号（①—⑳），超过 20 条自动切换为括号数字。}。考虑一般约束优化问题：
+\begin{equation}
+  \pi^{*} \in \arg\max_{\pi \in \Pi} \mathbb{E}\left[\pi(X_i)\left(\tau(X_i) - c(X_i)\right)\right]
+  \quad\text{s.t.}\quad
+  \mathbb{E}\left[\pi(X_i)\right] \le B
+  \label{eq:min_obj}
+\end{equation}
+由式\eqref{eq:min_obj} 可知，最优分配规则仅纳入净收益超过影子价格阈值的个体。
+
+\section{理论性质与跨页算法}
+\begin{assumption}[正交识别与严格重叠]\label{asmp:min_id}
+条件均值函数与倾向得分满足正交矩条件，且对几乎处处 $x \in \mathcal{X}$ 存在 $\eta > 0$ 使 $\eta \le e(x) \le 1 - \eta$。
+\end{assumption}
+
+在\acadref{假设}{asmp:min_id} 下，我们得到如下收敛性质：
+
+\begin{theorem}[一致收敛界]\label{thm:min_thm}
+若函数类 $\Pi$ 的复杂度有限且交叉拟合干扰估计误差满足 $o_p(n^{-1/2})$，则经验最优规则 $\hat{\pi}_n$ 满足
+$W(\pi^{*}) - W(\hat{\pi}_n) = O_p(\sqrt{V(\Pi)/n})$。
+\end{theorem}
+
+\begin{proof}
+由奈曼正交展开式消去一阶干扰误差项，再结合经验过程一致大数律即可得证。\qedhere
+\end{proof}
+
+\begin{acadalgorithm}[alg:min_est]{交叉拟合策略求解流程}
+  \item \textbf{样本折分}：将观测样本随机均分为 $K=5$ 折，每折利用其余 $K-1$ 折估计条件均值与倾向得分。
+  \item \textbf{构造得分}：在对应留出折上代入式\eqref{eq:min_obj} 对应的双稳健得分并汇总。
+  \item \textbf{约束求解}：在规则类 $\Pi$ 中执行精确搜索输出经验最优策略 $\hat{\pi}_n$。
+\end{acadalgorithm}
+
+\section{数值表与附录}
+\acadref{表}{tab:min_res} 与\acadref{算法}{alg:min_est} 均严守 159\,mm 版心边界，零水平溢出。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{合成对照实验样本外表现}
+  \label{tab:min_res}
+  {\acadtblnum
+  \begin{tabularx}{\linewidth}{X c c c}
+    \toprule
+    \textbf{候选规则} & \textbf{净收益均值} & \textbf{模拟标准差} & \textbf{覆盖比例} \\
+    \midrule
+    理想基准 & 0.340 & 0.007 & 0.400 \\
+    双稳健规则 & 0.315 & 0.018 & 0.397 \\
+    同质分配 & $-0.064$ & 0.039 & 0.400 \\
+    \bottomrule
+  \end{tabularx}}
+  \acadtablenote{全部数据为模板示例用合成数值；负数采用数学负号。}
+\end{table}
+
+\printbibliography
+
+\begin{acadenabstract}[JEL Classification]{Wide-Margin Working Paper Layout: A Minimal Standalone Demonstration}{Working Paper; Minimal Typography; Reproducible LaTeX}{C14, C88}
+This standalone template demonstrates the \texttt{layout=minimal} working-paper style of \texttt{acadpaper}, featuring an unframed standalone cover page with centered abstract title, a 159\,mm text width and 1.39 line spacing aligned with the other layouts, 2\,em indented unboxed Kaiti theorem blocks, and zero-overhead switching across all five layout skins.
+\end{acadenabstract}
+
+\acadappendix
+\section{补充推导}
+进入附录后，公式自动按附录节重置编号：
+\begin{equation}
+  Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, I_p)
+  \label{eq:min_A1}
+\end{equation}
+式\eqref{eq:min_A1} 与正文式\eqref{eq:min_obj} 的超链接目标完全独立。
+\end{document}

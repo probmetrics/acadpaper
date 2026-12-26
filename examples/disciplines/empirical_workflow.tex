@@ -1,0 +1,150 @@
+% !TeX program = xelatex
+% Economics / Management / Social Science example 4: Full Empirical Workflow (v1.0.0)
+% Toggle `anonymous=true` below for instant zero-leak double-blind submission!
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[layout=oxford,ornament=refined,anonymous=false,landscape=true,cjkfont=auto,font=libertinus,bib=manual]{acadpaper}
+\usepackage{siunitx}
+\usepackage{subcaption}
+
+\acadsetup{
+  shorttitle  = {经管社科实证论文全链路排版示范},
+  subtitle    = {双盲评审、外置多面板回归表、窄表齐边与横排宽表},
+  affiliation = {示例经济与管理学院},
+  authornote  = {本示例演示 acadpaper v1.0.0 面向经管与社科实证研究的端到端排版工作流（兼容 Stata esttab / R modelsummary 外部回归表与 AcadPub Suite 姊妹包 acadfig-stata 出版级图形）；将导言区 anonymous=false 改为 anonymous=true 即可一键生成双盲送审稿。},
+  keywords    = {实证回归表；多面板；双盲评审；横排宽表；AcadPub Suite},
+  jel         = {C14, C88, H50}
+}
+
+\begin{document}
+\title{经管与社科实证论文的全链路排版示范：\\从外置回归表与出版级图形到双盲投稿}
+\author{示例作者甲\thanks{通讯作者。}\and 示例作者乙}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本示例演示 \texttt{acadpaper} 面向经济学、管理学与社会科学实证稿件的核心组件：一键双盲脱敏（含 PDF 元数据清零与正文 \verb|\acadblind|）、外部回归表片段直接导入（\verb|\input| 衔接 \texttt{esttab} / \texttt{modelsummary} 与 \texttt{siunitx} 小数点/显著性星号对齐及 \verb|\acadpanel| 多面板行）、窄表同宽自动齐边表注（\texttt{acadtablebox}）、皮肤联动双语图表题与多面板子图（可直接嵌入 \texttt{acadfig-stata} 导出的矢量 PDF/高分 PNG 图形）、克制要点框（\texttt{acadcallout}）、横排稳健性宽表（\texttt{acadlandscape}）以及支持盲审自动隐藏的文末标准声明（\texttt{acadstatement}）。
+\end{abstract}
+
+\section{基准回归与外置实证表导入}
+在延续\acadblind[【匿名文献，2025】]{作者前期方法研究（2025）}的基础上，本节通过 \texttt{\string\input} 直接导入实证统计脚本（如 Stata \texttt{esttab} 或 R \texttt{modelsummary}）生成的外部三线回归表片段（\path{../tables/empirical_reg_sample.tex}），避免手工抄录误差。\acadref{表}{tab:emp_main} 展示分面板估计结果。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{基准双重差分与交互固定效应分面板回归结果}
+  \acadbien{Baseline DID and Interactive Fixed-Effects Panel Regressions}
+  \label{tab:emp_main}
+  \begin{acadenhancedtable}
+    \input{../tables/empirical_reg_sample}
+  \end{acadenhancedtable}
+  \acadtablenote{括号内为个体层面聚类标准误；***、**、* 分别表示在 1\%、5\%、10\% 水平上显著；表格主体由外部 \texttt{.tex} 片段直接导入。}
+\end{table}
+
+\begin{acadcallout}{核心实证发现与政策启示}
+在控制行业与年份交互固定效应后，核心政策处理项系数仍稳定在 0.289（$p < 0.01$），且高分组的边际净收益约为低分组的四倍。
+
+上述稳健性表明，基于可观测特征实施定向资源配置能够显著提升总体福利产出。
+\end{acadcallout}
+
+\section{窄表同宽表注与多面板实证图}
+当描述性统计表列数较少时，使用 \texttt{acadtablebox} 可将表注宽度自动锁定为表身实际宽度（见\acadref{表}{tab:emp_narrow}）；\acadref{图}{fig:emp_sub} 演示 \texttt{subcaption} 与 \verb|\acadbien| 的皮肤自动协同（实际写作时将占位框替换为 \texttt{acadfig-stata} 导出的高清 PDF/PNG 图即可）。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{核心变量描述性统计（窄表齐边表注）}
+  \acadbien{Summary Statistics of Core Variables}
+  \label{tab:emp_narrow}
+  \begin{acadtablebox}
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{核心变量} & \textbf{样本均值} & \textbf{标准差} \\
+      \midrule
+      结果变量 $Y_{it}$ & 1.245 & 0.512 \\
+      处理指标 $D_{it}$ & 0.410 & 0.492 \\
+      协变量 $X_{i1}$   & 0.498 & 0.289 \\
+      \bottomrule
+    \end{tabular}
+    \acadtablenote{数据来源：匿名合成模拟面板（$N = 6{,}000$）。表注宽度自动锁定为上方三线表实际宽度。}
+  \end{acadtablebox}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \fbox{\parbox[c][2.1cm][c]{0.96\linewidth}{\centering\small 面板 (a)：动态事件研究（可嵌 \texttt{acadfig-stata}）}}
+    \caption{事前平行趋势与动态效应}
+    \label{fig:emp_sub_a}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \fbox{\parbox[c][2.1cm][c]{0.96\linewidth}{\centering\small 面板 (b)：500 次安慰剂置换分布}}
+    \caption{随机分组安慰剂分布}
+    \label{fig:emp_sub_b}
+  \end{subfigure}
+  \par\vspace{4pt}
+  \caption{动态处理效应与安慰剂检验对比}
+  \acadbien{Dynamic Treatment Effects and Placebo Permutation Tests}
+  \label{fig:emp_sub}
+  \acadfignote{两幅子图均基于合成面板数据绘制，实际实证稿件可直接嵌入 \texttt{acadfig-stata} 导出的矢量 PDF 或高分 PNG，并共用本底注。}
+\end{figure}
+
+\begin{acadlandscape}
+\begin{table}[p]
+  \centering
+  \caption{多维异质性与七组稳健性检验（横排宽表）}
+  \acadbien{Multi-Dimensional Heterogeneity and Seven Robustness Checks}
+  \label{tab:emp_wide}
+  \begin{acadenhancedtable}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X S S S S S S S}
+      \acadtablecolor
+      \toprule
+      \acadrowhead
+      \textbf{回归项 / 检验设定} & {\textbf{(1) 基准}} & {\textbf{(2) 缩尾 1\%}} & {\textbf{(3) 滞后一期}} & {\textbf{(4) 县级聚类}} & {\textbf{(5) 缩短样本}} & {\textbf{(6) 匹配对照}} & {\textbf{(7) 交互 FE}} \\
+      \acadmidrule
+      核心政策处理项 $D_{it}$ & 0.314*** & 0.309*** & 0.298*** & 0.314** & 0.321*** & 0.305*** & 0.289*** \\[-1.5pt]
+                              & (0.062)  & (0.060)  & (0.065)  & (0.118) & (0.070)  & (0.063)  & (0.067)  \\[3pt]
+      控制变量集              & {是}     & {是}     & {是}     & {是}    & {是}     & {是}     & {是}     \\
+      个体与年份固定效应      & {是}     & {是}     & {是}     & {是}    & {是}     & {是}     & {是}     \\
+      行业 $\times$ 年份固定效应 & {否}  & {否}     & {否}     & {否}    & {否}     & {否}     & {是}     \\
+      观测样本量              & {6,000}  & {5,880}  & {5,400}  & {6,000} & {4,800}  & {6,000}  & {5,940}  \\
+      组内 $R^2$              & 0.036    & 0.039    & 0.034    & 0.036   & 0.041    & 0.044    & 0.058    \\
+      \acadbottomrule
+    \end{tabularx}
+  \end{acadenhancedtable}
+  \acadtablenote{横排页自动将 PDF 页面旋转 90 度并在视觉底边居中输出正向页码，退出环境后自动恢复纵向版式与页眉。}
+\end{table}
+\end{acadlandscape}
+
+\section{结论与合规声明}
+本文展示了经济学、管理学与社会科学实证论文在单入口宏包下的端到端可复现排版流程。
+
+\begin{acadstatement}[blindhide]{致谢与资助声明}
+感谢匿名评审人与讨论会学者的宝贵建议。本项研究获匿名合成基金项目支持。
+\end{acadstatement}
+
+\begin{acadstatement}{数据与代码可获取性}
+本文全部合成数据生成脚本、回归制表代码与 \texttt{acadfig-stata} 绘图程序均随开源复现包公开。
+\end{acadstatement}
+
+\begin{acadstatement}{利益冲突声明}
+全体作者声明不存在任何潜在的经济或学术利益冲突。
+\end{acadstatement}
+
+\begin{acadbiblist}
+  \item Smith, A., and M. Rivera (2021), Reproducible Decision Rules under Resource Constraints, \textit{Journal of Applied Quantitative Methods}, 48(3), 215--248.
+\end{acadbiblist}
+
+\begin{acadenabstract}[JEL Classification]{End-to-End Empirical Workflow for Economics, Management, and Social Sciences}{Empirical Tables; Double-Blind Review; Landscape Tables; Reproducible Workflow}{C14, C88, H50}
+This end-to-end empirical example demonstrates double-blind submission toggles, externally imported multi-panel regression tables with decimal alignment, width-locked narrow table notes, skin-aligned bilingual captions and multi-panel figures, restrained callout boxes, landscape robustness tables with upright page numbers, and compliance back-matter statements.
+\end{acadenabstract}
+
+\acadappendix
+\section{稳健性检验补充说明}\label{app:emp_rob}
+附录公式编号自动按节独立重置为 (A1)，与正文公式与表格交叉引用完全隔离：
+\begin{equation}
+  Y_{it} = \alpha_i + \lambda_{st} + \beta D_{it} + X_{it}'\gamma + \varepsilon_{it}
+  \label{eq:emp_a1}
+\end{equation}
+参见式\eqref{eq:emp_a1}。
+\end{document}

@@ -1,0 +1,23 @@
+% Reusable empirical regression table fragment (Stata esttab / R modelsummary / Python compatible)
+% Usage in LaTeX: \input{../tables/empirical_reg_sample}
+% Usage in LyX:   Insert -> File -> Child Document (Input) inside `Acad Enhanced Table`
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X S S S}
+  \acadtablecolor
+  \toprule
+  \acadrowhead
+  \textbf{被解释变量 / 回归项} & {\textbf{(1) 全样本}} & {\textbf{(2) 高分组}} & {\textbf{(3) 低分组}} \\
+  \acadmidrule
+  \acadpanelhead{4}{Panel A：基准双重差分估计}
+  核心政策处理项 $D_{it}$ & 0.314*** & 0.428*** & 0.112* \\[-1.5pt]
+                          & (0.062)  & (0.081)  & (0.064) \\[3pt]
+  个体与年份固定效应      & {是}     & {是}     & {是} \\
+  观测样本量              & {6,000}  & {3,000}  & {3,000} \\
+  组内 $R^2$              & 0.036    & 0.048    & 0.019 \\
+  \acadpanel{4}{Panel B：加入行业 $\times$ 年份交互固定效应}
+  核心政策处理项 $D_{it}$ & 0.289*** & 0.395*** & 0.098 \\[-1.5pt]
+                          & (0.067)  & (0.088)  & (0.069) \\[3pt]
+  交互固定效应            & {是}     & {是}     & {是} \\
+  观测样本量              & {5,940}  & {2,970}  & {2,970} \\
+  组内 $R^2$              & 0.058    & 0.071    & 0.031 \\
+  \acadbottomrule
+\end{tabularx}

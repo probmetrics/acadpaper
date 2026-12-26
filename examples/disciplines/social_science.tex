@@ -1,0 +1,49 @@
+% !TeX program = xelatex
+% Economics / Management / Social Science example 3: Social Science (No classification code, Moss Minimal, Erewhon)
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[layout=moss,ornament=minimal,cjkfont=auto,font=erewhon,bib=manual]{acadpaper}
+
+\acadsetup{
+  shorttitle  = {社会科学示例：基层治理协作机制},
+  affiliation = {示例公共管理与社会学院},
+  authornote  = {本示例为社会科学示范语料（省略全部学科分类号，Moss 简约版 + Erewhon 字体）。},
+  keywords    = {基层治理；制度协作；定性比较；混合研究方法}
+}
+
+\begin{document}
+\title{跨部门协同与基层公共服务供给：\\无学科分类号的社会科学排版示例}
+\author{示例作者丁}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本示例验证省略所有学科分类字段（\texttt{jel}、\texttt{classification}、\texttt{documentcode} 等均留空）时的洁净呈现：中文摘要不残留多余分隔符，英文摘要分类参数传空组 \verb|{}| 时完整隐藏分类行；同时展示 \texttt{layout=moss,ornament=minimal} 的页顶双段深苔墨标尺与左齐现代刊头。
+\end{abstract}
+
+\section{研究设计与案例比较}
+在社会科学研究中，混合方法常同时呈现定性制度比较表与定量描述统计表。\acadref{表}{tab:soc_qual} 以楷体排印定性条目，便于与定量表格在视觉上区分。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{四类合成社区协同机制的定性特征比较}
+  \label{tab:soc_qual}
+  {\acadtblkai\fontsize{9.0pt}{13.0pt}\selectfont
+  \begin{tabularx}{\linewidth}{l X X}
+    \toprule
+    治理模式 & 核心协调机制 & 主要适用情境 \\
+    \midrule
+    清单联办型 & 依托统一事项清单明确权责边界 & 高频标准化公共服务 \\
+    专班响应型 & 面向突发事项建立临时跨部门专班 & 复杂跨界综合议题 \\
+    \bottomrule
+  \end{tabularx}}
+  \acadtablenote{本表内容均为模板测试用合成案例，不指向具体行政区划。}
+\end{table}
+
+\begin{acadbiblist}
+  \item 林启明（2020）：《多层级公共项目评估中的异质性识别与规则设计》，《统计与决策研究》，36(4)，18–35。
+\end{acadbiblist}
+
+\begin{acadenabstract}{Cross-Departmental Coordination in Local Public Service Delivery: A Social Science Example}{Local Governance; Institutional Coordination; Mixed Methods}{}
+This synthetic social science example omits all discipline classification codes in both the Chinese abstract and the English abstract (passing an empty classification argument \texttt{\{\}}) under \texttt{layout=moss,ornament=minimal} with Erewhon typography.
+\end{acadenabstract}
+\end{document}

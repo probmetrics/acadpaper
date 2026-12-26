@@ -1,0 +1,28 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage[a4paper,left=30.5mm,right=30.5mm,top=25.4mm,bottom=30.0mm]{geometry}
+\usepackage{booktabs,array}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\newsavebox{\acadtestbox}
+\newdimen\acaddiff
+\newcommand{\measuretbl}[2]{%
+  \sbox{\acadtestbox}{#2}%
+  \acaddiff=\wd\acadtestbox
+  \advance\acaddiff by -\linewidth
+  \typeout{ACAD-TBL-DIFF:#1:\the\acaddiff}%
+  \noindent\usebox{\acadtestbox}\par
+}
+\begin{document}
+% Default \tabcolsep=6pt overflows 149mm by ~1.37pt (< 3pt generic threshold).
+\measuretbl{rel4_6pt}{%
+\begin{tabular}{p{0.14\linewidth}p{0.27\linewidth}p{0.21\linewidth}p{0.27\linewidth}}
+\toprule
+变量符号 & 含义与构造方式 & 合成来源 & 模型角色 \\
+\midrule
+$Y_{it}$ & 个体在时期的结果指标 & 合成面板 & 目标变量 \\
+\bottomrule
+\end{tabular}}
+\end{document}

@@ -1,0 +1,355 @@
+%% ============================================================================
+%% acadpaper-layout-minimal.sty — Minimal Working Paper Skin (159mm, aligned with other skins)
+%% Pure parameter & typography hook declarations ONLY (zero \RequirePackage, zero counters).
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-layout-minimal}[2026/12/26 v1.0.0 Acadpaper Minimal Skin]
+
+%% -------------------- Geometry & Spacing Parameters (159mm width, 1.39 rhythm aligned with oxford/moss) --------------------
+\def\acad@skin@marginlr{25.5mm}
+\def\acad@skin@margintop{23.8mm}
+\def\acad@skin@marginbot{24.0mm}
+\def\acad@skin@headsep{11pt}
+\def\acad@skin@footskip{23pt}
+\def\acad@skin@linespread{1.39}
+\def\acad@skin@displayskip{6.8pt plus 1.5pt minus 1.5pt}
+\def\acad@skin@shortaboveskip{3.2pt plus 1.2pt minus 1.0pt}
+\def\acad@skin@shortbelowskip{5.0pt plus 1.5pt minus 1.0pt}
+
+%% -------------------- Table Rule Parameters --------------------
+\def\acad@skin@tblheavy{0.85pt}
+\def\acad@skin@tbllight{0.40pt}
+\def\acad@skin@tblabovesep{3.0pt}
+\def\acad@skin@tblbelowsep{3.2pt}
+\def\acad@skin@enhtblheavy{0.85pt}
+\def\acad@skin@enhtbllight{0.40pt}
+\def\acad@skin@tblmidcolor{black}
+
+%% -------------------- Header (off by default, unornamented if enabled), Footer & Footnotes --------------------
+\newcommand{\acad@skin@headfont}{\linespread{1.0}\fontsize{8.4pt}{11pt}\selectfont\color{acadfurn}}
+\newcommand{\acad@skin@headrule}{}
+\newcommand{\acad@skin@footrule}{%
+  \kern-0.5pt{\hrule width 3.6cm height 0.40pt}\kern 4.5pt%
+}
+\newcommand{\acad@skin@footnotesize}{\@setfontsize\footnotesize{8.5pt}{12.4pt}}
+
+%% -------------------- Headings (Centered Bold Song, ZERO section bottom rule; 11pt & 12pt adaptive) --------------------
+\ifnum\@ptsize=2\relax
+  \def\acad@min@honesz{13.8pt}\def\acad@min@honelead{18.0pt}%
+  \def\acad@min@htwosz{12.4pt}\def\acad@min@htwolead{16.8pt}%
+  \def\acad@min@hthreesz{12.0pt}\def\acad@min@hthreelead{16.2pt}%
+\else
+  \def\acad@min@honesz{12.8pt}\def\acad@min@honelead{16.8pt}%
+  \def\acad@min@htwosz{11.2pt}\def\acad@min@htwolead{14.8pt}%
+  \def\acad@min@hthreesz{11.0pt}\def\acad@min@hthreelead{14.6pt}%
+\fi
+
+\newcommand{\acad@skin@setupheadings}{%
+  \ctexset{
+    section = {
+      name       = {,、},
+      number     = \chinese{section},
+      format     = \linespread{1.0}\centering\fontsize{\acad@min@honesz}{\acad@min@honelead}\selectfont\acad@cjk@songbold\ziju{0.05},
+      aftername  = \hspace{0pt},
+      beforeskip = 19pt plus 3pt minus 2pt,
+      afterskip  = 8pt
+    },
+    subsection = {
+      name       = {（,）},
+      number     = \chinese{subsection},
+      indent     = \acad@indent@subsec,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@min@htwosz}{\acad@min@htwolead}\selectfont\acad@cjk@songbold,
+      aftername  = \hspace{0.15em},
+      beforeskip = 13pt plus 2pt minus 1.5pt,
+      afterskip  = 5pt
+    },
+    subsubsection = {
+      name       = {,.\hspace{0.35em}},
+      number     = \arabic{subsubsection},
+      indent     = \acad@indent@body,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@min@hthreesz}{\acad@min@hthreelead}\selectfont\acad@cjk@kai,
+      nameformat = \acad@cjk@songbold,
+      aftername  = \hspace{0pt},
+      beforeskip = 9.5pt plus 1.5pt minus 1pt,
+      afterskip  = 3.5pt
+    }
+  }%
+}
+
+\newcommand{\acad@skin@setupappendixheadings}{%
+  \ctexset{
+    section = {
+      name       = {\acad@str@appendixprefix\texorpdfstring{\thinspace}{ },：},
+      number     = \Alph{section},
+      format     = \linespread{1.0}\centering\fontsize{\acad@min@honesz}{\acad@min@honelead}\selectfont\acad@cjk@songbold\ziju{0.04},
+      aftername  = \hspace{0pt},
+      beforeskip = 16pt plus 3pt minus 2pt,
+      afterskip  = 8pt
+    }
+  }%
+}
+
+\newcommand{\acad@skin@bibsection}[1]{\section*{#1}}
+
+%% -------------------- Standalone Frameless Cover Page (Continuous Page Numbering) --------------------
+\newcommand{\acad@skin@minimal@rendermeta}{%
+  \acad@ifmetaempty{keywords}{%
+    \acad@ifhasclassfields{%
+      \vspace{11pt}%
+      {\linespread{1.0}\fontsize{9.4pt}{14.2pt}\selectfont\setlength{\parindent}{0pt}%
+       \noindent\acad@render@classfields{\acad@cjk@songbold}{\qquad}\par}%
+    }{}%
+  }{%
+    \vspace{11pt}%
+    {\linespread{1.0}\fontsize{9.4pt}{14.2pt}\selectfont\setlength{\parindent}{0pt}%
+      \noindent{\acad@cjk@songbold\acad@str@keywords\acad@str@colon}\acad@meta@keywords\par
+      \acad@ifhasclassfields{%
+        \vspace{3pt}%
+        \noindent\acad@render@classfields{\acad@cjk@songbold}{\qquad}\par
+      }{}%
+    }%
+  }%
+}
+
+\newcommand{\acad@skin@minimal@closecover}{%
+  \ifacad@coverclosed\else
+    \acad@inminimalcoverfalse
+    \acad@coverclosedtrue
+    \vfill
+    \clearpage
+    \ifacad@runninghead
+      \pagestyle{fancy}%
+    \else
+      \pagestyle{plain}%
+    \fi
+  \fi
+}
+
+\newcommand{\acad@skin@maketitle}{%
+  % All cover pages use empty page style; physical page counter stays continuous (short cover -> body starts page 2).
+  \pagestyle{empty}%
+  \thispagestyle{empty}%
+  \acad@inminimalcovertrue
+  \acad@coverclosedfalse
+  \begingroup
+  \linespread{1.0}\selectfont
+  \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+  \renewcommand{\theHfootnote}{titlethanks.\arabic{footnote}}%
+  \ifacad@anonymous\let\thanks\@gobble\fi
+  \vspace*{2.0cm}%
+  \begin{center}
+    {\fontsize{19.5pt}{25.5pt}\selectfont\acad@cjk@songbold\ziju{0.03}\@title\par}%
+    \acad@ifmetaempty{subtitle}{}{%
+      \vspace{8pt}%
+      {\fontsize{13.4pt}{18.4pt}\selectfont\ziju{0.02}\acad@meta@subtitle\par}%
+    }%
+    \ifacad@anonymous
+      \global\let\@thanks\@empty
+      \ifdefempty{\@date}{}{\vspace{16pt}}%
+    \else
+      \ifdefempty{\@author}{}{%
+        \vspace{24pt}%
+        {\let\and\qquad\fontsize{12.0pt}{16.5pt}\selectfont\@author\par}%
+      }%
+      \acad@ifmetaempty{affiliation}{}{%
+        \vspace{4pt}%
+        {\fontsize{9.6pt}{14.0pt}\selectfont\acad@cjk@kai\acad@meta@affiliation\par}%
+      }%
+    \fi
+    \ifdefempty{\@date}{}{%
+      \vspace{5pt}%
+      {\fontsize{10.8pt}{15.0pt}\selectfont\@date\par}%
+    }%
+  \end{center}
+  \ifacad@anonymous\else\@thanks\fi\global\let\@thanks\@empty
+  \endgroup
+  \setcounter{footnote}{0}%
+  \acad@ifmetaempty{authornote}{}{\acadthanks{\acad@meta@authornote}}%
+  \ifacad@coverabstract\else
+    \acad@skin@minimal@rendermeta
+    \acad@skin@minimal@closecover
+  \fi
+}
+
+\newcommand{\acad@skin@abstract@begin}{%
+  \ifacad@inminimalcover
+    \vspace{22pt}%
+    {\centering\linespread{1.0}\fontsize{10.8pt}{15.0pt}\selectfont\acad@cjk@songbold\acad@str@abstractspaced\par}%
+    \nopagebreak\vspace{8pt}\nopagebreak
+    \begingroup
+    \linespread{1.0}\fontsize{10.0pt}{15.8pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}%
+    \ignorespaces
+  \else
+    \par\addvspace{10pt}%
+    \begingroup
+    \linespread{1.0}\fontsize{9.8pt}{15.0pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+    {\acad@cjk@songbold\acad@str@abstract\acad@str@colon}\ignorespaces
+  \fi
+}
+
+\newcommand{\acad@skin@abstract@end}{%
+  \par\endgroup
+  \ifacad@inminimalcover
+    \acad@skin@minimal@rendermeta
+    \acad@skin@minimal@closecover
+  \else
+    \par\addvspace{10pt}%
+  \fi
+}
+
+%% -------------------- Bilingual English Abstract (acadenabstract — break-guarded & single-layer leading!) --------------------
+\newcommand{\acad@skin@enabstract@begin}[1]{%
+  \par\addvspace{14pt}%
+  \noindent{\rule{\textwidth}{0.75pt}}\par
+  \nopagebreak\vspace{8pt}\nopagebreak
+  \begingroup
+  \linespread{1.0}\selectfont
+  {\centering
+    {\fontsize{11.6pt}{15.4pt}\selectfont\bfseries #1\par}%
+    \nopagebreak\vspace{5pt}\nopagebreak
+    {\fontsize{9.4pt}{12.5pt}\selectfont\scshape \acad@str@en@abstract\par}%
+  }%
+  \nopagebreak\vspace{4.5pt}\nopagebreak
+  \fontsize{9.6pt}{14.0pt}\selectfont
+  \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+  \clubpenalty=10000\relax
+  \ignorespaces
+}
+\newcommand{\acad@skin@enabstract@end}[3]{%
+  \par\endgroup
+  \ifboolexpr{bool {acad@en@haskw} or bool {acad@en@hascls}}{%
+    \nopagebreak\vspace{6pt}%
+    {\linespread{1.0}\fontsize{9.0pt}{13.2pt}\selectfont\setlength{\parindent}{0pt}%
+      \ifacad@en@haskw\noindent{\textbf{\acad@str@en@keywords:}} #2\par\fi
+      \ifboolexpr{bool {acad@en@haskw} and bool {acad@en@hascls}}{\vspace{2pt}}{}%
+      \ifacad@en@hascls\noindent{\textbf{#1:}} #3\par\fi
+    }%
+  }{}%
+  \nopagebreak\vspace{8pt}%
+  \noindent{\rule{\textwidth}{0.50pt}}\par
+  \vspace{8pt}%
+}
+
+%% -------------------- Frameless 2em-Indented Kaiti Theorems & Breakable 3-Line Algorithm --------------------
+\newcommand{\acad@skin@defthmstyles}{%
+  \newtheoremstyle{acad@style@asmp}{10pt}{10pt}{\acad@cjk@kai}{\acad@indent@body}%
+    {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+  \newtheoremstyle{acad@style@thm}{10pt}{10pt}{\acad@cjk@kai}{\acad@indent@body}%
+    {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+  \newtheoremstyle{acad@style@rem}{8pt}{8pt}{\normalfont}{\acad@indent@body}%
+    {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+}
+
+% Zero boxes for frameless minimal working paper style
+\newcommand{\acad@skin@wrapthm@asmp}[1]{}
+\newcommand{\acad@skin@wrapthm@thm}[1]{}
+\newcommand{\acad@skin@wrapthm@rem}[1]{}
+
+\newcommand{\acad@skin@proof@setup}{%
+  \renewenvironment{proof}[1][\acad@str@proof]{%
+    \par\pushQED{\qed}%
+    \normalfont\topsep6\p@\@plus2\p@\relax
+    \trivlist\setlength{\labelsep}{0pt}%
+    \item[\hspace*{\acad@indent@body}{\acad@cjk@songbold##1\acad@str@colon}]\ignorespaces
+  }{\popQED\endtrivlist\@endpefalse}%
+}
+
+% Breakable frameless 3-line algorithm (clean frame-hidden top/bottom borderlines on every break segment!)
+\newcommand{\acad@skin@algosteplbl}{\acad@cjk@songbold\acad@str@step\thinspace\arabic*}
+\newcommand{\acad@skin@algo@begin}[1]{%
+  \begin{tcolorbox}[
+    enhanced jigsaw,
+    breakable=true,
+    sharp corners,
+    frame hidden,
+    boxrule=0pt,
+    borderline north={0.85pt}{0pt}{black},
+    borderline south={0.85pt}{0pt}{black},
+    overlay middle and last={\draw[line width=0.85pt, color=black] ([yshift=-0.5\pgflinewidth]frame.north west) -- ([yshift=-0.5\pgflinewidth]frame.north east);},
+    colback=white,
+    colbacktitle=white,
+    coltitle=black,
+    fonttitle=\linespread{1.0}\fontsize{9.8pt}{13.6pt}\selectfont\acad@cjk@songbold,
+    title={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad #1},
+    title after break={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad {\let\label\@gobble #1}\acad@str@continued},
+    toptitle=4.5pt,
+    bottomtitle=3.8pt,
+    titlerule=0.40pt,
+    titlerule style={black},
+    left=0pt,
+    right=0pt,
+    top=5pt,
+    bottom=5.5pt,
+    pad at break*=4pt,
+    before skip=11pt,
+    after skip=11pt
+  ]%
+  \linespread{1.0}\fontsize{9.5pt}{14.0pt}\selectfont
+}
+\newcommand{\acad@skin@algo@end}{\end{tcolorbox}}
+
+%% -------------------- Captions & Notes --------------------
+\newcommand{\acad@skin@notelblfont}{\acad@cjk@songbold}
+\newcommand{\acad@skin@panelfont}{\acad@cjk@songbold}
+\newcommand{\acad@skin@setupcaptions}{%
+  \DeclareCaptionLabelFormat{acadmincaplbl}{\acad@cjk@songbold##1\hspace{0.22em}##2}%
+  \DeclareCaptionTextFormat{acadmincaptxt}{\acad@cjk@songbold##1}%
+  \captionsetup[table]{
+    labelformat=acadmincaplbl,
+    textformat=acadmincaptxt,
+    font={normalsize},
+    labelsep=quad,
+    justification=centering,
+    singlelinecheck=true,
+    skip=5.5pt
+  }%
+  \captionsetup[figure]{
+    labelformat=acadmincaplbl,
+    textformat=acadmincaptxt,
+    font={normalsize},
+    labelsep=quad,
+    justification=centering,
+    singlelinecheck=true,
+    skip=5.5pt
+  }%
+}
+
+\newcommand{\acad@skin@bicap@render}[2]{%
+  \par\ifdefstring{\@captype}{figure}{\vspace{1.5pt}}{\vspace{-1.0pt}}%
+  {\centering\linespread{1.0}\fontsize{9.2pt}{12.6pt}\selectfont
+   {\bfseries #1}\quad #2\par}%
+  \ifdefstring{\@captype}{figure}{\vspace{2.5pt}}{\vspace{4.0pt}}%
+}
+\newcommand{\acad@skin@subcap@setup}{%
+  \captionsetup[sub]{font={footnotesize,stretch=1.0},labelformat=parens,labelfont={bf},textfont={rm},textformat=simple,skip=5pt}%
+}
+% Restrained achromatic callout (clearly distinct from unboxed 2em Kaiti theorems via symmetric margins & hairline)
+\newcommand{\acad@skin@callout@begin}[1]{%
+  \begin{tcolorbox}[
+    enhanced jigsaw,
+    breakable=true,
+    pad at break*=4pt,
+    sharp corners,
+    frame hidden,
+    boxrule=0pt,
+    borderline west={0.85pt}{0pt}{black!35},
+    colback=white,
+    left=9pt,
+    right=8pt,
+    top=3.5pt,
+    bottom=3.5pt,
+    left skip=1.6\ccwd,
+    right skip=1.6\ccwd,
+    before skip=10pt,
+    after skip=10pt
+  ]%
+  \linespread{1.0}\fontsize{9.6pt}{14.4pt}\selectfont
+  \setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}%
+  \ifblank{#1}{}{\noindent{\acad@cjk@songbold #1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}%
+  \acad@cjk@kai\noindent\ignorespaces
+}
+\newcommand{\acad@skin@callout@end}{\end{tcolorbox}}
+
+\endinput

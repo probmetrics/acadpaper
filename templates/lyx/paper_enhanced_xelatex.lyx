@@ -1,0 +1,1368 @@
+#LyX 2.3 created this file. For more info see http://www.lyx.org/
+\lyxformat 544
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass ctex-article
+\begin_preamble
+% acadpaper 增强 LyX 示范模板（XeLaTeX + Biber + 可选 acadpaper.module）
+% 基础模板 paper_xelatex.lyx / paper_pdflatex.lyx 无需安装 acadpaper.module。
+\usepackage[lyx,layout=oxford,ornament=refined,cjkfont=auto,font=libertinus]{acadpaper}
+\acadsetup{
+  shorttitle  = {增强模块经管社科排版示范},
+  subtitle    = {基于可选 acadpaper.module 的 10 项可视化组件全覆盖演示},
+  affiliation = {示例作者甲：第一示范学院；示例作者乙：第二示范研究院},
+  authornote  = {本文为 acadpaper 可选增强模块（acadpaper.module）的匿名合成示范稿。},
+  keywords    = {学术排版；LyX 增强模块；可跨页算法；双语摘要},
+  jel         = {C14, C88}
+}
+\end_preamble
+\options UTF8,fontset=none
+\use_default_options true
+\begin_modules
+theorems-ams-bytype
+theorems-ams-extended-bytype
+acadpaper
+\end_modules
+\maintain_unincluded_children false
+\language chinese-simplified
+\language_package default
+\inputencoding utf8-plain
+\fontencoding global
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts true
+\font_sc false
+\font_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format pdf4
+\output_sync 0
+\bibtex_command biber
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref false
+\papersize a4paper
+\use_geometry false
+\use_package amsmath 0
+\use_package amssymb 0
+\use_package cancel 1
+\use_package esint 0
+\use_package mathdots 1
+\use_package mathtools 0
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_options backend=biber,maxcitenames=2,mincitenames=1
+\biblatex_bibstyle gb7714-2015ay
+\biblatex_citestyle gb7714-2015ay
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style cjk
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\end_header
+
+\begin_body
+
+\begin_layout Title
+面向可视化编辑的经管社科论文增强模板：
+\begin_inset Newline newline
+\end_inset
+
+算法框、双语图表题、盲审与实证组件示范
+\end_layout
+
+\begin_layout Author
+示例作者甲
+\begin_inset Foot
+status collapsed
+
+\begin_layout Plain Layout
+通讯作者，第一示范学院。
+\end_layout
+
+\end_inset
+
+、示例作者乙
+\end_layout
+
+\begin_layout Date
+2026年12月
+\end_layout
+
+\begin_layout Abstract
+本模板演示安装可选模块
+\family typewriter
+acadpaper.module
+\family default
+后的增强可视化编辑体验：通过菜单与样式列表即可直接插入具名可跨页算法框（支持原生嵌套子列表与标签引用）、结构化英文摘要（支持自定义分类标签及空值隐藏）、本地化图表注，以及带有明确 ERT 边界说明的修饰档微底增强表。无需这些增强组件时，请优先使用零依赖的基础模板
+\family typewriter
+paper_xelatex.lyx
+\family default
+与
+\family typewriter
+paper_pdflatex.lyx
+\family default
+。
+\end_layout
+
+\begin_layout Section
+引言与原生理论环境
+\end_layout
+
+\begin_layout Standard
+现代实证与计算研究常需在同一文档中有机结合定理推导、算法流程、表格与双语摘要
+\begin_inset CommandInset citation
+LatexCommand citep
+key "smith2021,chen2022a"
+literal "false"
+
+\end_inset
+
+。如
+\begin_inset CommandInset citation
+LatexCommand citet
+key "lin2020"
+literal "false"
+
+\end_inset
+
+所示，将估计目标与算法步骤显式分离能显著提升复现效率
+\begin_inset Foot
+status collapsed
+
+\begin_layout Plain Layout
+页下脚注自动输出圈码编号（①—⑳），不改变正文字符分类。
+\end_layout
+
+\end_inset
+
+。定义约束优化目标：
+\begin_inset Formula 
+\begin{equation}
+\pi^{*}\in\arg\max_{\pi\in\Pi}\mathbb{E}\left[\pi(X_{i})\left(\tau(X_{i})-c(X_{i})\right)\right]\quad\text{s.t.}\quad\mathbb{E}\left[\pi(X_{i})\right]\le B\label{eq:enh_obj}
+\end{equation}
+
+\end_inset
+
+由式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:enh_obj"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+出发，下述原生假设与定理环境均由 LyX 模块直接接管编号。
+\end_layout
+
+\begin_layout Assumption
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+条件均值独立与严格重叠
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "asmp:enh_base"
+
+\end_inset
+
+给定协变量
+\begin_inset Formula $X_{i}$
+\end_inset
+
+，潜在结果变化均值满足条件独立且倾向得分满足严格重叠
+\begin_inset Formula $\eta\le e(X_{i})\le1-\eta$
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+交叉拟合一致收敛率
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:enh_bound"
+
+\end_inset
+
+在假设
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "asmp:enh_base"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+下，若规则类
+\begin_inset Formula $\Pi$
+\end_inset
+
+的复杂度有限，则经验最优规则满足
+\begin_inset Formula $W(\pi^{*})-W(\hat{\pi}_{n})=O_{p}(\sqrt{V(\Pi)/n})$
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Proof
+结合奈曼正交展开与经验过程集中不等式即可得证。
+\end_layout
+
+\begin_layout Section
+可视化算法框与表格示例
+\end_layout
+
+\begin_layout Standard
+下方算法框由模块段落样式
+\family typewriter
+Acad Algorithm
+\family default
+生成，零 ERT 且支持原生嵌套列表，交叉引用见算法
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "alg:enh1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Acad Algorithm
+\begin_inset Argument 2
+status open
+
+\begin_layout Plain Layout
+交叉拟合双稳健政策学习标准流程
+\begin_inset CommandInset label
+LatexCommand label
+name "alg:enh1"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+将观测样本随机均分为
+\begin_inset Formula $K=5$
+\end_inset
+
+折，每折用其余
+\begin_inset Formula $K-1$
+\end_inset
+
+折拟合条件均值与倾向得分。
+\end_layout
+
+\begin_layout Acad Algorithm
+在各自留出折上构造正交得分并执行如下两项核验：
+\end_layout
+
+\begin_deeper
+\begin_layout Itemize
+检验倾向得分极值是否位于
+\begin_inset Formula $[\eta,1-\eta]$
+\end_inset
+
+区间内部；
+\end_layout
+
+\begin_layout Itemize
+核对留出折得分均值与样本外净收益估计量的一致性。
+\end_layout
+
+\end_deeper
+\begin_layout Acad Algorithm
+在受限规则类
+\begin_inset Formula $\Pi$
+\end_inset
+
+中执行全局搜索求解
+\begin_inset Formula $\hat{\pi}_{n}$
+\end_inset
+
+，并与式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:enh_obj"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+理论基准比较。
+\end_layout
+
+\begin_layout Standard
+表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:enh_plain1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+为纯白底原生表格（零 ERT，配合模块表注插入件），表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:enh_tinted"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+演示修饰档微底增强表作用域与显式标注的 ERT 边界，表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:enh_plain2"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+验证离开增强表后普通白底表线色与线距完全复原。
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement !htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+普通白底原生表格（含模块可视化表注，零 ERT）
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:enh_plain1"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Tabular
+<lyxtabular version="3" rows="3" columns="4">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top" width="14line%">
+<column alignment="left" valignment="top" width="27line%">
+<column alignment="left" valignment="top" width="21line%">
+<column alignment="left" valignment="top" width="27line%">
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+符号
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+含义说明
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+来源口径
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+模型角色
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $Y_{it}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+个体结果变量
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+合成面板
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+福利评估目标
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $X_{i}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+基期协变量向量
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+合成面板
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+策略规则输入
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Flex Acad Table Note
+status open
+
+\begin_layout Plain Layout
+本表注由自定义插入件
+\family typewriter
+Acad Table Note
+\family default
+生成，无需任何原始 TeX 代码，且自动与上方窄表齐边居中。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement !htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+修饰档微底增强表示范（含显式 ERT 边界说明）
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:enh_tinted"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Flex Acad Enhanced Table
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+% Explicit ERT boundary: LyX native Booktabs emits toprule
+\end_layout
+
+\begin_layout Plain Layout
+
+% before cell 1, so tablecolor + rowhead use an explicit tabularx block.
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+begin{tabularx}{
+\backslash
+linewidth}{X c c}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+acadtablecolor
+\backslash
+toprule
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+acadrowhead 
+\backslash
+bfseries 候选规则 & 
+\backslash
+bfseries 净收益均值 & 
+\backslash
+bfseries 覆盖比例 
+\backslash
+
+\backslash
+
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+acadmidrule
+\end_layout
+
+\begin_layout Plain Layout
+
+理想最优基准 & 0.340 & 0.400 
+\backslash
+
+\backslash
+
+\end_layout
+
+\begin_layout Plain Layout
+
+双稳健精确策略树 & 0.315 & 0.397 
+\backslash
+
+\backslash
+
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+acadbottomrule
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+end{tabularx}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Flex Acad Table Note
+status open
+
+\begin_layout Plain Layout
+外层作用域由自定义插入件
+\family typewriter
+Acad Enhanced Table
+\family default
+托管，离开后自动复原三线间距与线色。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement !htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+紧接增强表之后的普通白底原生表（复原校验）
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:enh_plain2"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Tabular
+<lyxtabular version="3" rows="2" columns="3">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top" width="28line%">
+<column alignment="center" valignment="top" width="18line%">
+<column alignment="center" valignment="top" width="22line%">
+<row>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+对照项
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+状态
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+说明
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+白底与线距复原
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+正常
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+零微底泄漏
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+投稿与实证增强组件演示（盲审脱敏、要点框、双语图表题与横排表）
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:enh_emp"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+在盲审投稿时，正文中的自引片段（如
+\begin_inset Flex Acad Blind Redact
+status open
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+【匿名文献，2025】
+\end_layout
+
+\end_inset
+
+作者前期研究（2025）
+\end_layout
+
+\end_inset
+
+）会在导言区开启 
+\family typewriter
+anonymous=true
+\family default
+ 时自动替换为设定文案。下方依次演示克制要点框、带双语图题与模块图注的实证图浮动体（图
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:enh_demo"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+），以及跨 LyX 2.3/2.4 通用的横排宽表容器（表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:enh_landscape"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+）。
+\end_layout
+
+\begin_layout Standard
+\begin_inset Flex Acad Callout
+status open
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+核心发现与版式要点
+\end_layout
+
+\end_inset
+
+克制要点框严格继承当前版式的左细线或 2%–4.5% 微底风格，支持多段落与跨页，适用于提炼研究结论与政策边界。
+\end_layout
+
+\begin_layout Plain Layout
+通过可选模块插入后，切换五套版式无需修改任何正文内容。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement !htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Box Boxed
+position "t"
+hor_pos "c"
+has_inner_box 1
+inner_pos "c"
+use_parbox 0
+use_makebox 0
+width "78col%"
+special "none"
+height "1in"
+height_special "none"
+thickness "0.4pt"
+separation "8pt"
+shadowsize "4pt"
+framecolor "black"
+backgroundcolor "none"
+status open
+
+\begin_layout Plain Layout
+\align center
+实证图形占位框（实际写作时点击“插入 → 图形”直接嵌入 
+\family typewriter
+acadfig-stata
+\family default
+ 导出的矢量 PDF / 高清 PNG）
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+动态处理效应估计与双语图题可视化示范
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:enh_demo"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Flex Acad BiCaption
+status open
+
+\begin_layout Plain Layout
+Dynamic Treatment Effects with Skin-Aligned Bilingual Caption
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Flex Acad Figure Note
+status open
+
+\begin_layout Plain Layout
+本图注由自定义插入件 
+\family typewriter
+Acad Figure Note
+\family default
+ 生成，自动对齐上方 78% 框宽且无需任何原始 TeX 代码；可按需点击“插入 → Prefix”自定义前缀（如“数据来源”）。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Flex Acad Landscape
+status open
+
+\begin_layout Plain Layout
+\begin_inset Float table
+placement p
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+横排宽表与双语表题可视化示范
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:enh_landscape"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Flex Acad BiCaption
+status open
+
+\begin_layout Plain Layout
+Landscape Wide Table with Skin-Aligned Bilingual Caption
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Tabular
+<lyxtabular version="3" rows="2" columns="5">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top" width="24line%">
+<column alignment="center" valignment="top" width="16line%">
+<column alignment="center" valignment="top" width="16line%">
+<column alignment="center" valignment="top" width="16line%">
+<column alignment="center" valignment="top" width="16line%">
+<row>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+稳健性维度
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+(1) 基准
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+(2) 缩尾 1%
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+(3) 滞后一期
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+(4) 交互 FE
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+核心系数估计
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.314***
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.309***
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.298***
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.289***
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Flex Acad Table Note
+status open
+
+\begin_layout Plain Layout
+本横排宽表由自定义插入件 
+\family typewriter
+Acad Landscape
+\family default
+ 与 
+\family typewriter
+Acad BiCaption
+\family default
+ 联合生成，横排页面垂直居中并在视觉底边输出正向页码，兼容 LyX 2.3 与 LyX 2.4。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Flex Acad Statement
+status open
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+blindhide
+\end_layout
+
+\end_inset
+
+
+\begin_inset Argument 2
+status open
+
+\begin_layout Plain Layout
+致谢
+\end_layout
+
+\end_inset
+
+感谢评审专家的细致建议。本声明块带 
+\family typewriter
+blindhide
+\family default
+ 参数，盲审模式下自动隐藏。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Flex Acad Statement
+status open
+
+\begin_layout Plain Layout
+\begin_inset Argument 2
+status open
+
+\begin_layout Plain Layout
+数据与代码可获取性
+\end_layout
+
+\end_inset
+
+本文全部合成模拟脚本与制表代码随开源仓库公开。
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "refs"
+options "bibtotoc"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Flex Acad English Abstract
+status open
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+JEL Classification
+\end_layout
+
+\end_inset
+
+
+\begin_inset Argument 2
+status open
+
+\begin_layout Plain Layout
+Visual Enhanced Components for Economics, Management, and Social Science LyX Manuscripts
+\end_layout
+
+\end_inset
+
+
+\begin_inset Argument 3
+status open
+
+\begin_layout Plain Layout
+Academic Typesetting; LyX Module; Breakable Algorithm; Bilingual Abstract
+\end_layout
+
+\end_inset
+
+
+\begin_inset Argument 4
+status open
+
+\begin_layout Plain Layout
+C14, C88
+\end_layout
+
+\end_inset
+
+This synthetic demonstration validates the optional 
+\family typewriter
+acadpaper.module
+\family default
+ for LyX, enabling native graphical insertion of numbered algorithm boxes with nested lists, structured bilingual abstracts, localized table notes, and scoped enhanced-table wrappers.
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+\start_of_appendix
+补充推导与附录公式
+\begin_inset CommandInset label
+LatexCommand label
+name "app:enh_A"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+使用 LyX 原生“开始附录”进入附录后，公式编号独立重置为 (A1)：
+\begin_inset Formula 
+\begin{equation}
+X_{i}=(X_{i1},X_{i2})\stackrel{\text{i.i.d.}}{\sim}\mathrm{Unif}\left([0,1]^{2}\right)\label{eq:enh_A1}
+\end{equation}
+
+\end_inset
+
+见式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:enh_A1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+。
+\end_layout
+
+\end_body
+\end_document

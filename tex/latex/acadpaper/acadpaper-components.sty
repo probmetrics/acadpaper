@@ -1,0 +1,716 @@
+%% ============================================================================
+%% acadpaper-components.sty — Headings, title/cover, abstract, theorems,
+%%                            algorithms, tables, captions, footnotes, appendix
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-components}[2026/12/26 v1.0.0 Acadpaper Components]
+
+%% -------------------- 1. Footnote rule & font size --------------------
+\renewcommand{\footnoterule}{\acad@skin@footrule}
+\renewcommand{\footnotesize}{\acad@skin@footnotesize}
+
+%% -------------------- 2. Headings (delegated to active skin) --------------------
+\acad@skin@setupheadings
+
+%% -------------------- 3. Title, Minimal Cover & Abstract --------------------
+\newif\ifacad@inminimalcover
+\newif\ifacad@coverclosed
+\newif\ifacad@in@abstract
+
+\renewcommand{\maketitle}{\acad@skin@maketitle}
+
+% Shared implementation for both standard `abstract` and `acadabstract` (fires closure ONCE!)
+\renewenvironment{abstract}{%
+  \acad@in@abstracttrue
+  \acad@skin@abstract@begin
+}{%
+  \acad@skin@abstract@end
+  \acad@in@abstractfalse
+}
+\newenvironment{acadabstract}{\begin{abstract}}{\end{abstract}}
+
+% Bilingual English abstract: \begin{acadenabstract}[ClassLabel]{Title}{Keywords}{ClassValue} ... \end{acadenabstract}
+% Mandatory 4th arg: pass {} to hide classification line; empty keywords hides Keywords line;
+% never re-triggers minimal cover; resets bibliography running-header state cleanly.
+\newif\ifacad@en@haskw
+\newif\ifacad@en@hascls
+\newenvironment{acadenabstract}[4][\acad@str@en@defaultclass]{%
+  \ifblank{#1}{\def\acad@en@clslabel{\acad@str@en@defaultclass}}{\def\acad@en@clslabel{#1}}%
+  \def\acad@en@keywords{#3}%
+  \def\acad@en@clsval{#4}%
+  \ifblank{#3}{\acad@en@haskwfalse}{\acad@en@haskwtrue}%
+  \ifblank{#4}{\acad@en@hasclsfalse}{\acad@en@hasclstrue}%
+  \acad@needspace{7.5\baselineskip}%
+  \ifacad@runninghead
+    \acad@insert@headmark{\acad@str@en@abstract}%
+    \nopagebreak
+  \fi
+  \acad@skin@enabstract@begin{#2}%
+}{%
+  \acad@skin@enabstract@end{\acad@en@clslabel}{\acad@en@keywords}{\acad@en@clsval}%
+}
+
+% Minimal cover safety hooks: close before first \section if abstract omitted; error at enddocument if never closed.
+\ifdefstring{\acad@opt@layout}{minimal}{%
+  \AddToHook{cmd/section/before}{%
+    \ifacad@inminimalcover
+      \PackageWarning{acadpaper}{Minimal cover page had no abstract before first section; closing cover automatically. Pass 'coverabstract=false' for abstract-free papers}%
+      \acad@skin@minimal@closecover
+    \fi
+  }%
+  \AddToHook{enddocument}{%
+    \ifacad@inminimalcover
+      \PackageError{acadpaper}{Minimal cover page was never closed (no abstract and no section found)}%
+        {Add an abstract environment or pass 'coverabstract=false' to acadpaper.}%
+    \fi
+  }%
+}{}
+
+%% -------------------- 4. Single-source theorem family & proof --------------------
+% Skins provide:
+%   \acad@skin@defthmstyles (defines amsthm styles: acad@style@asmp, acad@style@thm, acad@style@rem)
+%   \acad@skin@wrapthm@asmp{<env>}
+%   \acad@skin@wrapthm@thm{<env>}
+%   \acad@skin@wrapthm@rem{<env>}
+%   \acad@skin@proof@setup
+\acad@skin@defthmstyles
+
+% Pure TeX canonical declarations (only when NOT already defined, e.g., when lyx=false)
+\newcommand{\acad@decl@thm@pair}[4]{%
+  % #1 = long name, #2 = short alias (empty if none), #3 = localized title, #4 = style group (asmp|thm|rem)
+  \ifcsdef{#1}{}{%
+    \theoremstyle{acad@style@#4}%
+    \newtheorem{#1}{#3}%
+    \newtheorem*{#1*}{#3}%
+    \csuse{acad@skin@wrapthm@#4}{#1}%
+    \csuse{acad@skin@wrapthm@#4}{#1*}%
+  }%
+  \ifstrempty{#2}{}{%
+    \ifcsdef{#2}{}{%
+      \theoremstyle{acad@style@#4}%
+      \newtheorem{#2}[#1]{#3}%
+      \newtheorem*{#2*}{#3}%
+      \csuse{acad@skin@wrapthm@#4}{#2}%
+      \csuse{acad@skin@wrapthm@#4}{#2*}%
+    }%
+  }%
+}
+
+\ifacad@lyx
+  % Under LyX, core AMS theorem environments are declared by LyX modules; still provide
+  % `hypothesis`/`hyp` cleanly if undefined so management/social-science LyX papers can use it.
+  \acad@decl@thm@pair{hypothesis}{hyp}{\acad@str@hypothesis}{thm}
+\else
+  \acad@decl@thm@pair{assumption}{}{\acad@str@assumption}{asmp}
+  \acad@decl@thm@pair{theorem}{thm}{\acad@str@theorem}{thm}
+  \acad@decl@thm@pair{proposition}{prop}{\acad@str@proposition}{thm}
+  \acad@decl@thm@pair{lemma}{lem}{\acad@str@lemma}{thm}
+  \acad@decl@thm@pair{corollary}{cor}{\acad@str@corollary}{thm}
+  \acad@decl@thm@pair{definition}{defn}{\acad@str@definition}{thm}
+  \acad@decl@thm@pair{hypothesis}{hyp}{\acad@str@hypothesis}{thm}
+  \acad@decl@thm@pair{example}{}{\acad@str@example}{rem}
+  \acad@decl@thm@pair{remark}{rem}{\acad@str@remark}{rem}
+\fi
+
+% Proof environment delegated to skin
+\renewcommand{\qedsymbol}{\openbox}
+\acad@skin@proof@setup
+
+%% -------------------- 5. Breakable multi-step algorithm (acadalgorithm) --------------------
+% Never touches lyxalgorithm, algorithm, or algorithm2e.
+\newcounter{acadalg}
+\newenvironment{acadalgorithm}[2][]{%
+  \refstepcounter{acadalg}%
+  \ifblank{#1}{}{\label{#1}}%
+  \acad@skin@algo@begin{#2}%
+  \begin{enumerate}[
+    label={\acad@skin@algosteplbl},
+    widest={\acad@str@step\thinspace 99},
+    leftmargin=*,
+    align=left,
+    labelsep=0.6em,
+    itemsep=3.2pt,
+    topsep=1pt,
+    parsep=0pt
+  ]%
+}{%
+  \end{enumerate}%
+  \acad@skin@algo@end
+}
+
+%% -------------------- 6. Tables, captions, notes & zero-leak enhanced table primitives --------------------
+\setlength{\heavyrulewidth}{\acad@skin@tblheavy}
+\setlength{\lightrulewidth}{\acad@skin@tbllight}
+\setlength{\aboverulesep}{\acad@skin@tblabovesep}
+\setlength{\belowrulesep}{\acad@skin@tblbelowsep}
+\renewcommand{\arraystretch}{1.16}
+% Academic table default size (9.4pt tabular lining numerals); user \small/\footnotesize inside table overrides cleanly.
+\newcommand{\acad@tbl@fontsize}{\fontsize{9.4pt}{12.6pt}\selectfont\acadtblnum}
+\newcommand{\acadtablesize}[1]{\def\acad@tbl@fontsize{#1}}
+% Tighten tabular family at env begin; tighten longtable strictly inside \LT@array (AFTER \par!) so preceding
+% Chinese paragraphs NEVER collapse!
+\acadTightenTextEnv{tabularx,tabular*,tabular,tabulary}
+\newcommand{\acad@patch@longtable}{%
+  \pretocmd{\LT@array}{\linespread{\acad@text@spread}\acad@tbl@fontsize}{}{%
+    \PackageWarning{acadpaper}{Could not patch longtable \string\LT@array}%
+  }%
+}
+\@ifpackageloaded{longtable}{\acad@patch@longtable}{%
+  \AddToHook{package/longtable/after}{\acad@patch@longtable}%
+}
+
+% Helper: optional section-based table/figure numbering (e.g. 表 1.1 / 图 1.1)
+\newcommand{\acadNumberFloatsBySection}{%
+  \counterwithin{table}{section}%
+  \counterwithin{figure}{section}%
+}
+
+\acad@skin@setupcaptions
+
+% Skin-aligned continuation caption helper for longtable: \acadlongtablecontcaption{<ncols>}{<title>}
+\newcommand{\acadlongtablecontcaption}[2]{%
+  \multicolumn{#1}{c}{%
+    {\normalsize
+     \ifdefstring{\acad@opt@layout}{swiss}{%
+       {\acad@cjk@heibold\acad@str@table\hspace{0.22em}\thetable}{\acad@swiss@smallpipe}{\acad@cjk@heibold #2\acad@str@continued}%
+     }{%
+       \ifdefstring{\acad@opt@layout}{classic}{%
+         {\acad@cjk@heibold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+       }{%
+         {\acad@cjk@songbold\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+       }%
+     }}%
+  }\\[4pt]%
+}
+
+% Bilingual secondary caption command (\acadbien[CustomLabel]{English Caption} / alias \acadbicaption)
+\providecommand{\acad@skin@bicap@render}[2]{%
+  \par\ifdefstring{\@captype}{figure}{\vspace{1.5pt}}{\vspace{-1.0pt}}%
+  {\centering\linespread{1.0}\fontsize{9.2pt}{12.6pt}\selectfont
+   {\bfseries #1}\quad #2\par}%
+  \ifdefstring{\@captype}{figure}{\vspace{2.5pt}}{\vspace{4.0pt}}%
+}
+\newcommand{\acadbien}[2][]{%
+  \ifstrempty{#2}{}{%
+    \ifblank{#1}{%
+      \ifdefstring{\@captype}{figure}{%
+        \acad@skin@bicap@render{\acad@str@en@figure~\thefigure}{#2}%
+      }{%
+        \acad@skin@bicap@render{\acad@str@en@table~\thetable}{#2}%
+      }%
+    }{%
+      \acad@skin@bicap@render{#1}{#2}%
+    }%
+  }%
+}
+\newcommand{\acadbicaption}{\acadbien}
+
+% Opt-in cooperation hooks for external `subcaption` and `bicaption` (zero overhead when unused)
+\providecommand{\acad@skin@subcap@setup}{%
+  \captionsetup[sub]{font={footnotesize,stretch=1.0},labelformat=parens,labelfont={bf},textfont={rm},textformat=simple,skip=5pt}%
+}
+\@ifpackageloaded{subcaption}{\acad@skin@subcap@setup}{%
+  \AddToHook{package/subcaption/after}{\acad@skin@subcap@setup}%
+}
+\newcommand{\acad@configure@bicaption}{%
+  \acad@skin@setupcaptions
+  \captionsetup[bi-second]{font={small},justification=centering,singlelinecheck=true,skip=3pt}%
+}
+\@ifpackageloaded{bicaption}{\acad@configure@bicaption}{%
+  \AddToHook{package/bicaption/after}{\acad@configure@bicaption}%
+}
+
+% Table / Figure notes (optional prefix, default "注"; blank content omits line completely).
+% - Restrained note color defaults to neutral charcoal `acadfurn` (#4D4D4D / #4A4A4A) or
+%   `acadnote` on `classic`, with 1-line user override `\acadSetNoteColor{black}`.
+% - Inside `table`/`table*` and `figure`/`figure*`, automatically measures table/single-graphic
+%   width W so notes indent symmetrically and never protrude beyond the table/figure width
+%   (multi-panel subfigures stay full \linewidth; manual override via `\acadnotewidth{<dim>}`).
+% - Inside `acadtablebox`, \acadtablenote defers rendering until the exact measured width W is known!
+\providecommand{\acad@skin@notecolor}{acadfurn}
+\def\acad@eff@notecolor{\acad@skin@notecolor}
+\newcommand{\acadSetNoteColor}[1]{\def\acad@eff@notecolor{#1}}
+
+\newsavebox{\acad@tbl@sbox}
+\newsavebox{\acad@auto@box}
+\newdimen\acad@tbl@width
+\newdimen\acad@float@wd
+\newdimen\acad@explicit@notewd
+\newdimen\acad@note@w
+\newcount\acad@tbl@depth
+\newcount\acad@tbl@count
+\newcount\acad@fig@count
+\newcount\acad@fig@depth
+\newif\ifacad@in@tablebox
+\newif\ifacad@in@tablefloat
+\newif\ifacad@in@figfloat
+\newif\ifacad@fig@multi
+\newif\ifacad@tbl@multi
+\gdef\acad@tblbox@savednote{}
+
+\newcommand{\acadnotewidth}[1]{\global\acad@explicit@notewd=#1\relax}
+
+% Track table/figure float scopes cleanly (reset on entry & exit so widths never bleed across floats)
+\newcommand{\acad@tablefloat@enter}{%
+  \acad@in@tablefloattrue
+  \acad@tbl@depth=0\relax
+  \global\acad@tbl@count=0\relax
+  \global\acad@tbl@multifalse
+  \global\acad@float@wd=0pt\relax
+  \global\acad@explicit@notewd=0pt\relax
+  \acad@tbl@fontsize
+}
+\newcommand{\acad@tablefloat@exit}{%
+  \acad@in@tablefloatfalse
+  \global\acad@float@wd=0pt\relax
+  \global\acad@explicit@notewd=0pt\relax
+}
+\newcommand{\acad@figfloat@enter}{%
+  \acad@in@figfloattrue
+  \global\acad@fig@multifalse
+  \global\acad@fig@count=0\relax
+  \acad@fig@depth=0\relax
+  \global\acad@float@wd=0pt\relax
+  \global\acad@explicit@notewd=0pt\relax
+}
+\newcommand{\acad@figfloat@exit}{%
+  \acad@in@figfloatfalse
+  \global\acad@float@wd=0pt\relax
+  \global\acad@explicit@notewd=0pt\relax
+}
+\AddToHook{env/table/begin}{\acad@tablefloat@enter}
+\AddToHook{env/table/after}{\acad@tablefloat@exit}
+\AddToHook{env/table*/begin}{\acad@tablefloat@enter}
+\AddToHook{env/table*/after}{\acad@tablefloat@exit}
+\AddToHook{env/figure/begin}{\acad@figfloat@enter}
+\AddToHook{env/figure/after}{\acad@figfloat@exit}
+\AddToHook{env/figure*/begin}{\acad@figfloat@enter}
+\AddToHook{env/figure*/after}{\acad@figfloat@exit}
+% Guard minipages inside table floats (e.g., side-by-side tables) from overwriting outer float width
+\AddToHook{env/minipage/begin}{\ifacad@in@tablefloat\advance\acad@tbl@depth by 100\relax\fi}
+% Multi-panel subfigures always span full \linewidth unless user calls \acadnotewidth
+\AddToHook{env/subfigure/begin}{\ifacad@in@figfloat\global\acad@fig@multitrue\fi}
+
+% Automatically measure outermost tabular/tabular*/tabularx/tabulary inside table floats (never touches longtable!)
+% CRITICAL: Always call \leavevmode before \box\acad@auto@box so \centering works identically to native tabular!
+\newcommand{\acad@hook@autotbl}[1]{%
+  \AddToHook{env/#1/before}{%
+    \ifacad@in@tablefloat
+      \ifacad@in@tablebox\else
+        \ifnum\acad@tbl@depth=0\relax
+          \advance\acad@tbl@depth by 1\relax
+          \setbox\acad@auto@box=\hbox\bgroup\color@begingroup
+        \else
+          \advance\acad@tbl@depth by 1\relax
+        \fi
+      \fi
+    \fi
+  }%
+  \AddToHook{env/#1/after}{%
+    \ifacad@in@tablefloat
+      \ifacad@in@tablebox\else
+        \ifnum\acad@tbl@depth=1\relax
+          \color@endgroup\egroup
+          \advance\acad@tbl@depth by -1\relax
+          \global\advance\acad@tbl@count by 1\relax
+          \ifnum\acad@tbl@count=1\relax
+            \ifdim\wd\acad@auto@box>0pt\relax
+              \global\acad@float@wd=\wd\acad@auto@box
+            \fi
+          \else
+            \global\acad@tbl@multitrue
+            \global\acad@float@wd=0pt\relax
+          \fi
+          \leavevmode\box\acad@auto@box
+        \else
+          \advance\acad@tbl@depth by -1\relax
+        \fi
+      \fi
+    \fi
+    % Guard against colortbl global \CT@arc@ leak (e.g. \acadpanel/\acadsubrule in ordinary tables)
+    \ifacad@in@enhtbl\else\global\def\CT@arc@{\color{black}}\fi
+  }%
+}
+\forcsvlist{\acad@hook@autotbl}{tabular,tabular*,tabularx,tabulary}
+
+% Shared helper for single-figure measurement (nesting-safe: \fbox{\includegraphics} counts ONCE!)
+\newcommand{\acad@measure@figitem}[1]{%
+  \ifacad@in@figfloat
+    \ifacad@fig@multi
+      #1%
+    \else
+      \ifnum\acad@fig@depth=0\relax
+        \advance\acad@fig@depth by 1\relax
+        \global\advance\acad@fig@count by 1\relax
+        \ifnum\acad@fig@count=1\relax
+          \setbox\acad@auto@box=\hbox{#1}%
+          \global\acad@float@wd=\wd\acad@auto@box
+          \advance\acad@fig@depth by -1\relax
+          \leavevmode\box\acad@auto@box
+        \else
+          \global\acad@fig@multitrue
+          \advance\acad@fig@depth by -1\relax
+          #1%
+        \fi
+      \else
+        #1%
+      \fi
+    \fi
+  \else
+    #1%
+  \fi
+}
+
+% Automatically measure single centered graphic (\includegraphics), framed boxes (\fbox/\fcolorbox/\framebox),
+% and tikzpicture inside figure floats; \leavevmode preserves \centering 100%!
+\AddToHook{begindocument/before}{%
+  \@ifundefined{Ginclude@graphics}{}{%
+    \NewCommandCopy{\acad@orig@Ginclude}{\Ginclude@graphics}%
+    \renewcommand{\Ginclude@graphics}[1]{\acad@measure@figitem{\acad@orig@Ginclude{#1}}}%
+  }%
+  \NewCommandCopy{\acad@orig@fbox}{\fbox}%
+  \renewcommand{\fbox}[1]{\acad@measure@figitem{\acad@orig@fbox{#1}}}%
+  \@ifundefined{fcolorbox}{}{%
+    \NewCommandCopy{\acad@orig@fcolorbox}{\fcolorbox}%
+    \renewcommand{\fcolorbox}{\@ifnextchar[\acad@fcolorbox@opt\acad@fcolorbox@std}%
+    \long\def\acad@fcolorbox@opt[#1]#2{\@ifnextchar[{\acad@fcolorbox@optii{#1}{#2}}{\acad@fcolorbox@opti{#1}{#2}}}%
+    \long\def\acad@fcolorbox@opti#1#2#3#4{\acad@measure@figitem{\acad@orig@fcolorbox[#1]{#2}{#3}{#4}}}%
+    \long\def\acad@fcolorbox@optii#1#2[#3]#4#5{\acad@measure@figitem{\acad@orig@fcolorbox[#1]{#2}[#3]{#4}{#5}}}%
+    \long\def\acad@fcolorbox@std#1#2#3{\acad@measure@figitem{\acad@orig@fcolorbox{#1}{#2}{#3}}}%
+  }%
+  \@ifundefined{tikzpicture}{}{%
+    \AddToHook{env/tikzpicture/before}{%
+      \ifacad@in@figfloat
+        \ifacad@fig@multi\else
+          \ifnum\acad@fig@depth=0\relax
+            \advance\acad@fig@depth by 1\relax
+            \setbox\acad@auto@box=\hbox\bgroup\color@begingroup
+          \else
+            \advance\acad@fig@depth by 1\relax
+          \fi
+        \fi
+      \fi
+    }%
+    \AddToHook{env/tikzpicture/after}{%
+      \ifacad@in@figfloat
+        \ifacad@fig@multi\else
+          \ifnum\acad@fig@depth=1\relax
+            \color@endgroup\egroup
+            \advance\acad@fig@depth by -1\relax
+            \global\advance\acad@fig@count by 1\relax
+            \ifnum\acad@fig@count=1\relax
+              \global\acad@float@wd=\wd\acad@auto@box
+            \else
+              \global\acad@fig@multitrue
+              \global\acad@float@wd=0pt\relax
+            \fi
+            \leavevmode\box\acad@auto@box
+          \else
+            \advance\acad@fig@depth by -1\relax
+          \fi
+        \fi
+      \fi
+    }%
+  }%
+}
+
+\newcommand{\acad@resolve@notewidth}{%
+  \acad@note@w=\linewidth
+  \ifdim\acad@explicit@notewd>0pt\relax
+    \acad@note@w=\acad@explicit@notewd
+  \else
+    \ifacad@in@figfloat
+      \ifacad@fig@multi\else
+        \ifdim\acad@float@wd>0pt\relax
+          \acad@note@w=\acad@float@wd
+        \fi
+      \fi
+    \else
+      \ifacad@tbl@multi\else
+        \ifdim\acad@float@wd>0pt\relax
+          \acad@note@w=\acad@float@wd
+        \fi
+      \fi
+    \fi
+  \fi
+  \ifdim\acad@note@w>\linewidth
+    \acad@note@w=\linewidth
+  \fi
+}
+
+\newcommand{\acad@render@note@body}[2]{%
+  \linespread{1.0}\selectfont
+  \color{\acad@eff@notecolor}%
+  \setlength{\leftskip}{0pt}\setlength{\rightskip}{0pt}\setlength{\parfillskip}{0pt plus 1fil}%
+  \noindent\fontsize{8.5pt}{13.0pt}\selectfont
+  {\acad@skin@notelblfont #1\acad@str@colon}#2\par
+}
+
+\newcommand{\acad@render@tablenote}[2]{%
+  \ifstrempty{#2}{}{%
+    \par\vspace{4.5pt}%
+    \acad@resolve@notewidth
+    \ifdim\acad@note@w<\dimexpr\linewidth - 0.5pt\relax
+      \noindent\makebox[\linewidth][c]{%
+        \begin{minipage}{\acad@note@w}%
+          \acad@render@note@body{#1}{#2}%
+        \end{minipage}%
+      }\par
+    \else
+      {\acad@render@note@body{#1}{#2}}%
+    \fi
+    \vspace{1pt}%
+  }%
+}
+
+\newcommand{\acadtablenote}[2][\acad@str@note]{%
+  \ifblank{#1}{\def\acad@eff@notelbl{\acad@str@note}}{\def\acad@eff@notelbl{#1}}%
+  \ifacad@in@tablebox
+    \unskip\expandafter\gappto\expandafter\acad@tblbox@savednote\expandafter{\expandafter\acad@render@tablenote\expandafter{\acad@eff@notelbl}{#2}}%
+    \ignorespaces
+  \else
+    \acad@render@tablenote{\acad@eff@notelbl}{#2}%
+  \fi
+}
+
+% Narrow-table width-locked container: measures inner tabular width W via \sbox and locks
+% \acadtablenote width strictly to min(W, \linewidth) without threeparttable fragility!
+\newenvironment{acadtablebox}{%
+  \gdef\acad@tblbox@savednote{}%
+  \acad@in@tableboxtrue
+  \begin{lrbox}{\acad@tbl@sbox}\ignorespaces
+}{%
+  \unskip\end{lrbox}%
+  \acad@in@tableboxfalse
+  \acad@tbl@width=\wd\acad@tbl@sbox
+  \ifdim\acad@tbl@width>\linewidth
+    \acad@tbl@width=\linewidth
+  \fi
+  \begin{minipage}{\acad@tbl@width}%
+    \centering
+    \usebox{\acad@tbl@sbox}%
+    \ifacad@in@tablefloat
+      \global\acad@float@wd=\acad@tbl@width
+    \fi
+    \acad@tblbox@savednote
+  \end{minipage}%
+  \gdef\acad@tblbox@savednote{}%
+}
+
+% Explicit figure width-locked container (handy for \resizebox/\scalebox/custom diagrams)
+\newenvironment{acadfigurebox}{%
+  \gdef\acad@tblbox@savednote{}%
+  \acad@in@tableboxtrue
+  \begin{lrbox}{\acad@tbl@sbox}\ignorespaces
+}{%
+  \unskip\end{lrbox}%
+  \acad@in@tableboxfalse
+  \acad@tbl@width=\wd\acad@tbl@sbox
+  \ifdim\acad@tbl@width>\linewidth
+    \acad@tbl@width=\linewidth
+  \fi
+  \begin{minipage}{\acad@tbl@width}%
+    \centering
+    \usebox{\acad@tbl@sbox}%
+    \ifacad@in@figfloat
+      \global\acad@float@wd=\acad@tbl@width
+    \fi
+    \acad@tblbox@savednote
+  \end{minipage}%
+  \gdef\acad@tblbox@savednote{}%
+}
+
+\newcommand{\acadfignote}[2][\acad@str@note]{%
+  \ifblank{#1}{\def\acad@eff@notelbl{\acad@str@note}}{\def\acad@eff@notelbl{#1}}%
+  \ifstrempty{#2}{}{%
+    \par\vspace{3.5pt}%
+    \acad@resolve@notewidth
+    \ifdim\acad@note@w<\dimexpr\linewidth - 0.5pt\relax
+      \noindent\makebox[\linewidth][c]{%
+        \begin{minipage}{\acad@note@w}%
+          \acad@render@note@body{\acad@eff@notelbl}{#2}%
+        \end{minipage}%
+      }\par
+    \else
+      {\acad@render@note@body{\acad@eff@notelbl}{#2}}%
+    \fi
+    \vspace{1pt}%
+  }%
+}
+
+% Multi-panel regression table row helpers (expandable at row start -> zero Misplaced \omit / \noalign!)
+\providecommand{\acad@skin@panelfont}{\acad@cjk@songbold}
+\newcommand{\acadpanelhead}[2]{%
+  \multicolumn{#1}{l}{\rule{0pt}{10.5pt}\acad@skin@panelfont #2}\\[2.2pt]%
+}
+\newcommand{\acadpanel}[2]{%
+  \acadsubrule\multicolumn{#1}{l}{\rule{0pt}{10.5pt}\acad@skin@panelfont #2}\\[2.2pt]%
+}
+
+%% -------------------- 6b. Standard Back-Matter Statements (acadstatement) --------------------
+% Usage: \begin{acadstatement}[blindhide]{致谢} ... \end{acadstatement}
+% Optional arg `blindhide` / `blindhide=true` / `blind` suppresses the block under `anonymous=true`.
+% Unknown non-empty flag raises an error to prevent silent blind-review leaks on typos!
+\providecommand{\acad@skin@stmtlblfont}{\acad@skin@panelfont}
+\ExplSyntaxOn
+\bool_new:N \l__acad_stmt_hide_bool
+\cs_new_protected:Npn \__acad_render_statement:nn #1#2
+  {
+    \par\addvspace{8pt}
+    \begingroup
+    \linespread{1.0}\fontsize{9.5pt}{14.2pt}\selectfont
+    \setlength{\parindent}{\acad@indent@body}
+    \noindent\hspace*{\acad@indent@body}{\acad@skin@stmtlblfont #1\acad@str@colon}\ignorespaces #2\par
+    \endgroup
+    \par\addvspace{4pt}
+  }
+\NewDocumentEnvironment{acadstatement}{O{} m +b}
+  {
+    \bool_set_false:N \l__acad_stmt_hide_bool
+    \tl_set:Nx \l_tmpa_tl { \str_lowercase:f { \tl_trim_spaces:n {#1} } }
+    \tl_if_empty:NF \l_tmpa_tl
+      {
+        \str_case:VnF \l_tmpa_tl
+          {
+            {blindhide}      { \bool_set_true:N \l__acad_stmt_hide_bool }
+            {blindhide=true} { \bool_set_true:N \l__acad_stmt_hide_bool }
+            {blind}          { \bool_set_true:N \l__acad_stmt_hide_bool }
+          }
+          {
+            \PackageError{acadpaper}
+              {Unknown~acadstatement~flag~'#1'}
+              {Leave~empty~or~use~'blindhide'~(case-insensitive)~to~suppress~under~anonymous=true.}
+          }
+      }
+    \bool_if:NTF \l__acad_stmt_hide_bool
+      { \ifacad@anonymous\else \__acad_render_statement:nn {#2} {#3} \fi }
+      { \__acad_render_statement:nn {#2} {#3} }
+  }
+  {}
+\ExplSyntaxOff
+
+%% -------------------- 6c. Restrained Callout Box (acadcallout, skin-delegated) --------------------
+\newenvironment{acadcallout}[1]{%
+  \acad@skin@callout@begin{#1}%
+}{%
+  \acad@skin@callout@end
+}
+
+% Enhanced table local scope (sets aboverulesep/belowrulesep=0pt in refined mode BEFORE tabular;
+% SAVES & RESTORES colortbl's global \CT@arc@ on exit so rule colors NEVER leak across tables!
+% IMPORTANT: Do NOT place outer @{} on tabularx/tabular column specs when using \acadrowhead,
+%            so colortbl's default \tabcolsep overhang aligns flush with \toprule/\bottomrule with zero seams!)
+\newif\ifacad@in@enhtbl
+\providecommand{\acad@skin@tblrulecolor}{black}
+\newcommand{\acadhdrstrut}{\rule{0pt}{10.8pt}\rule[-4.6pt]{0pt}{0pt}}
+\newcommand{\acad@enhtbl@savearc}{%
+  \ifdefined\CT@arc@
+    \let\acad@saved@CTarc\CT@arc@
+  \else
+    \def\acad@saved@CTarc{\color{black}}%
+  \fi
+}
+\newcommand{\acad@enhtbl@restorearc}{%
+  \global\let\CT@arc@\acad@saved@CTarc
+}
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newenvironment{acadenhancedtable}{%
+    \begingroup
+    \acad@in@enhtbltrue
+    \acad@enhtbl@savearc
+    % Neutralize LaTeX `center` trivlist vertical padding (LyX emits \begin{center} inside Flex insets!)
+    \renewenvironment{center}{\begingroup\par\centering}{\par\endgroup}%
+    \setlength{\heavyrulewidth}{\acad@skin@enhtblheavy}%
+    \setlength{\lightrulewidth}{\acad@skin@enhtbllight}%
+    \setlength{\aboverulesep}{0pt}%
+    \setlength{\belowrulesep}{0pt}%
+  }{\acad@enhtbl@restorearc\endgroup}%
+  % Directly expandable zero-group macro for cell 1 row start (prevents Misplaced \noalign!)
+  \newcommand{\acadrowhead}{\rowcolor{acadband}\acadhdrstrut}%
+  \newcommand{\acadtablecolor}{\arrayrulecolor{acaddeep}}%
+  \newcommand{\acadmidrule}{\arrayrulecolor{acadrule}\midrule\addlinespace[3.5pt]}%
+  \newcommand{\acadsubrule}{\addlinespace[2.8pt]\arrayrulecolor{acadlightrule}\midrule\addlinespace[2.8pt]}%
+  \newcommand{\acadbottomrule}{\addlinespace[3.2pt]\arrayrulecolor{acaddeep}\bottomrule}%
+}{%
+  \newenvironment{acadenhancedtable}{%
+    \begingroup
+    \acad@in@enhtbltrue
+    \acad@enhtbl@savearc
+    \renewenvironment{center}{\begingroup\par\centering}{\par\endgroup}%
+  }{\acad@enhtbl@restorearc\endgroup}%
+  \newcommand{\acadrowhead}{\acadhdrstrut}%
+  \newcommand{\acadtablecolor}{\arrayrulecolor{\acad@skin@tblrulecolor}}%
+  \newcommand{\acadmidrule}{\arrayrulecolor{\acad@skin@tblmidcolor}\midrule}%
+  \newcommand{\acadsubrule}{\arrayrulecolor{acadlightrule}\midrule}%
+  \newcommand{\acadbottomrule}{\arrayrulecolor{\acad@skin@tblrulecolor}\bottomrule}%
+}
+
+%% -------------------- 7. Entry-guarded single standard \appendix hook --------------------
+\newif\ifacad@inappendix
+\AddToHook{begindocument/before}{%
+  \NewCommandCopy{\acad@orig@appendix}{\appendix}%
+  \renewcommand{\appendix}{%
+    \ifacad@inappendix
+      \PackageError{acadpaper}{ACAD-APPENDIX-REENTRY: \string\appendix\space was called more than once}%
+        {Enter appendix mode only once per document (remove duplicate \string\appendix\space or \string\acadappendix).}%
+    \else
+      \acad@inappendixtrue
+      \acad@orig@appendix
+      \counterwithin*{equation}{section}%
+      \renewcommand{\theequation}{\Alph{section}\arabic{equation}}%
+      \renewcommand{\theHequation}{apx.\Alph{section}.\arabic{equation}}%
+      \ifdefstring{\acad@opt@appendixnum}{all}{%
+        \counterwithin*{figure}{section}%
+        \counterwithin*{table}{section}%
+        \renewcommand{\thefigure}{\Alph{section}\arabic{figure}}%
+        \renewcommand{\thetable}{\Alph{section}\arabic{table}}%
+        \renewcommand{\theHfigure}{apx.\Alph{section}.\arabic{figure}}%
+        \renewcommand{\theHtable}{apx.\Alph{section}.\arabic{table}}%
+      }{}%
+      \acad@skin@setupappendixheadings
+    \fi
+  }%
+}
+
+\newcommand{\acad@apx@checksec}[1]{%
+  \ifacad@inappendix
+    \ifnum\value{section}=0\relax
+      \PackageWarning{acadpaper}{Appendix #1 appeared before the first numbered appendix \string\section; starred \string\section* does not advance appendix letters}%
+    \fi
+  \fi
+}
+\AddToHook{env/equation/begin}{\acad@apx@checksec{equation}}
+\AddToHook{env/align/begin}{\acad@apx@checksec{align}}
+\AddToHook{env/alignat/begin}{\acad@apx@checksec{alignat}}
+\AddToHook{env/xalignat/begin}{\acad@apx@checksec{xalignat}}
+\AddToHook{env/flalign/begin}{\acad@apx@checksec{flalign}}
+\AddToHook{env/gather/begin}{\acad@apx@checksec{gather}}
+\AddToHook{env/multline/begin}{\acad@apx@checksec{multline}}
+\AddToHook{env/subequations/begin}{\acad@apx@checksec{subequations}}
+\ifdefstring{\acad@opt@appendixnum}{all}{%
+  \AddToHook{env/figure/begin}{\acad@apx@checksec{figure}}%
+  \AddToHook{env/figure*/begin}{\acad@apx@checksec{figure*}}%
+  \AddToHook{env/table/begin}{\acad@apx@checksec{table}}%
+  \AddToHook{env/table*/begin}{\acad@apx@checksec{table*}}%
+  \AddToHook{env/longtable/begin}{\acad@apx@checksec{longtable}}%
+}{}
+
+\newcommand{\acadappendix}{%
+  \ifacad@inappendix
+    \appendix
+  \else
+    \clearpage
+    \appendix
+    \ifacad@runninghead
+      \if@filesw
+        \write\@auxout{%
+          \string\ifdefined\string\acad@reg@apxstartpg
+            \string\acad@reg@apxstartpg{\the\value{page}}%
+          \string\fi
+        }%
+      \fi
+    \fi
+  \fi
+}
+
+\endinput

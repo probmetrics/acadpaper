@@ -1,0 +1,644 @@
+%% ============================================================================
+%% acadpaper-layout-swiss.sty — Swiss Precision Sans/Serif Skin (minimal & refined)
+%% Pure parameter & typography hook declarations ONLY (zero \RequirePackage, zero counters).
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-layout-swiss}[2026/12/26 v1.0.0 Acadpaper Swiss Skin]
+
+%% -------------------- Geometry & Spacing Parameters --------------------
+\def\acad@skin@marginlr{25.0mm}
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \def\acad@skin@margintop{22.8mm}%
+  \def\acad@skin@marginbot{23.0mm}%
+  \def\acad@skin@headsep{13pt}%
+  \def\acad@skin@footskip{22pt}%
+  \def\acad@skin@linespread{1.38}%
+  \def\acad@skin@displayskip{6.2pt plus 1.5pt minus 1.5pt}%
+  \def\acad@skin@shortaboveskip{2.8pt plus 1.2pt minus 1.0pt}%
+  \def\acad@skin@shortbelowskip{4.8pt plus 1.5pt minus 1.0pt}%
+  \def\acad@swiss@barw{2.6pt}%
+  \def\acad@swiss@titlesize{17.6pt}%
+  \def\acad@swiss@titlelead{23.0pt}%
+  \def\acad@swiss@thmboxpad{9pt}%
+}{%
+  \def\acad@skin@margintop{23.6mm}%
+  \def\acad@skin@marginbot{23.8mm}%
+  \def\acad@skin@headsep{12pt}%
+  \def\acad@skin@footskip{23pt}%
+  \def\acad@skin@linespread{1.39}%
+  \def\acad@skin@displayskip{6.5pt plus 1.5pt minus 1.5pt}%
+  \def\acad@skin@shortaboveskip{3.0pt plus 1.2pt minus 1.0pt}%
+  \def\acad@skin@shortbelowskip{5.0pt plus 1.5pt minus 1.0pt}%
+  \def\acad@swiss@barw{2.5pt}%
+  \def\acad@swiss@titlesize{17.8pt}%
+  \def\acad@swiss@titlelead{23.6pt}%
+  \def\acad@swiss@thmboxpad{6pt}%
+}
+
+%% -------------------- Table Rule Parameters --------------------
+\def\acad@skin@tblheavy{0.95pt}
+\def\acad@skin@tbllight{0.42pt}
+\def\acad@skin@tblabovesep{2.8pt}
+\def\acad@skin@tblbelowsep{3.0pt}
+\def\acad@skin@enhtblheavy{0.95pt}
+\def\acad@skin@enhtbllight{0.45pt}
+\def\acad@skin@tblmidcolor{acadrule}
+
+%% -------------------- Swiss Signature Ornaments (Never Leak to Bookmarks or Headers!) --------------------
+% Hang micro-bar into the left of the 2\ccwd axis via \llap so 一、/二、 align strictly with （一）/1./body!
+\newcommand{\acad@swiss@secbar}{%
+  \texorpdfstring{\llap{{\color{acadaccent}\rule[-0.09em]{\acad@swiss@barw}{0.88em}}\hspace{0.42em}}}{}%
+}
+\newcommand{\acad@swiss@smallpipe}{%
+  \hspace{0.38em}{\color{acadpipe}\rule[-0.10em]{0.60pt}{0.82em}}\hspace{0.40em}%
+}
+\newcommand{\acad@swiss@secrule}{%
+  \ifacad@sectionrule
+    \par\nopagebreak\vspace{-6.0pt}%
+    \noindent{\color{acadrule}\rule{\textwidth}{0.48pt}}\par
+    \nopagebreak\vspace{2.5pt}%
+  \fi
+}
+
+%% -------------------- Header, Footer & Footnotes --------------------
+\newcommand{\acad@skin@headfont}{\linespread{1.0}\fontsize{8.3pt}{11pt}\selectfont\acad@cjk@hei\color{acadfurn}}
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@headrule}{%
+    \nointerlineskip\vskip 2.5pt
+    \hbox to\headwidth{\color{acaddeep!45}\leaders\hrule height 0.55pt\hfill}%
+  }%
+  \newcommand{\acad@skin@footrule}{%
+    \kern-0.5pt{\color{acadrule}\hrule width 3.8cm height 0.45pt}\kern 4.5pt%
+  }%
+  \newcommand{\acad@skin@footnotesize}{\@setfontsize\footnotesize{8.5pt}{12.3pt}}%
+}{%
+  \newcommand{\acad@skin@headrule}{%
+    \nointerlineskip\vskip 2.5pt
+    \hbox to\headwidth{\color{acadrule}\leaders\hrule height 0.42pt\hfill}%
+  }%
+  \newcommand{\acad@skin@footrule}{%
+    \kern-0.5pt{\color{acadrule}\hrule width 3.8cm height 0.42pt}\kern 4.5pt%
+  }%
+  \newcommand{\acad@skin@footnotesize}{\@setfontsize\footnotesize{8.5pt}{12.4pt}}%
+}
+
+%% -------------------- Headings (2\ccwd Unified Axis + Hanging Micro-Bar; 11pt & 12pt adaptive) --------------------
+\ifnum\@ptsize=2\relax
+  \def\acad@sw@honesz{14.0pt}\def\acad@sw@honelead{18.2pt}%
+  \def\acad@sw@htwosz{12.4pt}\def\acad@sw@htwolead{16.8pt}%
+  \def\acad@sw@hthreesz{12.0pt}\def\acad@sw@hthreelead{16.2pt}%
+\else
+  \def\acad@sw@honesz{13.0pt}\def\acad@sw@honelead{16.8pt}%
+  \def\acad@sw@htwosz{11.2pt}\def\acad@sw@htwolead{14.6pt}%
+  \def\acad@sw@hthreesz{11.0pt}\def\acad@sw@hthreelead{14.4pt}%
+\fi
+
+\newcommand{\acad@skin@setupheadings}{%
+  \ctexset{
+    section = {
+      name       = {,、},
+      number     = \chinese{section},
+      indent     = \acad@indent@body,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@sw@honesz}{\acad@sw@honelead}\selectfont\acad@cjk@heibold,
+      nameformat = \acad@swiss@secbar,
+      aftername  = \hspace{0pt},
+      beforeskip = 16pt plus 3pt minus 2pt,
+      afterskip  = 6.8pt,
+      aftertitle = \acad@swiss@secrule
+    },
+    subsection = {
+      name       = {（,）},
+      number     = \chinese{subsection},
+      indent     = \acad@indent@subsec,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@sw@htwosz}{\acad@sw@htwolead}\selectfont\acad@cjk@heibold,
+      aftername  = \hspace{0.16em},
+      beforeskip = 12pt plus 2pt minus 1.5pt,
+      afterskip  = 4.6pt
+    },
+    subsubsection = {
+      name       = {,.\hspace{0.35em}},
+      number     = \arabic{subsubsection},
+      indent     = \acad@indent@body,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@sw@hthreesz}{\acad@sw@hthreelead}\selectfont\acad@cjk@hei,
+      aftername  = \hspace{0pt},
+      beforeskip = 8.8pt plus 1.5pt minus 1pt,
+      afterskip  = 3.4pt
+    }
+  }%
+}
+
+\newcommand{\acad@skin@setupappendixheadings}{%
+  \ctexset{
+    section = {
+      name       = {\acad@str@appendixprefix\texorpdfstring{\thinspace}{ },：},
+      number     = \Alph{section},
+      indent     = \acad@indent@body,
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@sw@honesz}{\acad@sw@honelead}\selectfont\acad@cjk@heibold,
+      nameformat = \acad@swiss@secbar,
+      aftername  = \hspace{0pt},
+      beforeskip = 14.5pt plus 3pt minus 2pt,
+      afterskip  = 6.8pt,
+      aftertitle = \acad@swiss@secrule
+    }
+  }%
+}
+
+\newcommand{\acad@skin@bibsection}[1]{\section*{\acad@swiss@secbar #1}}
+
+%% -------------------- Title Block (Centered Sharp Sans) --------------------
+\newcommand{\acad@skin@maketitle}{%
+  \thispagestyle{plain}%
+  \begingroup
+  \linespread{1.0}\selectfont
+  \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+  \renewcommand{\theHfootnote}{titlethanks.\arabic{footnote}}%
+  \ifacad@anonymous\let\thanks\@gobble\fi
+  \vspace*{-7pt}%
+  {\centering
+    {\fontsize{\acad@swiss@titlesize}{24.5pt}\selectfont\acad@cjk@heibold\@title\par}%
+    \acad@ifmetaempty{subtitle}{}{%
+      \vspace{3.2pt}%
+      {\fontsize{12.4pt}{17.4pt}\selectfont\acad@cjk@hei\acad@meta@subtitle\par}%
+    }%
+    \ifacad@anonymous
+      \global\let\@thanks\@empty
+      \ifdefempty{\@date}{}{\vspace{5pt}}%
+    \else
+      \ifdefempty{\@author}{}{%
+        \vspace{10pt}%
+        {\let\and\qquad\fontsize{11.2pt}{15.0pt}\selectfont\@author\par}%
+      }%
+      \acad@ifmetaempty{affiliation}{}{%
+        \vspace{2pt}%
+        {\fontsize{9.0pt}{12.5pt}\selectfont\acad@cjk@kai\acad@meta@affiliation\par}%
+      }%
+    \fi
+    \ifdefempty{\@date}{}{%
+      \vspace{2pt}%
+      {\fontsize{9.0pt}{12.4pt}\selectfont\color{acadfurn}\@date\par}%
+    }%
+  }%
+  \ifacad@anonymous\else\@thanks\fi\global\let\@thanks\@empty
+  \endgroup
+  \setcounter{footnote}{0}%
+  \acad@ifmetaempty{authornote}{}{\acadthanks{\acad@meta@authornote}}%
+  \vspace{5.5pt}%
+}
+
+%% -------------------- Abstract (minimal: pure-white 0.90pt black double-rule; refined: snow-gray breakable box) --------------------
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@abstract@begin}{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      pad at break*=4pt,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{acaddeep},
+      borderline south={0.95pt}{0pt}{acaddeep},
+      colback=acadsurface,
+      left=11pt,
+      right=11pt,
+      top=7pt,
+      bottom=7pt,
+      before skip=2pt,
+      after skip=3pt
+    ]%
+      \linespread{1.0}\fontsize{9.1pt}{14.0pt}\selectfont
+      \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+      {\acad@cjk@heibold\acad@str@abstracttight\acad@str@colon}\ignorespaces
+  }%
+  \newcommand{\acad@skin@abstract@end}{%
+      \par
+      \acad@ifmetaempty{keywords}{%
+        \acad@ifhasclassfields{%
+          \vspace{5pt}{\color{acadlightrule}\hrule height 0.40pt}\vspace{4.2pt}%
+          {\linespread{1.0}\fontsize{8.6pt}{12.8pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+           \noindent\acad@render@classfields{\acad@cjk@heibold}{\qquad}\par}%
+        }{}%
+      }{%
+        \vspace{5pt}{\color{acadlightrule}\hrule height 0.40pt}\vspace{4.2pt}%
+        {\linespread{1.0}\fontsize{8.6pt}{12.8pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+          \noindent{\acad@cjk@heibold\acad@str@keywords\acad@str@colon}\acad@meta@keywords\par
+          \acad@ifhasclassfields{%
+            \vspace{1.5pt}%
+            \noindent\acad@render@classfields{\acad@cjk@heibold}{\qquad}\par
+          }{}%
+        }%
+      }%
+    \end{tcolorbox}%
+  }%
+}{%
+  \newcommand{\acad@skin@abstract@begin}{%
+    \par\vspace{0pt}%
+    \noindent{\rule{\textwidth}{0.90pt}}\par
+    \nopagebreak\vspace{7.5pt}\nopagebreak
+    \begingroup
+    \linespread{1.0}\fontsize{9.2pt}{14.2pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+    {\acad@cjk@heibold\acad@str@abstracttight\acad@str@colon}\ignorespaces
+  }%
+  \newcommand{\acad@skin@abstract@end}{%
+    \par\endgroup
+    \acad@ifmetaempty{keywords}{%
+      \acad@ifhasclassfields{%
+        \vspace{6.5pt}%
+        {\linespread{1.0}\fontsize{8.7pt}{12.8pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+         \noindent\acad@render@classfields{\acad@cjk@heibold}{\qquad}\par}%
+      }{}%
+    }{%
+      \vspace{6.5pt}%
+      {\linespread{1.0}\fontsize{8.7pt}{12.8pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+        \noindent{\acad@cjk@heibold\acad@str@keywords\acad@str@colon}\acad@meta@keywords\par
+        \acad@ifhasclassfields{%
+          \vspace{1.8pt}%
+          \noindent\acad@render@classfields{\acad@cjk@heibold}{\qquad}\par
+        }{}%
+      }%
+    }%
+    \nopagebreak\vspace{7.5pt}%
+    \noindent{\rule{\textwidth}{0.90pt}}\par
+    \vspace{2pt}%
+  }%
+}
+
+%% -------------------- Bilingual English Abstract (acadenabstract) --------------------
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@enabstract@begin}[1]{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      pad at break*=4pt,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{acaddeep},
+      borderline south={0.95pt}{0pt}{acaddeep},
+      colback=acadsurface,
+      left=12pt,
+      right=12pt,
+      top=8.5pt,
+      bottom=8pt,
+      before skip=10pt,
+      after skip=10pt
+    ]%
+      \linespread{1.0}\selectfont
+      {\centering\fontsize{11.4pt}{15.0pt}\selectfont\sffamily\bfseries #1\par}%
+      \nopagebreak\vspace{5.5pt}\nopagebreak
+      \fontsize{9.4pt}{13.6pt}\selectfont
+      \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+      {\sffamily\bfseries \acad@str@en@abstract:\hspace{0.35em}}\ignorespaces
+  }%
+  \newcommand{\acad@skin@enabstract@end}[3]{%
+      \par
+      \ifboolexpr{bool {acad@en@haskw} or bool {acad@en@hascls}}{%
+        \vspace{5.5pt}{\color{acadlightrule}\hrule height 0.40pt}\vspace{4.5pt}%
+        {\linespread{1.0}\fontsize{8.7pt}{12.6pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+          \ifacad@en@haskw\noindent{\sffamily\bfseries \acad@str@en@keywords:\hspace{0.3em}}#2\par\fi
+          \ifboolexpr{bool {acad@en@haskw} and bool {acad@en@hascls}}{\vspace{1.6pt}}{}%
+          \ifacad@en@hascls\noindent{\sffamily\bfseries #1:\hspace{0.3em}}#3\par\fi
+        }%
+      }{}%
+    \end{tcolorbox}%
+  }%
+}{%
+  \newcommand{\acad@skin@enabstract@begin}[1]{%
+    \par\addvspace{14pt}%
+    \noindent{\rule{\textwidth}{0.90pt}}\par
+    \nopagebreak\vspace{8pt}\nopagebreak
+    \begingroup
+    \linespread{1.0}\selectfont
+    {\centering\fontsize{11.5pt}{15.2pt}\selectfont\sffamily\bfseries #1\par}%
+    \nopagebreak\vspace{6pt}\nopagebreak
+    \fontsize{9.4pt}{13.6pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
+    \clubpenalty=10000\relax
+    {\sffamily\bfseries \acad@str@en@abstract:\hspace{0.35em}}\ignorespaces
+  }%
+  \newcommand{\acad@skin@enabstract@end}[3]{%
+    \par\endgroup
+    \ifboolexpr{bool {acad@en@haskw} or bool {acad@en@hascls}}{%
+      \nopagebreak\vspace{6.5pt}%
+      {\linespread{1.0}\fontsize{8.8pt}{12.6pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+        \ifacad@en@haskw\noindent{\sffamily\bfseries \acad@str@en@keywords:\hspace{0.3em}}#2\par\fi
+        \ifboolexpr{bool {acad@en@haskw} and bool {acad@en@hascls}}{\vspace{1.8pt}}{}%
+        \ifacad@en@hascls\noindent{\sffamily\bfseries #1:\hspace{0.3em}}#3\par\fi
+      }%
+    }{}%
+    \nopagebreak\vspace{8pt}%
+    \noindent{\rule{\textwidth}{0.90pt}}\par
+    \vspace{6pt}%
+  }%
+}
+
+%% -------------------- Theorems (Single-Source Native AMS + Full-Width Title Bar for Both Refined & Minimal) --------------------
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \def\acad@swiss@thmbandcolor{acadband}%
+  \def\acad@swiss@thmbandrule{0.42pt}%
+}{%
+  \def\acad@swiss@thmbandcolor{white}%
+  \def\acad@swiss@thmbandrule{0.40pt}%
+}
+
+\newcommand{\acad@swiss@render@thmband}[3]{%
+  % #1 = \thmname{...}, #2 = \thmnumber{...}, #3 = \thmnote{...}
+  \vbox{%
+    \setlength{\fboxsep}{0pt}%
+    \hbox{\colorbox{\acad@swiss@thmbandcolor}{%
+      \parbox{\dimexpr\linewidth+\acad@swiss@thmboxpad+\acad@swiss@thmboxpad\relax}{%
+        \vspace{4.8pt}%
+        \raggedright
+        \leftskip=\acad@swiss@thmboxpad\rightskip=\dimexpr\acad@swiss@thmboxpad\relax plus 1fil\relax
+        \linespread{1.0}\fontsize{9.6pt}{13.4pt}\selectfont
+        {\acad@cjk@heibold #1#2}%
+        #3%
+        \par\vspace{4.0pt}%
+      }%
+    }}%
+    \nointerlineskip
+    \hbox{\color{acadrule}\vrule height \acad@swiss@thmbandrule width \dimexpr\linewidth+\acad@swiss@thmboxpad+\acad@swiss@thmboxpad\relax}%
+  }%
+}
+
+\newcommand{\acad@swiss@block@thmhead}[1]{%
+  \if@inlabel \indent \par \fi
+  \@minipagefalse
+  \global\@newlistfalse
+  \@noparitemfalse
+  \global\@inlabelfalse
+  \par\nointerlineskip
+  \moveleft \acad@swiss@thmboxpad\hbox{\normalfont\let\thm@indent\relax #1}%
+  \nobreak
+  \vspace{5.5pt}%
+  \nobreak
+  \@afterindentfalse
+  \@afterheading
+}
+
+\newcommand{\acad@skin@defthmstyles}{%
+  \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\normalfont}{}%
+    {\acad@cjk@heibold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+  \ifdefstring{\acad@eff@ornament}{refined}{%
+    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+      {}{}{0pt}{%
+        \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@swiss@smallpipe}{\acad@cjk@hei ##3}}}%
+      }%
+  }{%
+    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+      {}{}{0pt}{%
+        \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@cjk@hei（##3）}}}%
+      }%
+  }%
+  \newtheoremstyle{acad@style@rem}{6pt}{6pt}{\normalfont}{\acad@indent@body}%
+    {\acad@cjk@heibold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+}
+
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@wrapthm@asmp}[1]{%
+    \tcolorboxenvironment{#1}{
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.35pt}{0pt}{acadlightrule},
+      borderline south={0.35pt}{0pt}{acadlightrule},
+      borderline west={2.0pt}{0pt}{acadmid},
+      colback=acadasmpbg,
+      before upper={\setlength{\parskip}{3.5pt}},
+      left=10.5pt,
+      right=9pt,
+      top=6pt,
+      bottom=6pt,
+      pad at break*=4pt,
+      before skip=9pt,
+      after skip=9pt
+    }%
+  }%
+  \newcommand{\acad@skin@wrapthm@thm}[1]{%
+    \tcolorboxenvironment{#1}{
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{acaddeep},
+      borderline south={0.85pt}{0pt}{acaddeep},
+      colback=acadsurface,
+      before upper={\setlength{\parskip}{3.5pt}},
+      left=9pt,
+      right=9pt,
+      top=0pt,
+      bottom=6.5pt,
+      pad at break*=4pt,
+      before skip=9.5pt,
+      after skip=9pt
+    }%
+  }%
+}{%
+  \newcommand{\acad@skin@wrapthm@asmp}[1]{%
+    \tcolorboxenvironment{#1}{
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.45pt}{0pt}{acadrule},
+      borderline south={0.45pt}{0pt}{acadrule},
+      colback=white,
+      before upper={\setlength{\parskip}{3.5pt}},
+      left=6pt,
+      right=6pt,
+      top=6pt,
+      bottom=6pt,
+      pad at break*=4pt,
+      before skip=10pt,
+      after skip=10pt
+    }%
+  }%
+  \newcommand{\acad@skin@wrapthm@thm}[1]{%
+    \tcolorboxenvironment{#1}{
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{black},
+      borderline south={0.80pt}{0pt}{black},
+      colback=white,
+      before upper={\setlength{\parskip}{3.5pt}},
+      left=6pt,
+      right=6pt,
+      top=0pt,
+      bottom=6.5pt,
+      pad at break*=4pt,
+      before skip=10pt,
+      after skip=9.5pt
+    }%
+  }%
+}
+
+\newcommand{\acad@skin@wrapthm@rem}[1]{}
+
+\newcommand{\acad@skin@proof@setup}{%
+  \renewenvironment{proof}[1][\acad@str@proof]{%
+    \par\pushQED{\qed}%
+    \normalfont\topsep5.5\p@\@plus2\p@\relax
+    \trivlist\setlength{\labelsep}{0pt}%
+    \item[\hspace*{\acad@indent@body}{\acad@cjk@heibold##1\acad@str@colon}]\ignorespaces
+  }{\popQED\endtrivlist\@endpefalse}%
+}
+
+%% -------------------- Algorithm --------------------
+\newcommand{\acad@skin@algosteplbl}{\acad@cjk@heibold\acad@str@step\thinspace\arabic*}
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@algo@begin}[1]{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{acaddeep},
+      borderline south={0.85pt}{0pt}{acaddeep},
+      overlay middle and last={\draw[line width=0.95pt, color=acaddeep] ([yshift=-0.5\pgflinewidth]frame.north west) -- ([yshift=-0.5\pgflinewidth]frame.north east);},
+      colback=white,
+      colbacktitle=acadband,
+      coltitle=black,
+      fonttitle=\linespread{1.0}\fontsize{9.6pt}{13.4pt}\selectfont\acad@cjk@heibold,
+      title={\acad@str@algorithm\hspace{0.22em}\theacadalg{\acad@swiss@smallpipe}{\acad@cjk@hei #1}},
+      title after break={\acad@str@algorithm\hspace{0.22em}\theacadalg{\acad@swiss@smallpipe}{\acad@cjk@hei {\let\label\@gobble #1}\acad@str@continued}},
+      toptitle=4.8pt,
+      bottomtitle=4.2pt,
+      titlerule=0.42pt,
+      titlerule style={acadrule},
+      left=8pt,
+      right=8pt,
+      top=5.8pt,
+      bottom=6pt,
+      pad at break*=4pt,
+      before skip=10pt,
+      after skip=10pt
+    ]%
+    \linespread{1.0}\fontsize{9.4pt}{14.0pt}\selectfont
+  }%
+}{%
+  \newcommand{\acad@skin@algo@begin}[1]{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline north={0.95pt}{0pt}{black},
+      borderline south={0.80pt}{0pt}{black},
+      overlay middle and last={\draw[line width=0.95pt, color=black] ([yshift=-0.5\pgflinewidth]frame.north west) -- ([yshift=-0.5\pgflinewidth]frame.north east);},
+      colback=white,
+      colbacktitle=white,
+      coltitle=black,
+      fonttitle=\linespread{1.0}\fontsize{9.6pt}{13.4pt}\selectfont\acad@cjk@heibold,
+      title={\acad@str@algorithm\hspace{0.22em}\theacadalg{\acad@swiss@smallpipe}{\acad@cjk@hei #1}},
+      title after break={\acad@str@algorithm\hspace{0.22em}\theacadalg{\acad@swiss@smallpipe}{\acad@cjk@hei {\let\label\@gobble #1}\acad@str@continued}},
+      toptitle=4.8pt,
+      bottomtitle=4.0pt,
+      titlerule=0.40pt,
+      titlerule style={acadrule},
+      left=6pt,
+      right=6pt,
+      top=5.8pt,
+      bottom=6.2pt,
+      pad at break*=4pt,
+      before skip=10.5pt,
+      after skip=10.5pt
+    ]%
+    \linespread{1.0}\fontsize{9.4pt}{14.0pt}\selectfont
+  }%
+}
+\newcommand{\acad@skin@algo@end}{\end{tcolorbox}}
+
+%% -------------------- Captions & Notes (Fine Vertical Pipe Separator) --------------------
+\newcommand{\acad@skin@notelblfont}{\acad@cjk@heibold}
+\newcommand{\acad@skin@panelfont}{\acad@cjk@heibold}
+\newcommand{\acad@skin@setupcaptions}{%
+  \DeclareCaptionLabelFormat{acadswisscaplbl}{\acad@cjk@heibold##1\hspace{0.22em}##2}%
+  \DeclareCaptionTextFormat{acadswisscaptxt}{\acad@cjk@heibold##1}%
+  \DeclareCaptionLabelSeparator{acadswisscapsep}{\acad@swiss@smallpipe}%
+  \captionsetup[table]{
+    labelformat=acadswisscaplbl,
+    textformat=acadswisscaptxt,
+    labelsep=acadswisscapsep,
+    font={normalsize},
+    justification=centering,
+    singlelinecheck=true,
+    skip=5.5pt
+  }%
+  \captionsetup[figure]{
+    labelformat=acadswisscaplbl,
+    textformat=acadswisscaptxt,
+    labelsep=acadswisscapsep,
+    font={normalsize},
+    justification=centering,
+    singlelinecheck=true,
+    skip=5.5pt
+  }%
+}
+
+\newcommand{\acad@skin@bicap@render}[2]{%
+  \par\ifdefstring{\@captype}{figure}{\vspace{1.5pt}}{\vspace{-1.0pt}}%
+  {\centering\linespread{1.0}\fontsize{9.2pt}{12.6pt}\selectfont
+   {\sffamily\bfseries #1}\acad@swiss@smallpipe{\sffamily #2}\par}%
+  \ifdefstring{\@captype}{figure}{\vspace{2.5pt}}{\vspace{4.0pt}}%
+}
+\newcommand{\acad@skin@subcap@setup}{%
+  \captionsetup[sub]{font={footnotesize,stretch=1.0},labelformat=parens,labelfont={sf,bf},textfont={sf},textformat=simple,skip=5pt}%
+}
+% Refined callout uses left accent bar + surface tint (subordinate to full-width-band theorems & algorithms!)
+\ifdefstring{\acad@eff@ornament}{refined}{%
+  \newcommand{\acad@skin@callout@begin}[1]{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      pad at break*=4pt,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline west={2.0pt}{0pt}{acadaccent},
+      colback=acadsurface,
+      left=11pt,
+      right=10pt,
+      top=6.5pt,
+      bottom=6.5pt,
+      before skip=9pt,
+      after skip=9pt
+    ]%
+    \linespread{1.0}\fontsize{9.5pt}{14.2pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}%
+    \ifblank{#1}{}{\noindent{\acad@cjk@heibold #1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
+  }%
+}{%
+  \newcommand{\acad@skin@callout@begin}[1]{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable=true,
+      pad at break*=4pt,
+      sharp corners,
+      frame hidden,
+      boxrule=0pt,
+      borderline west={2.0pt}{0pt}{acadaccent},
+      colback=white,
+      left=10pt,
+      right=4pt,
+      top=4pt,
+      bottom=4pt,
+      before skip=9pt,
+      after skip=9pt
+    ]%
+    \linespread{1.0}\fontsize{9.5pt}{14.2pt}\selectfont
+    \setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}%
+    \ifblank{#1}{}{\noindent{\acad@cjk@heibold #1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
+  }%
+}
+\newcommand{\acad@skin@callout@end}{\end{tcolorbox}}
+
+\endinput

@@ -1,0 +1,31 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+% Flawed post-hook-only guard: \appendix resets section counter BEFORE cmd/appendix/after runs!
+\makeatletter
+\newif\ifacad@postdone
+\AddToHook{cmd/appendix/after}{%
+  \ifacad@postdone\else
+    \acad@postdonetrue
+    \counterwithin*{equation}{section}%
+    \renewcommand{\theequation}{\Alph{section}\arabic{equation}}%
+    \renewcommand{\theHequation}{apx.\Alph{section}.\arabic{equation}}%
+  \fi
+}
+\makeatother
+\begin{document}
+\section{正文}
+\begin{equation}a=1\label{eq:b1}\end{equation}
+\appendix
+\section{附录一}
+\begin{equation}c=3\label{eq:A1}\end{equation}
+% Second \appendix resets section to 0 again, creating duplicate A1 and equation.apx.A.1!
+\appendix
+\section{附录二}
+\begin{equation}d=4\label{eq:B1}\end{equation}
+\end{document}

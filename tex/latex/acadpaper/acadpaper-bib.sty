@@ -1,0 +1,327 @@
+%% ============================================================================
+%% acadpaper-bib.sty — Five-path bibliography ownership, ltmarks header,
+%%                     pagination & multi-list .aux-convergent natbib numbering
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-bib}[2026/12/26 v1.0.0 Acadpaper Bibliography]
+
+\def\acad@bib@owner{undecided}
+\def\acad@bib@active{none}
+\newcounter{acad@bibseq}
+\newcounter{acad@natbiblist}
+\newcounter{acad@natbibidx}
+
+% Auxiliary file reader for per-list natbib max-count width convergence (independent across multiple lists!)
+\newcommand{\acad@setbibmax}[2]{\csgdef{acad@bibmax@#1}{#2}}
+\newcommand{\acad@bib@recordmax}{%
+  \if@filesw
+    \immediate\write\@auxout{%
+      \string\ifdefined\string\acad@setbibmax
+        \string\acad@setbibmax{\theacad@natbiblist}{\theacad@natbibidx}%
+      \string\fi
+    }%
+  \fi
+  \ifcsdef{acad@bibmax@\theacad@natbiblist}{%
+    \ifnum\csuse{acad@bibmax@\theacad@natbiblist}=\value{acad@natbibidx}\relax\else
+      \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+    \fi
+  }{%
+    \ifnum\value{acad@natbibidx}>0\relax
+      \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+    \fi
+  }%
+}
+
+% Bibliography entry line-break penalty from pagebreak=strict|balanced
+\ifdefstring{\acad@opt@pagebreak}{strict}{%
+  \def\acad@bib@interlinepenalty{10000}%
+}{%
+  \def\acad@bib@interlinepenalty{600}%
+}
+
+% Unified unnumbered bibliography heading + single plain-text bookmark BEFORE section + ltmarks header!
+% Guard minimum height & place headmark BEFORE \section* so \@afterheading never breaks before first bib item!
+\newcommand{\acad@bib@heading}[1][\acad@str@bibtitle]{%
+  \stepcounter{acad@bibseq}%
+  \par\addvspace{4pt}%
+  \acad@needspace{5.5\baselineskip}%
+  \phantomsection
+  \addcontentsline{toc}{section}{#1}%
+  \ifacad@runninghead
+    \acad@insert@headmark{#1}%
+    \nopagebreak[4]%
+  \fi
+  \acad@skin@bibsection{#1}%
+}
+
+% Idempotent adapter for natbib (respects LyX/user numerical natbib mode!)
+\newif\ifacad@natbib@adapted
+\newif\ifacad@natbib@patchok
+\newcommand{\acad@adapt@natbib}{%
+  \ifacad@natbib@adapted\else
+    \acad@natbib@adaptedtrue
+    \ifNAT@numbers
+      \setcitestyle{numbers,square,comma}%
+    \else
+      \setcitestyle{authoryear,round,semicolon,aysep={,},yysep={,}}%
+    \fi
+    \renewcommand{\bibsection}{\acad@bib@heading}%
+    \setlength{\bibsep}{3.0pt}%
+    \renewcommand{\bibfont}{%
+      \interlinepenalty=\acad@bib@interlinepenalty\relax
+      \linespread{1.0}\fontsize{9.3pt}{14.0pt}\selectfont
+    }%
+    \ifNAT@numbers
+      \AddToHook{begindocument/end}{%
+        \AddToHook{env/thebibliography/begin}{\widowpenalty=10000\clubpenalty=10000}%
+      }%
+    \else
+      \ifacad@bibnum
+        \AddToHook{begindocument/end}{%
+          \acad@natbib@patchoktrue
+          \pretocmd{\@lbibitem}{\stepcounter{acad@natbibidx}}{}{\acad@natbib@patchokfalse}%
+          \pretocmd{\@bibitem}{\stepcounter{acad@natbibidx}}{}{\acad@natbib@patchokfalse}%
+          \ifacad@natbib@patchok
+            \AddToHook{env/thebibliography/begin}{%
+              \stepcounter{acad@natbiblist}%
+              \setcounter{acad@natbibidx}{0}%
+            }%
+            \AddToHook{env/thebibliography/end}{\acad@bib@recordmax}%
+            \def\@bibsetup##1{%
+              \bibfont
+              \widowpenalty=10000\relax
+              \clubpenalty=10000\relax
+              \ifcsdef{acad@bibmax@\theacad@natbiblist}{%
+                \edef\acad@bib@widest{\csuse{acad@bibmax@\theacad@natbiblist}}%
+              }{%
+                \def\acad@bib@widest{99}%
+              }%
+              \settowidth{\labelwidth}{\bibfont[\acad@bib@widest]}%
+              \ifdim\labelwidth<1.50em\relax
+                \setlength{\labelwidth}{1.50em}%
+              \fi
+              \setlength{\labelsep}{0.65em}%
+              \setlength{\leftmargin}{\dimexpr\labelwidth+\labelsep\relax}%
+              \setlength{\itemindent}{0pt}%
+              \setlength{\itemsep}{\bibsep}%
+              \setlength{\parsep}{\z@}%
+            }%
+            \let\NAT@bibsetnum\@bibsetup
+            \let\NAT@bibsetup\@bibsetup
+            \renewcommand{\@biblabel}[1]{\textcolor{acadfurn}{[\arabic{acad@natbibidx}]}\hfill}%
+          \else
+            \PackageWarning{acadpaper}{Could not patch natbib \string\@lbibitem/\string\@bibitem for bibnum=true; falling back to unnumbered author-year bibliography}%
+            \AddToHook{env/thebibliography/begin}{\setlength{\bibhang}{2\ccwd}\widowpenalty=10000\clubpenalty=10000}%
+          \fi
+        }%
+      \else
+        \AddToHook{begindocument/end}{%
+          \setlength{\bibhang}{2\ccwd}%
+          \AddToHook{env/thebibliography/begin}{\setlength{\bibhang}{2\ccwd}\widowpenalty=10000\clubpenalty=10000}%
+        }%
+      \fi
+    \fi
+  \fi
+}
+
+% Idempotent adapter for biblatex (preserves custom titles, 2\ccwd hanging indent, & 2-author GB/T citations!)
+\newif\ifacad@biblatex@adapted
+\newcommand{\acad@adapt@biblatex}{%
+  \ifacad@biblatex@adapted\else
+    \acad@biblatex@adaptedtrue
+    \defbibheading{bibliography}[\acad@str@bibtitle]{\acad@bib@heading[##1]}%
+    \defbibheading{bibintoc}[\acad@str@bibtitle]{\acad@bib@heading[##1]}%
+    \defbibheading{bibnumbered}[\acad@str@bibtitle]{\acad@bib@heading[##1]}%
+    \renewcommand*{\bibfont}{%
+      \interlinepenalty=\acad@bib@interlinepenalty\relax
+      \linespread{1.0}\fontsize{9.3pt}{14.0pt}\selectfont
+    }%
+    % Both biblatex \bibsetup (=5000) and gb7714-2015ay.bbx \AtBeginBibliography (=100) overwrite
+    % \interlinepenalty AFTER \bibfont; apply our pagination policy inside \AtBeginBibliography so it
+    % runs strictly after the style hooks while still allowing explicit user preamble overrides.
+    \AtBeginBibliography{%
+      \interlinepenalty=\acad@bib@interlinepenalty\relax
+      \ifdefstring{\acad@opt@pagebreak}{strict}{%
+        \widowpenalty=10000\relax
+        \clubpenalty=10000\relax
+      }{}%
+    }%
+    \setlength{\bibitemsep}{3.0pt}%
+    \AddToHook{begindocument/before}{\setlength{\bibhang}{2\ccwd}}%
+    % Under gb7714-2015ay, keep 2 authors un-abbreviated (3+ authors use 等/et al.) for econ/socsci norms!
+    \@ifpackageloaded{biblatex}{%
+      \ifdefstring{\blx@cbxfile}{gb7714-2015ay}{%
+        \ExecuteBibliographyOptions{maxcitenames=2,mincitenames=1}%
+      }{}%
+    }{}%
+  \fi
+}
+
+% Manual bibliography list environment (supports BOTH bibnum=false 2\ccwd hanging & bibnum=true >99 entries!)
+\newenvironment{acadbiblist}{%
+  \acad@bib@heading
+  \begingroup
+  \interlinepenalty=\acad@bib@interlinepenalty\relax
+  \linespread{1.0}\fontsize{9.3pt}{14.0pt}\selectfont
+  \ifacad@bibnum
+    \begin{enumerate}[
+      label={\color{acadfurn}[\arabic*]},
+      widest={[99]},
+      leftmargin=*,
+      labelsep=0.65em,
+      align=left,
+      itemsep=3.2pt,
+      parsep=0pt,
+      topsep=4pt
+    ]%
+  \else
+    \begin{enumerate}[
+      label={},
+      leftmargin=2\ccwd,
+      itemindent=-2\ccwd,
+      labelwidth=0pt,
+      labelsep=0pt,
+      itemsep=3.2pt,
+      parsep=0pt,
+      topsep=4pt
+    ]%
+  \fi
+}{%
+  \end{enumerate}%
+  \endgroup
+}
+
+%% -------------------- Ownership dispatch --------------------
+\ifdefstring{\acad@opt@bib}{none}{%
+  \def\acad@bib@owner{user}%
+  \def\acad@bib@active{none}%
+}{%
+\ifdefstring{\acad@opt@bib}{manual}{%
+  \def\acad@bib@owner{acadpaper}%
+  \def\acad@bib@active{manual}%
+  \acad@ifexplicit{bibstyle}{\PackageWarning{acadpaper}{Option 'bibstyle' is ignored under 'bib=manual'}}{}%
+}{%
+\ifacad@lyx
+  \def\acad@bib@owner{lyx}%
+  \def\acad@bib@active{pending-lyx}%
+  \acad@ifexplicit{bibstyle}{\PackageWarning{acadpaper}{Option 'bibstyle' is managed by LyX and ignored under 'lyx=true'}}{}%
+  \@ifpackageloaded{natbib}{%
+    \def\acad@bib@active{natbib}%
+    \acad@adapt@natbib
+  }{}%
+  \@ifpackageloaded{biblatex}{%
+    \def\acad@bib@active{biblatex}%
+    \acad@adapt@biblatex
+  }{}%
+  \AddToHook{package/natbib/after}{%
+    \def\acad@bib@active{natbib}%
+    \acad@adapt@natbib
+  }%
+  \AddToHook{package/biblatex/after}{%
+    \def\acad@bib@active{biblatex}%
+    \acad@adapt@biblatex
+  }%
+\else
+  \ifdefstring{\acad@opt@bib}{auto}{%
+    \ifacad@pre@natbib
+      \def\acad@bib@owner{preloaded}%
+      \def\acad@bib@active{natbib}%
+      \acad@adapt@natbib
+      \acad@ifexplicit{bibstyle}{\PackageWarning{acadpaper}{Option 'bibstyle' is ignored when natbib is active}}{}%
+    \else
+      \ifacad@pre@biblatex
+        \def\acad@bib@owner{preloaded}%
+        \def\acad@bib@active{biblatex}%
+        \acad@adapt@biblatex
+        \acad@ifexplicit{bibnum}{\PackageWarning{acadpaper}{Option 'bibnum' only applies to natbib and is ignored when biblatex is active}}{}%
+      \else
+        \def\acad@bib@owner{acadpaper}%
+        \def\acad@bib@active{natbib}%
+        \RequirePackage[authoryear,round]{natbib}%
+        \acad@adapt@natbib
+        \acad@ifexplicit{bibstyle}{\PackageWarning{acadpaper}{Option 'bibstyle' is ignored when natbib is active}}{}%
+      \fi
+    \fi
+  }{%
+  \ifdefstring{\acad@opt@bib}{natbib}{%
+    \ifacad@pre@biblatex
+      \PackageError{acadpaper}{Conflicting bibliography backends: biblatex is already loaded while 'bib=natbib' was requested}%
+        {Use 'bib=biblatex', 'bib=auto', or remove pre-loaded biblatex.}%
+    \fi
+    \ifacad@pre@natbib
+      \def\acad@bib@owner{preloaded}%
+    \else
+      \def\acad@bib@owner{acadpaper}%
+      \RequirePackage[authoryear,round]{natbib}%
+    \fi
+    \def\acad@bib@active{natbib}%
+    \acad@adapt@natbib
+    \acad@ifexplicit{bibstyle}{\PackageWarning{acadpaper}{Option 'bibstyle' is ignored under 'bib=natbib'}}{}%
+  }{%
+  \ifdefstring{\acad@opt@bib}{biblatex}{%
+    \ifacad@pre@natbib
+      \PackageError{acadpaper}{Conflicting bibliography backends: natbib is already loaded while 'bib=biblatex' was requested}%
+        {Use 'bib=natbib', 'bib=auto', or remove pre-loaded natbib.}%
+    \fi
+    \ifacad@pre@biblatex
+      \def\acad@bib@owner{preloaded}%
+    \else
+      \def\acad@bib@owner{acadpaper}%
+      \ifdefstring{\acad@opt@bibstyle}{gb7714-2015ay}{%
+        \RequirePackage[backend=biber,natbib=true,style=gb7714-2015ay,maxcitenames=2,mincitenames=1]{biblatex}%
+      }{%
+        \RequirePackage[backend=biber,natbib=true,style=\acad@opt@bibstyle]{biblatex}%
+      }%
+    \fi
+    \def\acad@bib@active{biblatex}%
+    \acad@adapt@biblatex
+    \acad@ifexplicit{bibnum}{\PackageWarning{acadpaper}{Option 'bibnum' only applies to natbib and is ignored under 'bib=biblatex'}}{}%
+  }{}}}
+\fi}}
+
+%% -------------------- S5 verification hook (called at begindocument/before) --------------------
+\newcommand{\acad@bib@verify@sfive}{%
+  \ifdefstring{\acad@opt@bib}{none}{}{%
+    \@ifpackageloaded{natbib}{%
+      \@ifpackageloaded{biblatex}{%
+        \PackageError{acadpaper}{Both natbib and biblatex are loaded simultaneously}%
+          {Use only one bibliography backend (in LyX, check Document -> Settings -> Bibliography).}%
+      }{}%
+    }{}%
+    \ifacad@lyx
+      \@ifpackageloaded{biblatex}{%
+        \acad@ifexplicit{bibnum}{\PackageWarning{acadpaper}{Option 'bibnum' only applies to natbib and is ignored under LyX biblatex}}{}%
+      }{}%
+      \ifdefstring{\acad@opt@bib}{natbib}{%
+        \@ifpackageloaded{natbib}{}{%
+          \PackageError{acadpaper}{Expected natbib under LyX ('bib=natbib'), but LyX did not load natbib}%
+            {Enable Natbib in LyX Document -> Settings -> Bibliography, or omit 'bib=' to follow LyX.}%
+        }%
+      }{}%
+      \ifdefstring{\acad@opt@bib}{biblatex}{%
+        \@ifpackageloaded{biblatex}{}{%
+          \PackageError{acadpaper}{Expected biblatex under LyX ('bib=biblatex'), but LyX did not load biblatex}%
+            {Enable Biblatex in LyX Document -> Settings -> Bibliography, or omit 'bib=' to follow LyX.}%
+        }%
+      }{}%
+      \@ifpackageloaded{natbib}{}{%
+        \@ifpackageloaded{biblatex}{}{%
+          \ifdefstring{\acad@bib@active}{pending-lyx}{%
+            \def\acad@bib@active{lyx-basic}%
+            % Adapt basic BibTeX / manual LyX `thebibliography` so heading, marks, font & pagination match!
+            \patchcmd{\thebibliography}{\section*{\refname}}{\acad@bib@heading}{}{%
+              \patchcmd{\thebibliography}{\section*{\refname\@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}}}{\acad@bib@heading}{}{}%
+            }%
+            \AddToHook{env/thebibliography/begin}{%
+              \interlinepenalty=\acad@bib@interlinepenalty\relax
+              \widowpenalty=10000\clubpenalty=10000\relax
+              \linespread{1.0}\fontsize{9.3pt}{14.0pt}\selectfont
+            }%
+          }{}%
+        }%
+      }%
+    \fi
+  }%
+}
+
+\endinput

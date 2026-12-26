@@ -1,0 +1,378 @@
+%% ============================================================================
+%% acadpaper.sty — Unique public entry for the acadpaper LaTeX & LyX package
+%% Copyright (c) 2026 acadpaper contributors (MIT License)
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper}[2026/12/26 v1.0.0 Academic Paper Package for Economics, Management & Social Sciences]
+
+\RequirePackage{iftex}
+\RequirePackage{etoolbox}
+
+%% -------------------- S1. Engine, class, and pre-loaded package detection --------------------
+\newif\ifacad@xe
+\newif\ifacad@pdf
+\ifXeTeX
+  \acad@xetrue
+  \def\acad@engine{xelatex}
+\else
+  \ifPDFTeX
+    \ifpdf
+      \acad@pdftrue
+      \def\acad@engine{pdflatex}
+    \else
+      \PackageError{acadpaper}{Unsupported TeX output mode (DVI)}%
+        {Compile with XeLaTeX or pdfLaTeX (PDF mode).}
+    \fi
+  \else
+    \PackageError{acadpaper}{Unsupported TeX engine}%
+      {acadpaper v1.0.0 supports XeLaTeX and pdfLaTeX (PDF mode) only.}
+  \fi
+\fi
+
+\@ifclassloaded{ctexart}{}{%
+  \PackageError{acadpaper}{Unsupported document class for v1.0.0}%
+    {acadpaper v1.0.0 requires \string\documentclass[...]{ctexart}. Pure English article mode is planned for a future release.}%
+}
+
+% Record pre-loaded package ownership BEFORE acadpaper loads anything.
+\newcommand{\acad@recordpreloaded}[1]{%
+  \expandafter\newif\csname ifacad@pre@#1\endcsname
+  \@ifpackageloaded{#1}{\csname acad@pre@#1true\endcsname}{}%
+}
+\forcsvlist{\acad@recordpreloaded}{%
+  amsthm,geometry,hyperref,natbib,biblatex,microtype%
+}
+
+% Inspect CTeX class fontset state (\g__ctex_fontset_tl) via expl3.
+\ExplSyntaxOn
+\tl_if_exist:NTF \g__ctex_fontset_tl
+  { \edef\acad@class@fontset{ \tl_use:N \g__ctex_fontset_tl } }
+  { \def\acad@class@fontset{unknown} }
+\str_if_eq:eeTF { \acad@class@fontset } { none }
+  { \gdef\acad@cjk@classowned{0} }
+  { \gdef\acad@cjk@classowned{1} }
+\ExplSyntaxOff
+
+%% -------------------- S1. Order-independent native key parsing (\DeclareKeys) --------------------
+\ExplSyntaxOn
+\prop_new:N \g__acad_raw_prop
+\prop_new:N \g__acad_exp_prop
+\seq_new:N  \g__acad_diag_seq
+
+\cs_new_protected:Npn \acad@logdiag #1
+  { \seq_gput_right:Nx \g__acad_diag_seq {#1} }
+
+\cs_new_protected:Npn \__acad_store_key:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \prop_if_in:NnTF \g__acad_exp_prop {#1}
+      {
+        \prop_get:NnN \g__acad_raw_prop {#1} \l_tmpb_tl
+        \str_if_eq:VVF \l_tmpa_tl \l_tmpb_tl
+          {
+            \PackageError{acadpaper}
+              {Conflicting~duplicate~option~'#1':~'\l_tmpb_tl'~vs~'\l_tmpa_tl'}
+              {Specify~option~'#1'~at~most~once~with~a~consistent~value.}
+          }
+      }
+      {
+        \prop_gput:Nnn \g__acad_exp_prop {#1} {1}
+        \prop_gput:NnV \g__acad_raw_prop {#1} \l_tmpa_tl
+      }
+  }
+
+\cs_new_protected:Npn \__acad_store_bool_key:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \tl_if_empty:NT \l_tmpa_tl { \tl_set:Nn \l_tmpa_tl {true} }
+    \str_case:VnF \l_tmpa_tl
+      {
+        {true}  { \__acad_store_key:nn {#1} {true} }
+        {false} { \__acad_store_key:nn {#1} {false} }
+      }
+      {
+        \PackageError{acadpaper}
+          {Invalid~boolean~value~'\l_tmpa_tl'~for~option~'#1'}
+          {Use~'#1=true'~or~'#1=false'.}
+      }
+  }
+
+\cs_new:Npn \acad@getraw #1#2
+  {
+    \prop_if_in:NnTF \g__acad_raw_prop {#1}
+      { \prop_item:Nn \g__acad_raw_prop {#1} }
+      {#2}
+  }
+
+\cs_new:Npn \acad@ifexplicit #1#2#3
+  { \prop_if_in:NnTF \g__acad_exp_prop {#1} {#2} {#3} }
+
+\DeclareKeys[acadpaper]
+  {
+    layout        .code:n = { \__acad_store_key:nn {layout} {#1} },
+    ornament      .code:n = { \__acad_store_key:nn {ornament} {#1} },
+    palette       .code:n = { \__acad_store_key:nn {palette} {#1} },
+    linkmode      .code:n = { \__acad_store_key:nn {linkmode} {#1} },
+    runninghead   .code:n = { \__acad_store_key:nn {runninghead} {#1} },
+    sectionrule   .code:n = { \__acad_store_key:nn {sectionrule} {#1} },
+    coverabstract .code:n = { \__acad_store_bool_key:nn {coverabstract} {#1} },
+    coverabstract .default:n = {true},
+    cjkfont       .code:n = { \__acad_store_key:nn {cjkfont} {#1} },
+    font          .code:n = { \__acad_store_key:nn {font} {#1} },
+    textfont      .code:n = { \__acad_store_key:nn {textfont} {#1} },
+    sansfont      .code:n = { \__acad_store_key:nn {sansfont} {#1} },
+    mathfont      .code:n = { \__acad_store_key:nn {mathfont} {#1} },
+    cal           .code:n = { \__acad_store_key:nn {cal} {#1} },
+    bib           .code:n = { \__acad_store_key:nn {bib} {#1} },
+    bibnum        .code:n = { \__acad_store_bool_key:nn {bibnum} {#1} },
+    bibnum        .default:n = {true},
+    bibstyle      .code:n = { \__acad_store_key:nn {bibstyle} {#1} },
+    pagebreak     .code:n = { \__acad_store_key:nn {pagebreak} {#1} },
+    appendixnum   .code:n = { \__acad_store_key:nn {appendixnum} {#1} },
+    anonymous     .code:n = { \__acad_store_bool_key:nn {anonymous} {#1} },
+    anonymous     .default:n = {true},
+    landscape     .code:n = { \__acad_store_bool_key:nn {landscape} {#1} },
+    landscape     .default:n = {true},
+    lang          .code:n = { \__acad_store_key:nn {lang} {#1} },
+    lyx           .code:n = { \__acad_store_bool_key:nn {lyx} {#1} },
+    lyx           .default:n = {true},
+    unknown       .code:n =
+      {
+        \PackageError{acadpaper}
+          {Unknown~package~option~'\l_keys_key_str'}
+          {Valid~options:~layout,~ornament,~palette,~linkmode,~runninghead,~sectionrule,~coverabstract,~cjkfont,~font,~textfont,~sansfont,~mathfont,~cal,~bib,~bibnum,~bibstyle,~pagebreak,~appendixnum,~anonymous,~landscape,~lang,~lyx.}
+      }
+  }
+\ProcessKeyOptions[acadpaper]
+\ExplSyntaxOff
+
+%% -------------------- S2. Normalization, validation, and effective config evaluation --------------------
+\newcommand{\acad@checkenum}[3]{%
+  % #1 = key name, #2 = value, #3 = comma-separated whitelist
+  \def\acad@enum@ok{0}%
+  \renewcommand*{\do}[1]{\ifdefstring{#2}{##1}{\def\acad@enum@ok{1}}{}}%
+  \docsvlist{#3}%
+  \ifnum\acad@enum@ok=0\relax
+    \PackageError{acadpaper}{Invalid value '#2' for option '#1'}{Allowed values for '#1': #3.}%
+  \fi
+}
+
+% Raw options with v1.0.0 defaults
+\edef\acad@opt@lang{\acad@getraw{lang}{zh}}
+\acad@checkenum{lang}{\acad@opt@lang}{zh,en}
+\ifdefstring{\acad@opt@lang}{en}{%
+  \PackageError{acadpaper}{Option 'lang=en' is not implemented in acadpaper v1.0.0}%
+    {Use lang=zh (default). Pure English article mode is planned for a future release.}%
+}{}
+
+\edef\acad@opt@lyx{\acad@getraw{lyx}{false}}
+\newif\ifacad@lyx
+\ifdefstring{\acad@opt@lyx}{true}{\acad@lyxtrue}{\acad@lyxfalse}
+
+% Layout default: 'oxford'
+\edef\acad@opt@layout{\acad@getraw{layout}{oxford}}
+\acad@checkenum{layout}{\acad@opt@layout}{classic,minimal,oxford,moss,swiss}
+
+\edef\acad@opt@ornament{\acad@getraw{ornament}{auto}}
+\acad@checkenum{ornament}{\acad@opt@ornament}{auto,minimal,refined}
+
+\edef\acad@opt@palette{\acad@getraw{palette}{auto}}
+\acad@checkenum{palette}{\acad@opt@palette}{auto,navy,pine,plum,graphite,ocean,oxblood,moss,indigo,mono}
+
+\edef\acad@opt@linkmode{\acad@getraw{linkmode}{auto}}
+\acad@checkenum{linkmode}{\acad@opt@linkmode}{auto,mono,dual,black}
+
+\edef\acad@opt@runninghead{\acad@getraw{runninghead}{auto}}
+\edef\acad@opt@sectionrule{\acad@getraw{sectionrule}{auto}}
+\acad@checkenum{runninghead}{\acad@opt@runninghead}{auto,true,false}
+\acad@checkenum{sectionrule}{\acad@opt@sectionrule}{auto,true,false}
+
+\edef\acad@opt@coverabstract{\acad@getraw{coverabstract}{true}}
+\newif\ifacad@coverabstract
+\ifdefstring{\acad@opt@coverabstract}{true}{\acad@coverabstracttrue}{\acad@coverabstractfalse}
+
+\edef\acad@opt@cjkfont{\acad@getraw{cjkfont}{auto}}
+\acad@checkenum{cjkfont}{\acad@opt@cjkfont}{auto,yinshui,fandol,sourcehan,lxgw,windows,mac,custom}
+
+% Normalize Latin & math font aliases cleanly
+\newcommand{\acad@normtextfont}[2]{%
+  \edef#1{#2}%
+  \ifdefstring{#1}{utopia}{\def#1{erewhon}}{}%
+  \ifdefstring{#1}{sourceserifpro}{\def#1{sourceserif}}{}%
+}
+\newcommand{\acad@normmathfont}[2]{%
+  \edef#1{#2}%
+  \ifdefstring{#1}{utopia}{\def#1{erewhon}}{}%
+  \ifdefstring{#1}{sourceserifpro}{\def#1{sourceserif}}{}%
+  \ifdefstring{#1}{newpx}{\def#1{palatino}}{}%
+  \ifdefstring{#1}{times}{\def#1{newtx}}{}%
+}
+
+\acad@normtextfont{\acad@opt@font}{\acad@getraw{font}{libertinus}}
+\acad@checkenum{font}{\acad@opt@font}{libertinus,erewhon,sourceserif,stix2,cochineal,minion,charter,palatino,times,custom}
+
+\acad@ifexplicit{textfont}{%
+  \acad@normtextfont{\acad@eff@textfont}{\acad@getraw{textfont}{}}%
+}{%
+  \let\acad@eff@textfont\acad@opt@font
+}
+\acad@checkenum{textfont}{\acad@eff@textfont}{libertinus,erewhon,sourceserif,stix2,cochineal,minion,charter,palatino,times,custom}
+
+\acad@ifexplicit{mathfont}{%
+  \acad@normmathfont{\acad@eff@mathfont}{\acad@getraw{mathfont}{}}%
+}{%
+  \acad@normmathfont{\acad@eff@mathfont}{\acad@opt@font}%
+}
+\acad@checkenum{mathfont}{\acad@eff@mathfont}{libertinus,erewhon,sourceserif,stix2,cochineal,minion,charter,palatino,newtx,custom}
+
+\edef\acad@opt@sansfont{\acad@getraw{sansfont}{auto}}
+\acad@checkenum{sansfont}{\acad@opt@sansfont}{auto,heros,sourcesans,libertinus,myriad,custom}
+
+\edef\acad@opt@cal{\acad@getraw{cal}{boondoxo}}
+\acad@checkenum{cal}{\acad@opt@cal}{boondoxo,cm,stix,rsfso}
+
+\edef\acad@opt@bib{\acad@getraw{bib}{auto}}
+\acad@checkenum{bib}{\acad@opt@bib}{auto,natbib,biblatex,manual,none}
+
+\edef\acad@opt@bibnum{\acad@getraw{bibnum}{false}}
+\newif\ifacad@bibnum
+\ifdefstring{\acad@opt@bibnum}{true}{\acad@bibnumtrue}{\acad@bibnumfalse}
+
+\edef\acad@opt@bibstyle{\acad@getraw{bibstyle}{gb7714-2015ay}}
+
+\edef\acad@opt@pagebreak{\acad@getraw{pagebreak}{strict}}
+\acad@checkenum{pagebreak}{\acad@opt@pagebreak}{strict,balanced}
+
+\edef\acad@opt@appendixnum{\acad@getraw{appendixnum}{eq}}
+\acad@checkenum{appendixnum}{\acad@opt@appendixnum}{eq,all}
+
+\edef\acad@opt@anonymous{\acad@getraw{anonymous}{false}}
+\newif\ifacad@anonymous
+\ifdefstring{\acad@opt@anonymous}{true}{\acad@anonymoustrue}{\acad@anonymousfalse}
+
+\edef\acad@opt@landscape{\acad@getraw{landscape}{false}}
+\newif\ifacad@landscape
+\ifdefstring{\acad@opt@landscape}{true}{\acad@landscapetrue}{\acad@landscapefalse}
+
+% Resolve auto ornament + minimal/refined merge warning
+\ifdefstring{\acad@opt@ornament}{auto}{%
+  \ifdefstring{\acad@opt@layout}{classic}{\def\acad@eff@ornament{refined}}{\def\acad@eff@ornament{minimal}}%
+}{%
+  \let\acad@eff@ornament\acad@opt@ornament
+}
+\ifdefstring{\acad@opt@layout}{minimal}{%
+  \ifdefstring{\acad@eff@ornament}{refined}{%
+    \PackageWarning{acadpaper}{Option 'ornament=refined' is not supported for 'layout=minimal'; merging into 'minimal'}%
+    \acad@logdiag{ornament_merged=minimal}%
+    \def\acad@eff@ornament{minimal}%
+  }{}%
+}{}
+
+% M2: all 5 layouts x 9 effective variants are active (minimal/refined already merged above).
+
+% Resolve auto palette, linkmode, runninghead, sectionrule
+\ifdefstring{\acad@opt@palette}{auto}{%
+  \ifdefstring{\acad@opt@layout}{classic}{\def\acad@eff@palette{navy}}{}%
+  \ifdefstring{\acad@opt@layout}{minimal}{\def\acad@eff@palette{ocean}}{}%
+  \ifdefstring{\acad@opt@layout}{oxford}{\def\acad@eff@palette{oxblood}}{}%
+  \ifdefstring{\acad@opt@layout}{moss}{\def\acad@eff@palette{moss}}{}%
+  \ifdefstring{\acad@opt@layout}{swiss}{\def\acad@eff@palette{indigo}}{}%
+}{%
+  \let\acad@eff@palette\acad@opt@palette
+}
+
+\ifdefstring{\acad@opt@linkmode}{auto}{%
+  \ifdefstring{\acad@opt@layout}{classic}{\def\acad@eff@linkmode{dual}}{\def\acad@eff@linkmode{mono}}%
+}{%
+  \let\acad@eff@linkmode\acad@opt@linkmode
+}
+
+\newif\ifacad@runninghead
+\ifdefstring{\acad@opt@runninghead}{auto}{%
+  \ifdefstring{\acad@opt@layout}{minimal}{\acad@runningheadfalse}{\acad@runningheadtrue}%
+}{%
+  \ifdefstring{\acad@opt@runninghead}{true}{\acad@runningheadtrue}{\acad@runningheadfalse}%
+}
+
+\newif\ifacad@sectionrule
+\ifdefstring{\acad@opt@sectionrule}{auto}{%
+  \ifdefstring{\acad@eff@ornament}{refined}{%
+    \ifdefstring{\acad@opt@layout}{oxford}{\acad@sectionrulefalse}{\acad@sectionruletrue}%
+  }{\acad@sectionrulefalse}%
+}{%
+  \ifdefstring{\acad@opt@sectionrule}{true}{\acad@sectionruletrue}{\acad@sectionrulefalse}%
+}
+% Hard rule: oxford and minimal ALWAYS suppress section bottom rules
+\ifboolexpr{test {\ifdefstring{\acad@opt@layout}{oxford}} or test {\ifdefstring{\acad@opt@layout}{minimal}}}{%
+  \ifacad@sectionrule
+    \PackageWarning{acadpaper}{Option 'sectionrule=true' is disabled for layout '\acad@opt@layout'; forcing false}%
+    \acad@logdiag{sectionrule_forced=false}%
+    \acad@sectionrulefalse
+  \fi
+}{}
+
+%% -------------------- S2. Load selected layout skin (pure parameters & styling hooks only) --------------------
+\RequirePackage{acadpaper-layout-\acad@opt@layout}
+
+%% -------------------- S3–S4. Ordered module loading & interface registration --------------------
+\RequirePackage{acadpaper-lang}
+\RequirePackage{acadpaper-core}
+\RequirePackage{acadpaper-palette}
+\RequirePackage{acadpaper-fonts}
+\RequirePackage{acadpaper-meta}
+\RequirePackage{acadpaper-components}
+\RequirePackage{acadpaper-bib}
+
+% Load hyperref late (after footmisc, amsthm, natbib/biblatex, palette, fonts) without option clash.
+% Under lyx=true, LyX emits biblatex/refstyle AFTER the user preamble, so defer loading hyperref
+% to begindocument/before so hyperref always comes AFTER LyX-injected bibliography packages!
+\newcommand{\acad@setup@hyperref}{%
+  \@ifpackageloaded{hyperref}{}{\RequirePackage{hyperref}}%
+  \hypersetup{
+    colorlinks        = true,
+    citecolor         = acad@resolved@cite,
+    linkcolor         = acad@resolved@link,
+    urlcolor          = acad@resolved@url,
+    bookmarksnumbered = true,
+    bookmarksopen     = true,
+    pdfstartview      = FitH
+  }%
+  \ifacad@anonymous
+    \hypersetup{pdfauthor={},pdfcreator={},pdfsubject={}}%
+  \fi
+}
+\ifacad@lyx
+  \ifacad@pre@geometry
+    \PackageWarning{acadpaper}{Package 'geometry' was loaded before acadpaper under lyx=true; keep 'Default Margins' checked in LyX Document -> Settings -> Page Margins}%
+  \fi
+  \ifacad@pre@hyperref
+    \PackageWarning{acadpaper}{Package 'hyperref' was loaded before acadpaper under lyx=true; disable 'Use Hyperref Support' in LyX Document -> Settings -> PDF Properties}%
+  \fi
+  \AddToHook{begindocument/before}{\acad@setup@hyperref}%
+\else
+  \acad@setup@hyperref
+\fi
+\ifacad@anonymous
+  \AddToHook{begindocument/after}{%
+    \hypersetup{pdfauthor={},pdfcreator={},pdfsubject={}}%
+  }%
+\fi
+
+\ifacad@lyx
+  \RequirePackage{acadpaper-lyx}
+\fi
+
+%% -------------------- S5. End-of-preamble verification & telemetry summary --------------------
+\AddToHook{begindocument/before}{%
+  \acad@bib@verify@sfive
+  \typeout{========================================================================}%
+  \typeout{ACAD-CONFIG-SUMMARY: v=1.0.0 eng=\acad@engine\space cls=ctexart lyx=\acad@opt@lyx}%
+  \typeout{ACAD-CONFIG-LAYOUT: req=\acad@opt@layout/\acad@opt@ornament\space eff=\acad@opt@layout/\acad@eff@ornament\space pal=\acad@eff@palette\space lm=\acad@eff@linkmode}%
+  \typeout{ACAD-CONFIG-FLAGS: rh=\ifacad@runninghead true\else false\fi\space sr=\ifacad@sectionrule true\else false\fi\space pb=\acad@opt@pagebreak\space apx=\acad@opt@appendixnum\space anon=\ifacad@anonymous true\else false\fi\space ls=\ifacad@landscape true\else false\fi}%
+  \typeout{ACAD-CONFIG-CJK: req=\acad@opt@cjkfont\space cls=\acad@class@fontset\space prov=\acad@cjk@provider}%
+  \typeout{ACAD-CONFIG-LATIN: text=\acad@eff@textfont(\acad@text@provider)\space sans=\acad@sans@provider\space math=\acad@eff@mathfont(\acad@math@backend)}%
+  \typeout{ACAD-CONFIG-BIB: req=\acad@opt@bib\space owner=\acad@bib@owner\space active=\acad@bib@active\space bibnum=\ifacad@bibnum true\else false\fi}%
+  \typeout{========================================================================}%
+}
+
+\endinput

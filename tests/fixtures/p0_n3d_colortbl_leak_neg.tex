@@ -1,0 +1,19 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{xcolor,booktabs,colortbl}
+\makeatletter
+\newcommand{\logrulecolor}[1]{\typeout{ACAD-RULECOLOR:#1:\meaning\CT@arc@}}
+\makeatother
+\begin{document}
+\arrayrulecolor{blue}
+\logrulecolor{before}
+% Negative demo: setting \arrayrulecolor OUTSIDE tabular mutates \CT@arc@ globally!
+\begingroup
+\arrayrulecolor{red}
+\begin{tabular}{ll}
+\toprule
+A & B \\
+\bottomrule
+\end{tabular}
+\endgroup
+\logrulecolor{after_outside_group}
+\end{document}

@@ -1,0 +1,71 @@
+% !TeX program = xelatex
+% Economics / Management / Social Science example 2: Management (CLC + Document Code, Moss Refined, appendixnum=all)
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[layout=moss,ornament=refined,cjkfont=auto,font=libertinus,appendixnum=all,bib=manual]{acadpaper}
+
+\acadsetup{
+  shorttitle     = {管理学示例：数字化转型与供应链韧性},
+  affiliation    = {示例管理学院},
+  authornote     = {本示例为管理学示范语料（中图分类号与文献标识码，深苔墨修饰版，appendixnum=all 全对象附录编号）。},
+  keywords       = {数字化转型；供应链韧性；组织敏捷性；动态能力},
+  classification = {F272},
+  documentcode   = {A}
+}
+
+\begin{document}
+\title{企业数字化转型如何提升供应链中断恢复韧性：\\管理学论文排版示例}
+\author{示例作者乙}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本示例演示管理学期刊常见元数据字段（\texttt{classification} 中图分类号与 \texttt{documentcode} 文献标识码）、\texttt{layout=moss, ornament=refined} 现代左齐版式、理论假说环境（\texttt{hypothesis}）及 \texttt{appendixnum=all} 全对象附录编号重置的排版效果。
+\end{abstract}
+
+\section{理论分析与研究假说}
+基于动态能力理论，组织数字化基础设施通过信息实时可见性与协同调度效率两条机制缓解外部供给冲击。
+
+\begin{hypothesis}[主效应假说]\label{hyp:mgmt_main}
+在其他条件不变的情况下，核心企业数字化转型程度越高，其在遭遇外部供应链中断后的产销恢复速度越快。
+\end{hypothesis}
+
+\begin{hypothesis}[机制假说]\label{hyp:mgmt_mech}
+数字化转型通过降低上下游信息不对称与缩短库存再平衡周期提升供应链韧性，且该正向效应在多级分散供应网络中更为显著。
+\end{hypothesis}
+
+依据\acadref{假说}{hyp:mgmt_main}与\acadref{假说}{hyp:mgmt_mech}，建立如下基准检验方程：
+\begin{equation}
+  \text{Resilience}_{it} = \alpha + \beta_1 \text{Digital}_{it} + \gamma^\top X_{it} + \mu_i + \lambda_{jt} + \varepsilon_{it}
+  \label{eq:mgmt_base}
+\end{equation}
+如式\eqref{eq:mgmt_base} 所示，模型同时控制企业个体固定效应 $\mu_i$ 与行业—年份交互固定效应 $\lambda_{jt}$。
+
+\begin{acadbiblist}
+  \item Miller, H., R. Patel, and C. Okafor (2023), Cross-Fitted Orthogonal Scores for Multi-Period Designs, \textit{Journal of Management and Empirical Methods}, 62(1), 177--199.
+\end{acadbiblist}
+
+\begin{acadenabstract}[CLC / Document Code]{How Digital Transformation Enhances Supply Chain Recovery Resilience: A Management Example}{Digital Transformation; Supply Chain Resilience; Organizational Agility}{F272 / A}
+This synthetic example demonstrates management journal metadata (\texttt{classification} and \texttt{documentcode}), \texttt{hypothesis} environments, \texttt{moss/refined} styling, and \texttt{appendixnum=all}.
+\end{acadenabstract}
+
+\acadappendix
+\section{稳健性检验与附录指标}
+进入附录后，公式与表格编号均按附录节独立重置为 A1：
+\begin{equation}
+  \Delta \text{Recovery}_{it} = \theta_0 + \theta_1 \text{Digital}_{i,t-1} + \eta_{it}
+  \label{eq:mgmt_A1}
+\end{equation}
+\begin{table}[!htbp]
+  \centering
+  \caption{不同行业集中度下的子样本回归汇总}
+  \label{tab:mgmt_A1}
+  \begin{tabular}{lcc}
+    \toprule
+    子样本分组 & 核心系数 $\hat{\beta}_1$ & 观测样本量 \\
+    \midrule
+    高集中度行业 & 0.214 & 2,400 \\
+    低集中度行业 & 0.368 & 3,600 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{document}

@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\makeatletter
+\newif\ifacad@inappendix
+\AddToHook{begindocument/before}{%
+  \NewCommandCopy{\acad@orig@appendix}{\appendix}%
+  \renewcommand{\appendix}{%
+    \ifacad@inappendix
+      \PackageError{acadpaper}{ACAD-APPENDIX-REENTRY: \string\appendix\space called more than once}{Remove duplicate \string\appendix\space or \string\acadappendix.}%
+    \else
+      \acad@inappendixtrue
+      \acad@orig@appendix
+      \counterwithin*{equation}{section}%
+      \renewcommand{\theequation}{\Alph{section}\arabic{equation}}%
+      \renewcommand{\theHequation}{apx.\Alph{section}.\arabic{equation}}%
+    \fi
+  }%
+}
+\makeatother
+\begin{document}
+\section{正文}
+\begin{equation}a=1\label{eq:b1}\end{equation}
+\appendix
+\section{附录一}
+\begin{equation}c=3\label{eq:A1}\end{equation}
+\appendix
+\section{附录二}
+\begin{equation}d=4\label{eq:B1}\end{equation}
+\end{document}

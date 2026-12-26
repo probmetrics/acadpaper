@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[layout=oxford,ornament=refined,anonymous=true,cjkfont=auto,font=libertinus,bib=none]{acadpaper}
+
+\acadsetup{
+  shorttitle  = {盲审脱敏与元数据清零测试},
+  subtitle    = {双盲评审模式验证副标题},
+  affiliation = {保密测试大学经济学院（不应出现于盲审PDF）},
+  authornote  = {本文受国家保密基金项目 999999 资助，通讯作者邮箱 secret@example.org。},
+  keywords    = {双盲评审；元数据清理；匿名模式},
+  jel         = {C14, C88}
+}
+
+\begin{document}
+\title{跨学科双盲评审模式的自动化脱敏验证}
+\author{保密作者甲\thanks{保密作者脚注：通讯地址保密市保密路1号。}\and 保密作者乙}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本固件用于对比 \texttt{anonymous=true} 与 \texttt{anonymous=false} 的文本层及 PDF 元数据字典。
+\end{abstract}
+
+\section{盲审脱敏测试}
+在正文叙述中，\acadblind{作者前期在保密实验室（2025）已完成先导实验}，同时可指定自定义替换文本：\acadblind[【此处按盲审要求隐去机构】]{保密研究院数据中心}。
+
+\begin{acadnonblind}
+本段属于仅公开版可见内容：感谢保密教授丙与保密同学丁的宝贵意见。
+\end{acadnonblind}
+
+\begin{acadstatement}[blindhide]{致谢}
+感谢国家保密专项基金 888888 对本课题的经费支持，作者文责自负。
+\end{acadstatement}
+
+\begin{acadstatement}{数据与代码可获取性}
+本文合成模拟脚本将在论文接收后公开至开源仓库，本声明在盲审模式下保持可见。
+\end{acadstatement}
+\end{document}

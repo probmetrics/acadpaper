@@ -1,0 +1,301 @@
+#LyX 2.3 created this file. For more info see http://www.lyx.org/
+\lyxformat 544
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass ctex-article
+\begin_preamble
+% M1 fixture: Real LyX native AMS theorem stress test under swiss/refined
+\usepackage[lyx,layout=swiss,ornament=refined,cjkfont=auto,font=libertinus,bib=none]{acadpaper}
+\acadsetup{
+  shorttitle = {LyX 瑞士修饰版原生定理测试},
+  keywords   = {LyX；原生定理；标题带}
+}
+\end_preamble
+\options UTF8,fontset=none
+\use_default_options true
+\begin_modules
+theorems-ams-bytype
+theorems-ams-extended-bytype
+\end_modules
+\maintain_unincluded_children false
+\language chinese-simplified
+\language_package default
+\inputencoding utf8-plain
+\fontencoding global
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts true
+\font_sc false
+\font_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format pdf4
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref false
+\papersize a4paper
+\use_geometry false
+\use_package amsmath 0
+\use_package amssymb 0
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 0
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine basic
+\cite_engine_type default
+\biblio_style plain
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\end_header
+
+\begin_body
+
+\begin_layout Title
+LyX 原生 AMS 定理在瑞士修饰版下的边界验证
+\end_layout
+
+\begin_layout Author
+测试作者
+\end_layout
+
+\begin_layout Date
+2026年12月
+\end_layout
+
+\begin_layout Abstract
+本样例检验 LyX 原生导出的 Theorem、Theorem*、无题名定理、双行折行长题、首行公式、首行列表及 Proof 环境在瑞士修饰版下的完整性。
+\end_layout
+
+\begin_layout Section
+原生定理边界检验
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+带题名原生定理
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:lyx1"
+
+\end_inset
+
+给定严格重叠条件，经验最优规则满足样本外一致性。
+\end_layout
+
+\begin_layout Standard
+下面测试无可选题名的定理。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:lyx2"
+
+\end_inset
+
+无可选题名时，标题带仅显示“定理 2”，不残留多余竖分隔线。
+\end_layout
+
+\begin_layout Theorem*
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+带星无编号定理
+\end_layout
+
+\end_inset
+
+星号定理不步进编号。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+一个超过单行宽度从而触发自然折行并保持纯黑文字与完整底线的 LyX 原生长定理标题测试
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:lyx3"
+
+\end_inset
+
+验证 LyX 导出长题名在全宽标题带内自动换行。
+\end_layout
+
+\begin_layout Standard
+下面测试首行紧接陈列公式的定理。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+首行紧接陈列公式
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:lyx4"
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+\widehat{W}_{n}(\pi)=\frac{1}{n}\sum_{i=1}^{n}\pi(X_{i})\widehat{\Gamma}_{i}^{\mathrm{DR}}
+\]
+
+\end_inset
+
+公式后续行保持正常排版。
+\end_layout
+
+\begin_layout Standard
+下面测试首行紧接有序列表的定理。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+首行紧接有序列表
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:lyx5"
+
+\end_inset
+
+
+\end_layout
+
+\begin_deeper
+\begin_layout Enumerate
+第一条条件：样本独立同分布。
+\end_layout
+
+\begin_layout Enumerate
+第二条条件：干扰项估计误差乘积阶为小量。
+\end_layout
+
+\end_deeper
+\begin_layout Proof
+由上述推导可得结论。
+\end_layout
+
+\begin_layout Standard
+连续计数核对：定理
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "thm:lyx1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+、定理
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "thm:lyx2"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+、定理
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "thm:lyx3"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+、定理
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "thm:lyx4"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+、定理
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "thm:lyx5"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+。
+\end_layout
+
+\end_body
+\end_document

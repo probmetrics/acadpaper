@@ -1,0 +1,67 @@
+% !TeX program = xelatex
+% Economics / Management / Social Science example 1: Economics (JEL classification, Oxford Refined, bib=manual)
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[layout=oxford,ornament=refined,cjkfont=auto,font=libertinus,bib=manual]{acadpaper}
+
+\acadsetup{
+  shorttitle     = {经济学示例：政策评估与福利规则},
+  subtitle       = {基于双稳健得分的异质性效应分析},
+  affiliation    = {示例经济学院},
+  authornote     = {本示例为经济学示范语料（JEL 分类号与中图分类号），数据与结论均为合成。},
+  keywords       = {政策评估；异质性处理效应；福利最大化；工具变量},
+  jel            = {C14, C21, H53},
+  classification = {F224.0},
+  documentcode   = {A}
+}
+
+\begin{document}
+\title{公共支出瞄准与福利改善：\\经济学论文排版示例}
+\author{示例作者甲}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+本示例演示经济学中文论文的典型元数据组合（\texttt{jel}、\texttt{classification}、\texttt{documentcode}）、识别假设、定理与对称三列回归表。
+\end{abstract}
+
+\section{识别策略与计量设定}
+考虑政策干预指标 $D_{it}\in\{0,1\}$ 与个体结果 $Y_{it}$，建立如下固定效应设定：
+\begin{equation}
+  Y_{it} = \alpha_i + \lambda_t + \beta_1 D_{it} + \beta_2 (D_{it}\times X_{i1}) + \varepsilon_{it}
+  \label{eq:econ_reg}
+\end{equation}
+
+\begin{assumption}[条件平行趋势]\label{asmp:econ_pt}
+在控制基期协变量 $X_i$ 后，处理组与对照组潜在未干预结果的均值趋势保持一致。
+\end{assumption}
+
+\section{实证结果}
+\acadref{表}{tab:econ_main} 报告式\eqref{eq:econ_reg} 在\acadref{假设}{asmp:econ_pt} 下的合成基准估计。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{合成样本固定效应回归结果}
+  \label{tab:econ_main}
+  \begin{acadenhancedtable}
+    {\acadtblnum\fontsize{9.0pt}{12.8pt}\selectfont
+    \begin{tabularx}{\linewidth}{X c c c}
+      \acadtablecolor\toprule
+      \acadrowhead \bfseries 变量 & \bfseries (1) & \bfseries (2) & \bfseries (3) \\
+      \acadmidrule
+      政策指标 $D_{it}$ & 0.245 & $-0.812$ & $-1.304$ \\
+      & (0.081) & (0.144) & (0.195) \\
+      观测样本量 & 4,800 & 4,800 & 4,800 \\
+      \acadbottomrule
+    \end{tabularx}}
+  \end{acadenhancedtable}
+  \acadtablenote{括号内为个体聚类标准误，全部数值均为合成示范。}
+\end{table}
+
+\begin{acadbiblist}
+  \item Smith, A. and M. Rivera (2021), Reproducible Decision Rules under Resource Constraints, \textit{Journal of Applied Quantitative Methods}, 48(3), 215--248.
+\end{acadbiblist}
+
+\begin{acadenabstract}[JEL Classification]{Public Expenditure Targeting and Welfare Gains: An Economics Example}{Policy Evaluation; Heterogeneous Treatment Effects; Welfare Maximization}{C14, C21, H53}
+This synthetic example illustrates economics-specific metadata (JEL codes, CLC number, document code), identification assumptions, and enhanced regression tables under \texttt{layout=oxford,ornament=refined}.
+\end{acadenabstract}
+\end{document}

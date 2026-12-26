@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage{amsmath,mathtools,amsthm}
+\usepackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setmainfont{LibertinusSerif}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining, Ligatures=TeX
+]
+\setsansfont{LibertinusSans}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold, Scale=MatchLowercase
+]
+\setmathfont{LibertinusMath-Regular.otf}
+\setmonofont{lmmono10-regular.otf}[Scale=0.90]
+
+\providecommand{\PROBEMODE}{actualtext}
+\typeout{ACAD-PROBE-MODE:\PROBEMODE}
+
+\makeatletter
+\newcommand{\acad@streq}[4]{\ifnum\pdfstrcmp{#1}{#2}=0 #3\else #4\fi}
+
+\acad@streq{\PROBEMODE}{fandol_slot}{%
+  \typeout{ACAD-CJK-PROVIDER:fandol}%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+  \setCJKmonofont{FandolFang-Regular.otf}%
+  \newCJKfontfamily\probesongbold{FandolSong-Bold.otf}%
+  \newCJKfontfamily\probehei{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+  \newCJKfontfamily\probekai{FandolKai-Regular.otf}%
+  \newCJKfontfamily\probefang{FandolFang-Regular.otf}%
+}{%
+  \IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+    \typeout{ACAD-CJK-PROVIDER:yinshui-xe-direct}%
+    \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+    \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+    \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
+    \newCJKfontfamily\probesongbold{YinshuiSong-Bold.ttf}%
+    \newCJKfontfamily\probehei{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+    \newCJKfontfamily\probekai{YinshuiWenKai-Regular.ttf}%
+    \newCJKfontfamily\probefang{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
+  }{%
+    \PackageError{probe}{YinshuiSong-Regular.ttf not found}{Install Yinshui fonts.}%
+  }%
+}
+
+\newfontfamily\probelibcir{LibertinusSerif-Regular.otf}
+
+\newcommand*\probe@circled[1]{%
+  \ifcase#1\or ①\or ②\or ③\or ④\or ⑤\or ⑥\or ⑦\or ⑧\or ⑨\or ⑩%
+  \or ⑪\or ⑫\or ⑬\or ⑭\or ⑮\or ⑯\or ⑰\or ⑱\or ⑲\or ⑳\else(\number#1)\fi
+}
+
+\acad@streq{\PROBEMODE}{forced_cjk}{%
+  \xeCJKDeclareCharClass{CJK}{"2460->"2473}%
+  \renewcommand{\thefootnote}{\mbox{\probe@circled{\value{footnote}}}}%
+}{%
+\acad@streq{\PROBEMODE}{actualtext}{%
+  \xeCJKDeclareCharClass{CJK}{"2460->"2473}%
+  \renewcommand{\thefootnote}{\mbox{\begingroup\XeTeXgenerateactualtext=1 \probe@circled{\value{footnote}}\endgroup}}%
+}{%
+  % libertinus_slot or fandol_slot: keep body default, locally render circled mark in Default class with LibertinusSerif
+  \renewcommand{\thefootnote}{%
+    \mbox{\begingroup
+      \xeCJKDeclareCharClass{Default}{"2460->"2473}%
+      \probelibcir\probe@circled{\value{footnote}}%
+    \endgroup}%
+  }%
+}}
+\makeatother
+
+\usepackage[colorlinks=true]{hyperref}
+
+\newsavebox{\pbox}
+\newcommand{\loghbox}[2]{\sbox{\pbox}{#2}\typeout{ACAD-HBOX:#1:\the\wd\pbox}}
+
+\begin{document}
+\loghbox{zh_plain}{中文排版，字体比较。}
+\loghbox{latin_serif}{Policy 2026}
+\loghbox{latin_sans}{\sffamily Policy 2026}
+\loghbox{mixed_math}{经济学，Policy 2026（研究）后接 $\alpha-\beta=1$ 和句号}
+
+六角色字形测试：常规宋体、{\probesongbold 粗体宋体}、{\probehei 常规黑体}、{\probehei\bfseries 粗体黑体}、{\probekai 文楷斜体}、{\probefang 仿宋等宽}。数学检验：$\alpha - \beta = 1$，$\left(\frac{a}{b}\right)$，$-0.064$。
+
+\medskip
+\noindent 21 条实注测试开始：
+条1\footnote{第 1 条测试脚注。}、
+条2\footnote{第 2 条测试脚注。}、
+条3\footnote{第 3 条测试脚注。}、
+条4\footnote{第 4 条测试脚注。}、
+条5\footnote{第 5 条测试脚注。}、
+条6\footnote{第 6 条测试脚注。}、
+条7\footnote{第 7 条测试脚注。}。
+
+\clearpage
+条8\footnote{第 8 条测试脚注。}、
+条9\footnote{第 9 条测试脚注。}、
+条10\footnote{第 10 条测试脚注。}、
+条11\footnote{第 11 条测试脚注。}、
+条12\footnote{第 12 条测试脚注。}、
+条13\footnote{第 13 条测试脚注。}、
+条14\footnote{第 14 条测试脚注。}。
+
+\clearpage
+条15\footnote{第 15 条测试脚注。}、
+条16\footnote{第 16 条测试脚注。}、
+条17\footnote{第 17 条测试脚注。}、
+条18\footnote{第 18 条测试脚注。}、
+条19\footnote{第 19 条测试脚注。}、
+条20\footnote{第 20 条测试脚注。}、
+条21\footnote{第 21 条溢出括号回退测试脚注。}。
+\end{document}

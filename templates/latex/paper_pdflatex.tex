@@ -1,0 +1,223 @@
+% !TEX program = pdflatex
+% ============================================================================
+% acadpaper — 纯 LaTeX（pdfLaTeX，仅限 Windows 本机）单文件开箱起步模板（v1.0.0）
+% 【编译链】pdflatex -> biber -> pdflatex -> pdflatex（macOS / Linux / Overleaf 请使用 XeLaTeX 模板）
+% 【切版式】仅修改下方 layout=... / ornament=...，正文零改动即可无侵入切换 9 套变体
+% ============================================================================
+\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+
+% 【改版式只动这里】五套版式 × 九个有效变体：
+%   layout=oxford,  ornament=minimal|refined  （牛津书卷，默认 oxford/minimal）
+%   layout=minimal, ornament=minimal          （极简独立封面工作论文，正文从第 2 页起）
+%   layout=moss,    ornament=minimal|refined  （深苔墨左齐现代）
+%   layout=swiss,   ornament=minimal|refined  （瑞士精工黑宋）
+%   layout=classic, ornament=minimal|refined  （经典藏青结构）
+\usepackage[
+  layout=oxford,
+  ornament=auto,
+  palette=auto,
+  cjkfont=auto,
+  font=libertinus,
+  bib=biblatex,
+  bibstyle=gb7714-2015ay
+]{acadpaper}
+\addbibresource{refs.bib}
+
+% 【必填元数据替换区】（开启 anonymous=true 双盲送审时，affiliation / authornote / \author / \thanks 会自动脱敏）
+\acadsetup{
+  shorttitle  = {经管社科定量决策与排版复现},
+  subtitle    = {一种双引擎与多版式通用的论文结构示范},
+  affiliation = {1. 第一示范学院；2. 第二示范研究院},
+  authornote  = {本文受示例资助项目（No. 000000）支持；为 acadpaper 开源模板匿名合成示范稿，不含真实个人或机构信息。},
+  keywords    = {学术排版；正交模块化；双引擎复现；政策学习示范},
+  jel         = {C14, C88}
+  % 经管与社科常见非身份识别扩展字段（切勿把含作者/基金号的字段放入 extrafields，请放入 authornote）：
+  % classification = {F224.0},
+  % documentcode   = {A},
+  % extrafields    = {{研究方向}{定量方法与政策评估}}
+}
+
+\begin{document}
+
+\title{从异质性效应估计到透明决策规则：\\经管与社科定量研究的统一排版示范}
+\author{示例作者甲\acadaffilmark{1}\acadcorr\thanks{通讯作者，第一示范学院。}\and 示例作者乙\acadaffilmark{2}}
+\date{2026年12月}
+\maketitle
+
+\begin{abstract}
+在跨学科定量研究中，将统计识别结果转化为透明、可复现的决策规则，需要同时兼顾方法严谨性与文档呈现清晰度。本文采用全合成示范语料，演示如何在不修改正文文本、数学公式、原生表格、交叉引用与参考文献的前提下，通过单一宏包入口无侵入切换版式架构。示范内容覆盖多作者题注、三层标题层级、假设与带题名定理、可跨页多步算法、窄版心三线表及按节独立重置编号的附录体系，并原生兼容 XeLaTeX 与 pdfLaTeX 双引擎。
+\end{abstract}
+
+\section{引言}
+
+在跨学科定量研究中，将统计识别结果转化为透明、可复现的决策规则，需要同时兼顾方法严谨性与文档呈现清晰度\citep{smith2021,chen2022a,chen2022b}。正如\citet{lin2020}以及\citet[第3节]{miller2023}所强调，合理的版式层级与稳定的公式表格编号能够显著降低合作评审成本\footnote{本段采用全合成示范文本，用于检验正文行距、圈码脚注、交叉引用与参考文献在双引擎及多种版式下的结构一致性。}。
+
+设决策者在结构受限的候选规则类 $\Pi$ 中选择分配方案 $\pi(X_i)\in\{0,1\}$，以最大化扣除单位成本 $c(X_i)$ 后的期望净收益：
+\begin{equation}
+  \pi^* \in \arg\max_{\pi\in\Pi}\mathbb{E}\left[\pi(X_i)\bigl(\tau(X_i)-c(X_i)\bigr)\right]
+  \qquad \text{s.t.} \qquad
+  \mathbb{E}\left[\pi(X_i)\right] \le B
+  \label{eq:obj}
+\end{equation}
+其中 $\tau(X_i)=\mathbb{E}\left[Y_i(1)-Y_i(0)\mid X_i\right]$ 表示个体条件效应，$B\in(0,1]$ 为资源覆盖上限。由式\eqref{eq:obj}可见，仅当净收益大于零且满足总体名额约束时，规则才将该对象纳入干预集合。
+
+\section{方法框架与理论性质}
+
+\subsection{核心假设与渐近收敛界}
+
+给定独立同分布观测样本 $\{(X_i, D_i, Y_i)\}_{i=1}^n$，记 $\widehat{W}_n(\pi)$ 为交叉拟合正交得分构造的经验目标函数，$\widehat{\pi}_n \in \arg\max_{\pi\in\Pi}\widehat{W}_n(\pi)$ 为经验最优规则。
+
+\begin{assumption}[条件均值独立与严格重叠]\label{asmp:base}
+给定可观测特征向量 $X_i \in \mathcal{X}$，未干预状态下的潜在结果变化与分组指派条件独立，且倾向得分满足严格重叠条件 $\eta \le p(X_i) \le 1-\eta$，其中常数 $\eta \in (0, 1/2)$。
+\end{assumption}
+
+在\acadref{假设}{asmp:base}成立的条件下，可以建立如下样本外目标损失的渐近收敛速率。
+
+\begin{theorem}[经验最优规则的收敛界]\label{thm:bound}
+在\acadref{假设}{asmp:base}与得分函数有界等常规条件下，若候选规则类 $\Pi$ 的复杂度参数 $v \ge 1$ 有限，且交叉拟合干扰项估计误差的乘积阶为 $o_p(n^{-1/2})$，则经验最优规则 $\widehat{\pi}_n$ 相对于式\eqref{eq:obj}总体最优基准的损失满足
+\[
+  W(\pi^*) - W(\widehat{\pi}_n) = O_p\left(\sqrt{v/n}\right)
+\]
+\end{theorem}
+
+\begin{proof}
+由 $\widehat{\pi}_n$ 的经验最优性有 $\widehat{W}_n(\pi^*) - \widehat{W}_n(\widehat{\pi}_n) \le 0$。在总体目标差中加减对应经验项，可得
+\[
+\begin{aligned}
+  W(\pi^*) - W(\widehat{\pi}_n)
+  &\le \bigl[W(\pi^*) - \widehat{W}_n(\pi^*)\bigr]
+       + \bigl[\widehat{W}_n(\widehat{\pi}_n) - W(\widehat{\pi}_n)\bigr] \\
+  &\le 2\sup_{\pi\in\Pi}\bigl\lvert\widehat{W}_n(\pi) - W(\pi)\bigr\rvert
+\end{aligned}
+\]
+有限复杂度参数控制真实得分的一致波动阶为 $O_p(\sqrt{v/n})$，而正交性与交叉拟合消去一阶干扰误差并使高阶余项为 $o_p(n^{-1/2})$，代入即证。\qedhere
+\end{proof}
+
+\subsection{多行公式与交叉拟合算法}
+
+\subsubsection{正交得分表达式的紧凑行距与括号对齐}
+
+在多期分层评估设计中，个体 $i$ 经 $K$ 折交叉拟合构造的双稳健正交得分可写为：
+\begin{equation}
+\begin{aligned}
+  \widehat{\Gamma}_{i}^{\mathrm{DR}}
+  &= \hat{m}_1^{(-k(i))}(X_i) - \hat{m}_0^{(-k(i))}(X_i) - c(X_i) \\
+  &\quad + \frac{D_i}{\hat{p}^{(-k(i))}(X_i)}\left[Y_i - \hat{m}_1^{(-k(i))}(X_i)\right]
+         - \frac{1 - D_i}{1 - \hat{p}^{(-k(i))}(X_i)}\left[Y_i - \hat{m}_0^{(-k(i))}(X_i)\right]
+\end{aligned}
+\label{eq:decomp}
+\end{equation}
+式\eqref{eq:decomp}把结果预测与逆概率残差校正结合为无偏输入，完整计算步骤见\acadref{算法}{alg:main}。
+
+\begin{acadalgorithm}[alg:main]{交叉拟合正交规则求解流程}
+  \item \textbf{随机分层折分}：将全样本按分层标识均分为 $K = 5$ 个互斥子集，依次以其余 $K - 1$ 折拟合条件期望函数 $\hat{m}_0$、$\hat{m}_1$ 与倾向得分 $\hat{p}$。
+  \item \textbf{计算正交个体得分}：在留出折上代入式\eqref{eq:decomp}，汇总扣除成本后的个体净收益得分 $\widehat{\Gamma}_i^{\mathrm{DR}}$ 并检验极端权重分布。
+  \item \textbf{求解受限全局最优规则}：在深度 $d \le 2$ 且满足名额上限 $B$ 的规则类 $\Pi$ 上执行精确搜索得到 $\widehat{\pi}_n$，并基于独立验证样本报告净收益提升与覆盖比例。
+\end{acadalgorithm}
+
+\section{数值实验与结果比较}
+
+为检验不同版式下回归表、文字说明表、多列数值表及插图的排版稳定性，本文基于合成面板数据估计三组逐步加入交互项的基准模型，结果列于\acadref{表}{tab:reg}。
+
+\begin{table}[!htbp]
+\caption{合成样本的基准线性模型估计结果}\label{tab:reg}
+\centering
+\begin{acadenhancedtable}
+{\fontsize{9.4pt}{12.4pt}\selectfont\acadtblnum
+\begin{tabularx}{\linewidth}{ X >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.6cm} }
+\acadtablecolor\toprule
+\acadrowhead & \bfseries (1) & \bfseries (2) & \bfseries (3) \\
+\acadmidrule
+干预指示项 $D_{it}$ & $0.314$ & $-1.182$ & $-2.405$ \\[-1pt]
+ & $(0.095)$ & $(0.162)$ & $(0.208)$ \\[3pt]
+$D_{it}\times X_{i1}$ & & $2.846$ & $2.790$ \\[-1pt]
+ & & $(0.241)$ & $(0.236)$ \\[3pt]
+$D_{it}\times X_{i2}$ & & & $2.512$ \\[-1pt]
+ & & & $(0.229)$ \\
+\acadsubrule
+个体固定效应 & 是 & 是 & 是 \\
+时期固定效应 & 是 & 是 & 是 \\
+观测样本量 & $6{,}000$ & $6{,}000$ & $6{,}000$ \\
+组内 $R^2$ & $0.004$ & $0.036$ & $0.058$ \\
+\acadbottomrule
+\end{tabularx}}
+\end{acadenhancedtable}
+\acadtablenote{全部数值均为模板测试用合成结果；括号内为按个体聚类的标准误，空白表示该列未纳入对应交互项。}
+\end{table}
+
+\subsection{核心变量说明与候选方案表现}
+
+\acadref{表}{tab:vars}概括了合成实验的核心变量定义与度量口径，\acadref{表}{tab:comp}进一步在 500 次蒙特卡洛重复中对比了四类候选分配方案的样本外净收益表现，\acadref{图}{fig:demo}给出规则收益随覆盖上限变化的示意曲线。
+
+\begin{table}[!htbp]
+\caption{合成实验的核心变量定义与角色说明}\label{tab:vars}
+\centering
+\begin{acadenhancedtable}
+{\fontsize{9.0pt}{12.8pt}\selectfont\acadtblkai
+\begin{tabularx}{\linewidth}{ >{\centering\arraybackslash}p{1.9cm} X p{3.1cm} p{3.8cm} }
+\acadtablecolor\toprule
+\acadrowhead \songti\bfseries 变量符号 & \songti\bfseries 含义与构造方式 & \songti\bfseries 合成来源 & \songti\bfseries 模型角色 \\
+\acadmidrule
+$Y_{it}$ & 个体在时期 $t$ 的连续结果指标 & 合成面板生成过程 & 评估与决策目标变量 \\
+$X_{i1}, X_{i2}$ & 标准化至 $[0,1]$ 区间的基期特征 & 独立均匀分布抽样 & 规则划分协变量 \\
+$c(X_i)$ & 随特征线性递增的单位干预成本 & 设定成本函数 & 净收益扣除项 \\
+\acadbottomrule
+\end{tabularx}}
+\end{acadenhancedtable}
+\acadtablenote{文字说明表采用物理四列结构，用于检验多行中文折行与全部五套版心下的余量控制。}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{不同候选规则的样本外净收益蒙特卡洛比较}\label{tab:comp}
+\centering
+\begin{acadenhancedtable}
+{\fontsize{9.2pt}{12.4pt}\selectfont\setlength{\tabcolsep}{3.5pt}\acadtblnum
+\begin{tabularx}{\linewidth}{ X >{\raggedleft\arraybackslash}p{2.25cm} >{\raggedleft\arraybackslash}p{1.85cm} >{\raggedleft\arraybackslash}p{2.10cm} >{\raggedleft\arraybackslash}p{2.05cm} }
+\acadtablecolor\toprule
+\acadrowhead \bfseries 候选分配方案 & \bfseries 净收益均值 & \bfseries 模拟标准差 & \bfseries 最优基准占比 & \bfseries 实际覆盖率 \\
+\acadmidrule
+不可行理想上界 & $0.340$ & $0.007$ & $100.0\%$ & $0.400$ \\
+双稳健深度 2 规则树 & $0.315$ & $0.018$ & $92.6\%$ & $0.397$ \\
+无预算约束直接截断 & $0.212$ & $0.029$ & $62.4\%$ & $0.568$ \\
+同质均值基准规则 & $-0.064$ & $0.039$ & $-18.8\%$ & $0.400$ \\
+\acadbottomrule
+\end{tabularx}}
+\end{acadenhancedtable}
+\acadtablenote{数值模拟重复 500 次，单次样本量 $n = 2{,}000$，资源覆盖上限 $B = 0.40$；负数采用数学模式输出标准负号。}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\parbox{0.72\linewidth}{\centering\vspace{14pt}\small 合成示意插图占位框（检验图题位置、图注字体与浮动间距）\vspace{14pt}}}
+\caption{不同覆盖上限下的样本外净收益曲线示意}\label{fig:demo}
+\acadfignote{本图以轻量向量线框替代外部位图，确保纯文本模板零外部图像依赖。}
+\end{figure}
+
+从\acadref{表}{tab:comp}与\acadref{图}{fig:demo}可见，约束规则树在满足覆盖上限的条件下实现了理想上界 $92.6\%$ 的净收益，而忽略成本与名额约束的直接截断规则则引发覆盖超标与收益回落，相关工程规范亦见\citet{zhao2024}。
+
+\printbibliography
+
+\begin{acadenabstract}[JEL Classification]{From Heterogeneous Effect Estimation to Transparent Decision Rules: A Unified Academic Paper Template}{Academic Typesetting; Orthogonal Modules; Dual-Engine LaTeX; Reproducible Workflows}{C14, C88}
+Reproducible quantitative research depends on transparent visual hierarchy, stable numbering, and portable typography across TeX engines and editors. Using synthetic demonstration text for economics, management, and social sciences, this starter template showcases non-intrusive layout switching across nine variants while preserving equations, theorems, breakable algorithms, tables, author-year citations, and structured appendices.
+\end{acadenabstract}
+
+\acadappendix
+\section{补充推导与附录公式编号}\label{app:A}
+
+进入附录后，公式编号随节重置为 (A1) 且超链接目标与正文严格隔离。设特征向量服从四维标准分布：
+\begin{equation}
+  X_i = (X_{i1}, X_{i2}, X_{i3}, X_{i4}) \stackrel{\text{i.i.d.}}{\sim} \mathrm{Unif}\left([0,1]^4\right)
+  \label{eq:A1}
+\end{equation}
+正文与跨附录引用应准确跳转至式\eqref{eq:A1}以及下一附录中的式\eqref{eq:B1}。
+
+\section{附加数值参数设定}\label{app:B}
+
+在第二个编号附录节中，公式计数器继续按节重置为 (B1)：
+\begin{equation}
+  \theta_n = \arg\min_{\theta\in\Theta}\frac{1}{n}\sum_{i=1}^n \ell\left(Z_i;\theta\right)
+  \label{eq:B1}
+\end{equation}
+式\eqref{eq:B1}用于与式\eqref{eq:A1}及正文式\eqref{eq:obj}共同检验附录目标唯一性与跨节跳转。
+
+\end{document}

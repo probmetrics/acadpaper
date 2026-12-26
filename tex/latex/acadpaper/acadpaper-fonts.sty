@@ -1,0 +1,1005 @@
+%% ============================================================================
+%% acadpaper-fonts.sty — Dual-engine 3-track font controller & circled footnotes
+%%   Tracks: CJK (cjkfont), Latin serif (textfont), Latin sans (sansfont),
+%%           Math (mathfont + cal), plus M0-verified circled footnotes.
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-fonts}[2026/12/26 v1.0.0 Acadpaper Fonts]
+
+\def\acad@cjk@provider{unknown}
+\def\acad@text@provider{unknown}
+\def\acad@sans@provider{unknown}
+\def\acad@math@backend{unknown}
+\newcommand{\acadtblnum}{}
+\newcommand{\acadtblkai}{\acad@cjk@kai}
+
+%% -------------------- Track 1: CJK Font Ownership & Dual-Engine Resolution --------------------
+\ifnum\acad@cjk@classowned=1\relax
+  % Document class already loaded a fontset; respect single-owner contract.
+  \ifdefstring{\acad@opt@cjkfont}{auto}{%
+    \edef\acad@cjk@provider{class:\acad@class@fontset}%
+  }{%
+    \ifdefstring{\acad@opt@cjkfont}{\acad@class@fontset}{%
+      \edef\acad@cjk@provider{class:\acad@class@fontset}%
+    }{%
+      \PackageError{acadpaper}%
+        {CJK fontset '\acad@class@fontset' was already loaded by ctexart; cannot switch to 'cjkfont=\acad@opt@cjkfont'}%
+        {Pass 'fontset=none' to \string\documentclass[UTF8,fontset=none]{ctexart} to let acadpaper manage cjkfont, or set cjkfont=auto.}%
+    }%
+  }%
+  \newcommand{\acad@cjk@song}{\songti\rmfamily\mdseries}
+  \newcommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}
+  \newcommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}
+  \newcommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}
+  \newcommand{\acad@cjk@kai}{\kaishu\mdseries}
+  \newcommand{\acad@cjk@fang}{\fangsong\mdseries}
+\else
+  % Class passed fontset=none: acadpaper owns CJK font configuration.
+  \ifacad@xe
+    % Probe all 6 Yinshui TTF files
+    \def\acad@yinshui@xe@ready{0}
+    \IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+      \IfFontExistsTF{YinshuiSong-Bold.ttf}{%
+        \IfFontExistsTF{YinshuiHei-Regular.ttf}{%
+          \IfFontExistsTF{YinshuiHei-Bold.ttf}{%
+            \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{%
+              \IfFontExistsTF{YinshuiZhuqueFang-Regular.ttf}{%
+                \def\acad@yinshui@xe@ready{1}%
+              }{}%
+            }{}%
+          }{}%
+        }{}%
+      }{}%
+    }{}
+
+    % Prefer official upstream CTeX fontset=yinshui when present in TeX Live
+    \def\acad@yinshui@xe@official{0}
+    \@ifpackagelater{ctex}{2025/06/01}{%
+      \IfFileExists{ctex-fontset-yinshui.def}{%
+        \ifnum\acad@yinshui@xe@ready=1\relax
+          \def\acad@yinshui@xe@official{1}%
+        \fi
+      }{}%
+    }{}%
+
+    \newcommand{\acad@xe@bind@ctexroles}{%
+      \providecommand{\acad@cjk@song}{\songti\rmfamily\mdseries}%
+      \providecommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}%
+      \providecommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}%
+      \providecommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}%
+      \providecommand{\acad@cjk@kai}{\kaishu\mdseries}%
+      \providecommand{\acad@cjk@fang}{\fangsong\mdseries}%
+    }
+
+    \newcommand{\acad@xe@load@yinshui@official}{%
+      \ctexset{fontset=yinshui}%
+      \acad@xe@bind@ctexroles
+    }
+
+    % Semantic role macros ALWAYS pair CJK face with matching Latin family & weight (\bfseries/\mdseries/\sffamily)
+    % so titles, captions, theorems, algorithms, and Panel A/B never drop Latin/digit bold weight under XeLaTeX!
+    \newcommand{\acad@xe@bind@semroles}{%
+      \newcommand{\acad@cjk@song}{\acad@cjk@song@fam\rmfamily\mdseries}%
+      \newcommand{\acad@cjk@songbold}{\acad@cjk@songbold@fam\rmfamily\bfseries}%
+      \newcommand{\acad@cjk@hei}{\acad@cjk@hei@fam\sffamily\mdseries}%
+      \newcommand{\acad@cjk@heibold}{\acad@cjk@heibold@fam\sffamily\bfseries}%
+      \newcommand{\acad@cjk@kai}{\acad@cjk@kai@fam\mdseries}%
+      \newcommand{\acad@cjk@fang}{\acad@cjk@fang@fam\mdseries}%
+      \providecommand{\songti}{\acad@cjk@song@fam}%
+      \providecommand{\heiti}{\acad@cjk@hei@fam}%
+      \providecommand{\kaishu}{\acad@cjk@kai@fam}%
+      \providecommand{\fangsong}{\acad@cjk@fang@fam}%
+    }
+
+    \newcommand{\acad@xe@load@yinshui}{%
+      \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+      \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+      \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
+      \newCJKfontfamily\acad@cjk@song@fam{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+      \newCJKfontfamily\acad@cjk@songbold@fam{YinshuiSong-Bold.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+      \newCJKfontfamily\acad@cjk@hei@fam{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+      \newCJKfontfamily\acad@cjk@heibold@fam{YinshuiHei-Bold.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+      \newCJKfontfamily\acad@cjk@kai@fam{YinshuiWenKai-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+      \newCJKfontfamily\acad@cjk@fang@fam{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
+      \acad@xe@bind@semroles
+    }
+
+    \newcommand{\acad@xe@load@fandol}{%
+      \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+      \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+      \setCJKmonofont{FandolFang-Regular.otf}%
+      \newCJKfontfamily\acad@cjk@song@fam{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+      \newCJKfontfamily\acad@cjk@songbold@fam{FandolSong-Bold.otf}[BoldFont=FandolSong-Bold.otf]%
+      \newCJKfontfamily\acad@cjk@hei@fam{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+      \newCJKfontfamily\acad@cjk@heibold@fam{FandolHei-Bold.otf}[BoldFont=FandolHei-Bold.otf]%
+      \newCJKfontfamily\acad@cjk@kai@fam{FandolKai-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+      \newCJKfontfamily\acad@cjk@fang@fam{FandolFang-Regular.otf}%
+      \acad@xe@bind@semroles
+    }
+
+    % Helper: resolve best available Kai font for sourcehan / lxgw (system name vs [file] for ItalicFont)
+    \newcommand{\acad@xe@find@kai}[2]{%
+      % #1 = face macro, #2 = ItalicFont macro (bracketed if filename)
+      \IfFontExistsTF{STKaiti}{\def#1{STKaiti}\def#2{STKaiti}}{%
+        \IfFontExistsTF{KaiTi}{\def#1{KaiTi}\def#2{KaiTi}}{%
+          \IfFontExistsTF{Kaiti SC}{\def#1{Kaiti SC}\def#2{Kaiti SC}}{%
+            \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\def#1{YinshuiWenKai-Regular.ttf}\def#2{[YinshuiWenKai-Regular.ttf]}}{%
+              \def#1{FandolKai-Regular.otf}\def#2{[FandolKai-Regular.otf]}%
+            }%
+          }%
+        }%
+      }%
+    }
+
+    \ifdefstring{\acad@opt@cjkfont}{custom}{%
+      \def\acad@cjk@provider{custom}%
+      % Defer fallback definitions to begindocument/before so users can call \newCJKfontfamily\songti{...} freely!
+      \AddToHook{begindocument/before}{%
+        \providecommand{\songti}{\rmfamily}%
+        \providecommand{\heiti}{\sffamily}%
+        \providecommand{\kaishu}{\itshape}%
+        \providecommand{\fangsong}{\ttfamily}%
+        \providecommand{\acad@cjk@song}{\songti\rmfamily\mdseries}%
+        \providecommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}%
+        \providecommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}%
+        \providecommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}%
+        \providecommand{\acad@cjk@kai}{\kaishu\mdseries}%
+        \providecommand{\acad@cjk@fang}{\fangsong\mdseries}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{auto}{%
+      \ifnum\acad@yinshui@xe@official=1\relax
+        \def\acad@cjk@provider{yinshui-xe-official}%
+        \acad@xe@load@yinshui@official
+      \else
+        \ifnum\acad@yinshui@xe@ready=1\relax
+          \def\acad@cjk@provider{yinshui-xe-direct}%
+          \acad@xe@load@yinshui
+        \else
+          \IfFontExistsTF{FandolSong-Regular.otf}{%
+            \PackageWarning{acadpaper}{Yinshui TTF font files not complete; falling back to Fandol under XeLaTeX}%
+            \def\acad@cjk@provider{fandol-fallback}%
+            \acad@xe@load@fandol
+          }{%
+            \PackageError{acadpaper}{Neither Yinshui nor Fandol CJK fonts were found under XeLaTeX}%
+              {Install Yinshui or Fandol fonts, or pass cjkfont=custom.}%
+          }%
+        \fi
+      \fi
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{yinshui}{%
+      \ifnum\acad@yinshui@xe@official=1\relax
+        \def\acad@cjk@provider{yinshui-xe-official}%
+        \acad@xe@load@yinshui@official
+      \else
+        \ifnum\acad@yinshui@xe@ready=1\relax
+          \def\acad@cjk@provider{yinshui-xe-direct}%
+          \acad@xe@load@yinshui
+        \else
+          \PackageError{acadpaper}{Requested 'cjkfont=yinshui' but one or more Yinshui TTF files are missing}%
+            {Install the 6 Yinshui TrueType font files, or use cjkfont=auto / cjkfont=fandol.}%
+        \fi
+      \fi
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{fandol}{%
+      \IfFontExistsTF{FandolSong-Regular.otf}{%
+        \def\acad@cjk@provider{fandol}%
+        \acad@xe@load@fandol
+      }{%
+        \PackageError{acadpaper}{Requested 'cjkfont=fandol' but FandolSong-Regular.otf was not found}{Install fandol fonts.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{windows}{%
+      \def\acad@win@xe@ok{0}%
+      \IfFontExistsTF{SimSun}{%
+        \IfFontExistsTF{SimHei}{%
+          \IfFontExistsTF{KaiTi}{%
+            \IfFontExistsTF{FangSong}{\def\acad@win@xe@ok{1}}{}%
+          }{}%
+        }{}%
+      }{}%
+      \ifnum\acad@win@xe@ok=1\relax
+        \def\acad@cjk@provider{windows-xe}%
+        \setCJKmainfont{SimSun}[AutoFakeBold=1.80,ItalicFont=KaiTi]%
+        \setCJKsansfont{SimHei}[AutoFakeBold=1.80]%
+        \setCJKmonofont{FangSong}%
+        \newCJKfontfamily\acad@cjk@song@fam{SimSun}[AutoFakeBold=1.80,ItalicFont=KaiTi]%
+        \newCJKfontfamily\acad@cjk@songbold@fam{SimSun}[FakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@hei@fam{SimHei}[AutoFakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@heibold@fam{SimHei}[FakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@kai@fam{KaiTi}[AutoFakeBold=1.70]%
+        \newCJKfontfamily\acad@cjk@fang@fam{FangSong}%
+        \acad@xe@bind@semroles
+      \else
+        \PackageError{acadpaper}{Requested 'cjkfont=windows' under XeLaTeX, but required Windows CJK fonts (SimSun/SimHei/KaiTi/FangSong) are missing}%
+          {Use cjkfont=auto / yinshui / fandol on non-Windows systems.}%
+      \fi
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{sourcehan}{%
+      \def\acad@sh@ok{0}%
+      \IfFontExistsTF{Source Han Serif SC}{%
+        \IfFontExistsTF{Source Han Sans SC}{\def\acad@sh@ok{1}}{}%
+      }{}%
+      \ifnum\acad@sh@ok=1\relax
+        \def\acad@cjk@provider{sourcehan}%
+        \acad@xe@find@kai{\acad@sh@kai}{\acad@sh@kai@it}%
+        \IfFontExistsTF{Source Han Serif SC Bold}{%
+          \setCJKmainfont{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@sh@kai@it]%
+          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@sh@kai@it]%
+          \newCJKfontfamily\acad@cjk@songbold@fam{Source Han Serif SC Bold}%
+        }{%
+          \setCJKmainfont{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@sh@kai@it]%
+          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@sh@kai@it]%
+          \newCJKfontfamily\acad@cjk@songbold@fam{Source Han Serif SC}[FakeBold=1.80]%
+        }%
+        \IfFontExistsTF{Source Han Sans SC Bold}{%
+          \setCJKsansfont{Source Han Sans SC}[BoldFont=Source Han Sans SC Bold]%
+          \newCJKfontfamily\acad@cjk@hei@fam{Source Han Sans SC}[BoldFont=Source Han Sans SC Bold]%
+          \newCJKfontfamily\acad@cjk@heibold@fam{Source Han Sans SC Bold}%
+        }{%
+          \setCJKsansfont{Source Han Sans SC}[AutoFakeBold=1.80]%
+          \newCJKfontfamily\acad@cjk@hei@fam{Source Han Sans SC}[AutoFakeBold=1.80]%
+          \newCJKfontfamily\acad@cjk@heibold@fam{Source Han Sans SC}[FakeBold=1.80]%
+        }%
+        \setCJKmonofont{Source Han Sans SC}[Scale=0.90]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@sh@kai}[AutoFakeBold=1.70]%
+        \newCJKfontfamily\acad@cjk@fang@fam{Source Han Sans SC}%
+        \acad@xe@bind@semroles
+      \else
+        \PackageError{acadpaper}{Requested 'cjkfont=sourcehan', but Source Han Serif SC / Source Han Sans SC were not found}%
+          {Install Source Han Serif SC & Source Han Sans SC, or switch to cjkfont=auto / yinshui / fandol.}%
+      \fi
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{lxgw}{%
+      \def\acad@lxgw@song{}%
+      \def\acad@lxgw@hei{}%
+      \IfFontExistsTF{LXGW Neo ZhiSong CHS}{\def\acad@lxgw@song{LXGW Neo ZhiSong CHS}}{%
+        \IfFontExistsTF{LXGWNeoZhiSongCHS.ttf}{\def\acad@lxgw@song{LXGWNeoZhiSongCHS.ttf}}{}%
+      }%
+      \IfFontExistsTF{LXGW Neo XiHei}{\def\acad@lxgw@hei{LXGW Neo XiHei}}{%
+        \IfFontExistsTF{LXGWNeoXiHei.ttf}{\def\acad@lxgw@hei{LXGWNeoXiHei.ttf}}{}%
+      }%
+      \ifboolexpr{not test {\ifdefempty{\acad@lxgw@song}} and not test {\ifdefempty{\acad@lxgw@hei}}}{%
+        \def\acad@cjk@provider{lxgw}%
+        \acad@xe@find@kai{\acad@lxgw@kai}{\acad@lxgw@kai@it}%
+        \setCJKmainfont{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@lxgw@kai@it]%
+        \setCJKsansfont{\acad@lxgw@hei}[AutoFakeBold=1.80]%
+        \setCJKmonofont{\acad@lxgw@hei}[Scale=0.90]%
+        \newCJKfontfamily\acad@cjk@song@fam{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@lxgw@kai@it]%
+        \newCJKfontfamily\acad@cjk@songbold@fam{\acad@lxgw@song}[FakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@hei@fam{\acad@lxgw@hei}[AutoFakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@heibold@fam{\acad@lxgw@hei}[FakeBold=1.80]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@lxgw@kai}[AutoFakeBold=1.70]%
+        \newCJKfontfamily\acad@cjk@fang@fam{\acad@lxgw@hei}%
+        \acad@xe@bind@semroles
+      }{%
+        \PackageError{acadpaper}{Requested 'cjkfont=lxgw', but LXGW Neo ZhiSong CHS / LXGW Neo XiHei were not found}%
+          {Install LXGW Neo ZhiSong CHS and LXGW Neo XiHei, or switch to cjkfont=auto / yinshui / fandol.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{mac}{%
+      \def\acad@mac@ok{0}%
+      \IfFontExistsTF{Songti SC}{%
+        \IfFontExistsTF{PingFang SC}{%
+          \IfFontExistsTF{Kaiti SC}{\def\acad@mac@ok{1}}{}%
+        }{}%
+      }{}%
+      \ifnum\acad@mac@ok=1\relax
+        \def\acad@cjk@provider{mac}%
+        \ctexset{fontset=mac}%
+        \acad@xe@bind@ctexroles
+      \else
+        \PackageError{acadpaper}{Requested 'cjkfont=mac', but macOS CJK fonts (Songti SC / PingFang SC / Kaiti SC) were not found}%
+          {Use cjkfont=mac on macOS, or switch to cjkfont=auto / yinshui / fandol / windows.}%
+      \fi
+    }{%
+      \PackageError{acadpaper}{Unknown CJK font recipe 'cjkfont=\acad@opt@cjkfont'}%
+        {Allowed values: auto, yinshui, fandol, windows, sourcehan, lxgw, mac, custom.}%
+    }}}}}}}}
+  \else
+    %% pdfLaTeX CJK fontset resolution (no shell-escape: \IfFileExists on TEXINPUTS)
+    \ifdefstring{\acad@opt@cjkfont}{custom}{%
+      \def\acad@cjk@provider{custom}%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{fandol}{%
+      \PackageError{acadpaper}{CTeX 'fandol' fontset is not supported in direct pdfLaTeX PDF mode}%
+        {Use XeLaTeX with cjkfont=fandol, or use cjkfont=auto / yinshui / windows under pdfLaTeX.}%
+    }{%
+    \ifboolexpr{test {\ifdefstring{\acad@opt@cjkfont}{sourcehan}} or
+                test {\ifdefstring{\acad@opt@cjkfont}{lxgw}} or
+                test {\ifdefstring{\acad@opt@cjkfont}{mac}}}{%
+      \PackageError{acadpaper}{CJK fontset '\acad@opt@cjkfont' is not supported in direct pdfLaTeX PDF mode}%
+        {Switch to XeLaTeX for cjkfont=\acad@opt@cjkfont, or use cjkfont=auto / yinshui / windows under pdfLaTeX.}%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{auto}{%
+      \IfFileExists{ctex-fontset-yinshui.def}{%
+        \def\acad@cjk@provider{yinshui-def}%
+        \ctexset{fontset=yinshui}%
+      }{%
+        \IfFileExists{ctex-fontset-windows.def}{%
+          \IfFileExists{zhwinfonts.tex}{%
+            \PackageWarning{acadpaper}{ctex-fontset-yinshui.def not found under pdfLaTeX; falling back to ctex 'windows' fontset}%
+            \def\acad@cjk@provider{windows-fallback}%
+            \ctexset{fontset=windows}%
+          }{%
+            \PackageError{acadpaper}{No usable pdfLaTeX CJK fontset mapping found (yinshui and zhwinfonts missing)}%
+              {Switch to XeLaTeX or install a pdfTeX-compatible CTeX CJK fontset.}%
+          }%
+        }{%
+          \PackageError{acadpaper}{No usable pdfLaTeX CJK fontset found}%
+            {Switch to XeLaTeX or install a pdfTeX-compatible CTeX CJK fontset.}%
+        }%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{yinshui}{%
+      \IfFileExists{ctex-fontset-yinshui.def}{%
+        \def\acad@cjk@provider{yinshui-def}%
+        \ctexset{fontset=yinshui}%
+      }{%
+        \PackageError{acadpaper}{Requested 'cjkfont=yinshui' under pdfLaTeX, but ctex-fontset-yinshui.def was not found}%
+          {Upgrade to CTeX >= 2.6.7 with yinshui, or switch to XeLaTeX / cjkfont=auto.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{windows}{%
+      \IfFileExists{ctex-fontset-windows.def}{%
+        \IfFileExists{zhwinfonts.tex}{%
+          \def\acad@cjk@provider{windows}%
+          \ctexset{fontset=windows}%
+        }{%
+          \PackageError{acadpaper}{Requested 'cjkfont=windows' under pdfLaTeX, but zhwinfonts.tex was not found}%
+            {Install zhmetrics/zhwinfonts or switch to XeLaTeX.}%
+        }%
+      }{%
+        \PackageError{acadpaper}{Requested 'cjkfont=windows' but ctex-fontset-windows.def was not found}{Switch to XeLaTeX.}%
+      }%
+    }{%
+      \PackageError{acadpaper}{Unknown pdfLaTeX CJK recipe 'cjkfont=\acad@opt@cjkfont'}%
+        {Under pdfLaTeX, use cjkfont=auto, yinshui, windows, or custom.}%
+    }}}}}}
+
+    \newcommand{\acad@cjk@song}{\songti\rmfamily\mdseries}
+    \newcommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}
+    \newcommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}
+    \newcommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}
+    \newcommand{\acad@cjk@kai}{\kaishu\mdseries}
+    \newcommand{\acad@cjk@fang}{\fangsong\mdseries}
+  \fi
+\fi
+
+% Apply CJK micro-typography unconditionally across ALL class-owned & fontset=none documents!
+\ifacad@xe
+  \punctstyle{quanjiao}
+  \xeCJKsetup{
+    CJKecglue   = {\hskip 0.17em plus 0.06em minus 0.03em},
+    CheckSingle = true
+  }
+\else
+  \ctexset{punct=quanjiao}
+\fi
+
+%% -------------------- Tracks 2 & 3: Latin Text, Sans, and Math Fonts --------------------
+\newif\ifacad@use@unicodemath
+\newif\ifacad@minion@ready
+\newif\ifacad@minion@pkgfallback
+
+% Synchronize legacy math operators/digits/delimiters to TU \rmdefault under XeLaTeX (for custom non-unicode-math backends)
+\newcommand{\acadSyncMathOperators}{%
+  \ifacad@xe
+    \DeclareMathDelimiter{(}{\mathopen}{operators}{40}{largesymbols}{0}%
+    \DeclareMathDelimiter{)}{\mathclose}{operators}{41}{largesymbols}{1}%
+    \DeclareMathDelimiter{[}{\mathopen}{operators}{91}{largesymbols}{2}%
+    \DeclareMathDelimiter{]}{\mathclose}{operators}{93}{largesymbols}{3}%
+    \DeclareSymbolFont{acadmathup}{TU}{\rmdefault}{m}{n}%
+    \SetSymbolFont{acadmathup}{bold}{TU}{\rmdefault}{b}{n}%
+    \DeclareSymbolFontAlphabet{\mathrm}{acadmathup}%
+    \DeclareMathAlphabet{\mathbf}{TU}{\rmdefault}{b}{n}%
+    \DeclareMathAlphabet{\mathit}{TU}{\rmdefault}{m}{it}%
+    \SetMathAlphabet{\mathit}{bold}{TU}{\rmdefault}{b}{it}%
+    \DeclareMathSymbol{+}{\mathbin}{acadmathup}{`+}%
+    \DeclareMathSymbol{=}{\mathrel}{acadmathup}{`=}%
+    \begingroup
+    \@tempcnta=`0
+    \loop\ifnum\@tempcnta<`:\relax
+      \lccode`\~=\@tempcnta
+      \lowercase{\DeclareMathSymbol{~}{\mathalpha}{acadmathup}{\@tempcnta}}%
+      \advance\@tempcnta\@ne
+    \repeat
+    \endgroup
+  \fi
+}
+
+% Test-hookable Minion availability probe (allows deterministic missing-Minion fallback tests without uninstalling fonts)
+\newcommand{\acad@probe@minion@xe}{%
+  \acad@minion@readyfalse
+  \ifdefined\acad@force@nominion\else
+    \IfFontExistsTF{MinionPro-Regular.otf}{%
+      \IfFontExistsTF{MinionPro-It.otf}{%
+        \IfFontExistsTF{MinionPro-Bold.otf}{%
+          \IfFontExistsTF{MinionPro-BoldIt.otf}{%
+            \acad@minion@readytrue
+          }{}%
+        }{}%
+      }{}%
+    }{}%
+  \fi
+}
+\newcommand{\acad@probe@minion@pdf}{%
+  \acad@minion@readyfalse
+  \ifdefined\acad@force@nominion\else
+    \IfFileExists{MinionPro.sty}{\acad@minion@readytrue}{}%
+  \fi
+}
+
+\ifacad@xe
+  %% ---------- XeLaTeX Minion package-level vs explicit sub-track rule (Design Section 5.2) ----------
+  \acad@probe@minion@xe
+  \ifacad@minion@ready\else
+    % Explicit textfont=minion or mathfont=minion MUST reject (cannot silently alter explicit sub-tracks!)
+    \acad@ifexplicit{textfont}{%
+      \ifdefstring{\acad@eff@textfont}{minion}{%
+        \PackageError{acadpaper}{Explicit 'textfont=minion' requested, but licensed Minion Pro OTF files (Regular/It/Bold/BoldIt) were not found}%
+          {Install Minion Pro OTF fonts, or choose an open-source textfont (libertinus, erewhon, sourceserif, stix2, charter, palatino, cochineal, times).}%
+      }{}%
+    }{}%
+    \acad@ifexplicit{mathfont}{%
+      \ifdefstring{\acad@eff@mathfont}{minion}{%
+        \PackageError{acadpaper}{Explicit 'mathfont=minion' requested, but licensed Minion Pro OTF files were not found}%
+          {Install Minion Pro OTF fonts, or choose an open-source mathfont (libertinus, erewhon, stix2, charter, palatino, cochineal, newtx).}%
+      }{}%
+    }{}%
+    % Package-level font=minion fallback: warn once and fall back ONLY package-controlled tracks to Libertinus!
+    \ifdefstring{\acad@opt@font}{minion}{%
+      \ifboolexpr{test {\ifdefstring{\acad@eff@textfont}{minion}} or test {\ifdefstring{\acad@eff@mathfont}{minion}}}{%
+        \acad@minion@pkgfallbacktrue
+        \PackageWarning{acadpaper}{Package 'font=minion' requested, but licensed Minion Pro OTF files are unavailable; falling back package-controlled tracks to XeLaTeX Libertinus baseline}%
+        \acad@logdiag{font_fallback=minion->libertinus}%
+        \acad@ifexplicit{textfont}{}{\def\acad@eff@textfont{libertinus}}%
+        \acad@ifexplicit{mathfont}{}{\def\acad@eff@mathfont{libertinus}}%
+      }{}%
+    }{}%
+  \fi
+
+  %% ---------- XeLaTeX Track 3: Math ----------
+  % math-style=TeX keeps uppercase Greek upright (\Pi, \Gamma, \Sigma, \Omega), matching pdfLaTeX & econ/socsci norms!
+  \newcommand{\acad@xe@load@um}[2]{%
+    % #1 = backend label, #2 = math font call
+    \acad@use@unicodemathtrue
+    \def\acad@math@backend{#1}%
+    \RequirePackage[math-style=TeX,bold-style=ISO,warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}%
+    #2%
+  }
+
+  \ifdefstring{\acad@eff@mathfont}{libertinus}{%
+    \ifacad@minion@pkgfallback
+      \acad@xe@load@um{fallback:unicode-math:LibertinusMath}{\setmathfont{LibertinusMath-Regular.otf}[Scale=1.00]}%
+    \else
+      \acad@xe@load@um{unicode-math:LibertinusMath}{\setmathfont{LibertinusMath-Regular.otf}[Scale=1.00]}%
+    \fi
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{stix2}{%
+    \acad@xe@load@um{unicode-math:STIXTwoMath}{\setmathfont{STIXTwoMath-Regular.otf}[Scale=1.00]}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{erewhon}{%
+    \IfFontExistsTF{Erewhon-Math.otf}{%
+      \acad@xe@load@um{unicode-math:ErewhonMath}{\setmathfont{Erewhon-Math.otf}[Scale=0.99]}%
+    }{%
+      \PackageError{acadpaper}{Requested 'mathfont=erewhon', but Erewhon-Math.otf was not found}{Install erewhon-math or choose mathfont=libertinus.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{sourceserif}{%
+    % Design Section 5.2: Source Serif pairs with complete Libertinus Math under XeLaTeX
+    \acad@xe@load@um{unicode-math:LibertinusMath(for-sourceserif)}{\setmathfont{LibertinusMath-Regular.otf}[Scale=1.00]}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{charter}{%
+    \IfFontExistsTF{XCharter-Math.otf}{%
+      \acad@xe@load@um{unicode-math:XCharterMath}{\setmathfont{XCharter-Math.otf}[Scale=0.98]}%
+    }{%
+      \PackageError{acadpaper}{Requested 'mathfont=charter', but XCharter-Math.otf was not found}{Install xcharter-math or choose mathfont=libertinus.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{palatino}{%
+    \IfFontExistsTF{texgyrepagella-math.otf}{%
+      \acad@xe@load@um{unicode-math:PagellaMath}{\setmathfont{texgyrepagella-math.otf}[Scale=1.00]}%
+    }{%
+      \PackageError{acadpaper}{Requested 'mathfont=palatino', but texgyrepagella-math.otf was not found}{Install tex-gyre-math.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{newtx}{%
+    \IfFontExistsTF{texgyretermes-math.otf}{%
+      \acad@xe@load@um{unicode-math:TermesMath}{\setmathfont{texgyretermes-math.otf}[Scale=1.00]}%
+    }{%
+      \PackageError{acadpaper}{Requested 'mathfont=newtx', but texgyretermes-math.otf was not found}{Install tex-gyre-math.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{cochineal}{%
+    % XeLaTeX Cochineal math: LibertinusMath OpenType base (100% uni=yes extensible delimiters!)
+    % with Cochineal Latin/digit overrides + bfit + trailing range={} OpenType MATH table lock.
+    \IfFontExistsTF{Cochineal-Roman.otf}{%
+      \acad@xe@load@um{unicode-math:LibertinusMath+Cochineal}{%
+        \setmathfont{LibertinusMath-Regular.otf}[Scale=1.01]%
+        \setmathfont{Cochineal-Italic.otf}[range=it/{latin,Latin},Scale=1.01]%
+        \setmathfont{Cochineal-Roman.otf}[range=up/{num,latin,Latin},Scale=1.01]%
+        \setmathfont{Cochineal-Bold.otf}[range=bfup/{num,latin,Latin},Scale=1.01]%
+        \setmathfont{Cochineal-BoldItalic.otf}[range=bfit/{latin,Latin},Scale=1.01]%
+        \setmathfont{LibertinusMath-Regular.otf}[range={},Scale=1.01]%
+      }%
+    }{%
+      \PackageError{acadpaper}{Requested 'mathfont=cochineal', but Cochineal OTF files were not found}{Install cochineal.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{minion}{%
+    \acad@xe@load@um{unicode-math:LibertinusMath+MinionPro}{%
+      \setmathfont{LibertinusMath-Regular.otf}[Scale=1.03]%
+      \setmathfont{MinionPro-It.otf}[range=it/{latin,Latin},Scale=1.03]%
+      \setmathfont{MinionPro-Regular.otf}[range=up/{num,latin,Latin},Scale=1.03]%
+      \setmathfont{MinionPro-Bold.otf}[range=bfup/{num,latin,Latin},Scale=1.03]%
+      \setmathfont{MinionPro-BoldIt.otf}[range=bfit/{latin,Latin},Scale=1.03]%
+      \setmathfont{LibertinusMath-Regular.otf}[range={},Scale=1.03]%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{custom}{%
+    \def\acad@math@backend{custom}%
+  }{%
+    \PackageError{acadpaper}{Unsupported XeLaTeX math recipe 'mathfont=\acad@eff@mathfont'}{Check mathfont spelling.}%
+  }}}}}}}}}}
+
+  \ifacad@use@unicodemath
+    \acad@ifexplicit{cal}{%
+      \PackageWarning{acadpaper}{Option 'cal=\acad@opt@cal' applies only to legacy newtx/newpx math backends and is ignored under unicode-math}%
+    }{}%
+  \fi
+
+  %% ---------- XeLaTeX Track 2: Latin Serif Text ----------
+  \ifdefstring{\acad@eff@textfont}{libertinus}{%
+    \ifacad@minion@pkgfallback
+      \def\acad@text@provider{fallback:LibertinusSerif}%
+    \else
+      \def\acad@text@provider{LibertinusSerif}%
+    \fi
+    \setmainfont{LibertinusSerif}[
+      Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+      BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining,
+      Ligatures=TeX, SmallCapsFeatures={LetterSpace=6.0}
+    ]%
+    \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{stix2}{%
+    \def\acad@text@provider{STIXTwoText}%
+    \setmainfont{STIXTwoText}[
+      Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+      BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining, Ligatures=TeX
+    ]%
+    \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{erewhon}{%
+    \IfFontExistsTF{Erewhon-Regular.otf}{%
+      \def\acad@text@provider{Erewhon}%
+      \setmainfont{Erewhon}[
+        Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+        BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining, Scale=0.99, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \PackageError{acadpaper}{Requested 'textfont=erewhon', but Erewhon-Regular.otf was not found}{Install erewhon package.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{sourceserif}{%
+    \IfFontExistsTF{SourceSerif4-Regular.otf}{%
+      \def\acad@text@provider{SourceSerif4}%
+      \setmainfont{SourceSerif4}[
+        Extension=.otf, UprightFont=*-Regular, ItalicFont=*-It,
+        BoldFont=*-Bold, BoldItalicFont=*-BoldIt, Numbers=Lining, Scale=0.98, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \IfFontExistsTF{SourceSerifPro-Regular.otf}{%
+        \def\acad@text@provider{SourceSerifPro}%
+        \setmainfont{SourceSerifPro}[
+          Extension=.otf, UprightFont=*-Regular, ItalicFont=*-RegularIt,
+          BoldFont=*-Bold, BoldItalicFont=*-BoldIt, Numbers=Lining, Scale=0.98, Ligatures=TeX
+        ]%
+        \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+      }{%
+        \PackageError{acadpaper}{Requested 'textfont=sourceserif', but neither SourceSerif4 nor SourceSerifPro OTF was found}{Install sourceserifpro.}%
+      }%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{cochineal}{%
+    \IfFontExistsTF{Cochineal-Roman.otf}{%
+      \def\acad@text@provider{Cochineal}%
+      \setmainfont{Cochineal}[
+        Extension=.otf, UprightFont=*-Roman, ItalicFont=*-Italic,
+        BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining, Scale=1.01, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \PackageError{acadpaper}{Requested 'textfont=cochineal', but Cochineal-Roman.otf was not found}{Install cochineal.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{charter}{%
+    \IfFontExistsTF{XCharter-Roman.otf}{%
+      \def\acad@text@provider{XCharter}%
+      \setmainfont{XCharter}[
+        Extension=.otf, UprightFont=*-Roman, ItalicFont=*-Italic,
+        BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Numbers=Lining, Scale=0.98, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \PackageError{acadpaper}{Requested 'textfont=charter', but XCharter-Roman.otf was not found}{Install xcharter.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{palatino}{%
+    \IfFontExistsTF{texgyrepagella-regular.otf}{%
+      \def\acad@text@provider{TeXGyrePagella}%
+      \setmainfont{texgyrepagella}[
+        Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
+        BoldFont=*-bold, BoldItalicFont=*-bolditalic, Numbers=Lining, Scale=1.00, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \PackageError{acadpaper}{Requested 'textfont=palatino', but texgyrepagella-regular.otf was not found}{Install tex-gyre.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{times}{%
+    \IfFontExistsTF{texgyretermes-regular.otf}{%
+      \def\acad@text@provider{TeXGyreTermes}%
+      \setmainfont{texgyretermes}[
+        Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
+        BoldFont=*-bold, BoldItalicFont=*-bolditalic, Numbers=Lining, Scale=1.00, Ligatures=TeX
+      ]%
+      \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+    }{%
+      \PackageError{acadpaper}{Requested 'textfont=times', but texgyretermes-regular.otf was not found}{Install tex-gyre.}%
+    }%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{minion}{%
+    \def\acad@text@provider{MinionPro}%
+    \setmainfont{MinionPro}[
+      Extension=.otf, UprightFont=*-Regular, ItalicFont=*-It,
+      BoldFont=*-Bold, BoldItalicFont=*-BoldIt, Numbers=Lining, Scale=1.03,
+      Ligatures=TeX, SmallCapsFeatures={LetterSpace=7.5}
+    ]%
+    \renewcommand{\acadtblnum}{\addfontfeatures{Numbers={Lining,Monospaced}}}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{custom}{%
+    \def\acad@text@provider{custom}%
+  }{%
+    \PackageError{acadpaper}{Unsupported XeLaTeX text recipe 'textfont=\acad@eff@textfont'}{Check textfont spelling.}%
+  }}}}}}}}}}
+
+  %% ---------- XeLaTeX Latin Sans-Serif ----------
+  \newcommand{\acad@xe@load@heros}{%
+    \def\acad@sans@provider{TeXGyreHeros}%
+    \setsansfont{texgyreheros}[
+      Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+      ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=MatchLowercase
+    ]%
+  }
+  \newcommand{\acad@xe@load@libsans}{%
+    \def\acad@sans@provider{LibertinusSans}%
+    \setsansfont{LibertinusSans}[
+      Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+      BoldFont=*-Bold, Scale=MatchLowercase
+    ]%
+  }
+  \newcommand{\acad@xe@load@sourcesans}{%
+    \IfFontExistsTF{SourceSans3-Regular.otf}{%
+      \def\acad@sans@provider{SourceSans3}%
+      \setsansfont{SourceSans3}[
+        Extension=.otf, UprightFont=*-Regular, ItalicFont=*-It,
+        BoldFont=*-Bold, BoldItalicFont=*-BoldIt, Scale=MatchLowercase
+      ]%
+    }{%
+      \IfFontExistsTF{SourceSansPro-Regular.otf}{%
+        \def\acad@sans@provider{SourceSansPro}%
+        \setsansfont{SourceSansPro}[
+          Extension=.otf, UprightFont=*-Regular, ItalicFont=*-RegularIt,
+          BoldFont=*-Bold, BoldItalicFont=*-BoldIt, Scale=MatchLowercase
+        ]%
+      }{%
+        \PackageError{acadpaper}{Requested 'sansfont=sourcesans', but SourceSans3 / SourceSansPro OTF was not found}%
+          {Install sourcesanspro or use sansfont=auto / heros / libertinus.}%
+      }%
+    }%
+  }
+
+  \ifdefstring{\acad@opt@sansfont}{custom}{%
+    \def\acad@sans@provider{custom}%
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{heros}{%
+    \acad@xe@load@heros
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{libertinus}{%
+    \acad@xe@load@libsans
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{sourcesans}{%
+    \acad@xe@load@sourcesans
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{myriad}{%
+    \def\acad@myr@ok{0}%
+    \ifdefined\acad@force@nomyriad\else
+      \IfFontExistsTF{MyriadPro-Regular.otf}{%
+        \IfFontExistsTF{MyriadPro-Bold.otf}{%
+          \IfFontExistsTF{MyriadPro-It.otf}{\def\acad@myr@ok{1}}{}%
+        }{}%
+      }{}%
+    \fi
+    \ifnum\acad@myr@ok=1\relax
+      \def\acad@sans@provider{MyriadPro}%
+      \setsansfont{MyriadPro}[
+        Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold,
+        ItalicFont=*-It, BoldItalicFont=*-BoldIt, Scale=MatchLowercase
+      ]%
+    \else
+      \PackageError{acadpaper}{Explicitly requested 'sansfont=myriad', but MyriadPro OTF weights (Regular/Bold/It) were not found}%
+        {Install Myriad Pro OTF fonts, or switch to sansfont=auto / heros / sourcesans / libertinus.}%
+    \fi
+  }{%
+    % sansfont=auto: follow active serif recipe, else TeX Gyre Heros
+    \ifdefstring{\acad@eff@textfont}{libertinus}{%
+      \acad@xe@load@libsans
+    }{%
+    \ifdefstring{\acad@eff@textfont}{sourceserif}{%
+      \IfFontExistsTF{SourceSans3-Regular.otf}{\acad@xe@load@sourcesans}{%
+        \IfFontExistsTF{SourceSansPro-Regular.otf}{\acad@xe@load@sourcesans}{\acad@xe@load@heros}%
+      }%
+    }{%
+      \acad@xe@load@heros
+    }}%
+  }}}}}
+
+  \ifdefstring{\acad@eff@textfont}{custom}{}{%
+    \IfFontExistsTF{lmmono10-regular.otf}{%
+      \setmonofont{lmmono10-regular.otf}[
+        Scale=0.90,
+        ItalicFont=lmmono10-italic.otf,
+        AutoFakeBold=1.5
+      ]%
+    }{}%
+  }
+
+  % Circled footnotes (U+2460..U+2473): LibertinusSerif-Regular.otf preserves exact U+2460..U+2473
+  % ToUnicode mapping on both Poppler & pypdf (avoiding CJK fonts that reverse-map ①..⑩ to U+2780..U+2789),
+  % scaled to 1.30x for crisp legibility in the baseline-aligned 1.85em bottom footnote box; fallback (N).
+  \def\acad@cirfont@ready{0}
+  \IfFontExistsTF{LibertinusSerif-Regular.otf}{%
+    \newfontfamily\acad@cirfont{LibertinusSerif-Regular.otf}[Scale=1.30]%
+    \def\acad@cirfont@ready{1}%
+  }{}%
+  \newcommand*\acad@circledglyph[1]{%
+    \ifcase#1\or ①\or ②\or ③\or ④\or ⑤\or ⑥\or ⑦\or ⑧\or ⑨\or ⑩%
+    \or ⑪\or ⑫\or ⑬\or ⑭\or ⑮\or ⑯\or ⑰\or ⑱\or ⑲\or ⑳\else(\number#1)\fi
+  }
+  \DeclareRobustCommand{\acad@fmt@fn}[1]{%
+    \ifnum#1>20\relax
+      (\number#1)%
+    \else
+      \ifnum#1>0\relax
+        \ifnum\acad@cirfont@ready=1\relax
+          \mbox{\begingroup
+            \xeCJKDeclareCharClass{Default}{"2460->"2473}%
+            \acad@cirfont\acad@circledglyph{#1}%
+          \endgroup}%
+        \else
+          (\number#1)%
+        \fi
+      \fi
+    \fi
+  }
+  \renewcommand{\thefootnote}{\expandafter\acad@fmt@fn\expandafter{\number\value{footnote}}}
+\else
+  %% ---------- pdfLaTeX Tracks 2 & 3 (amsthm already loaded in core -> zero \openbox clash!) ----------
+  \@ifpackageloaded{fontenc}{}{\RequirePackage[T1]{fontenc}}
+  \input{glyphtounicode.tex}
+  \pdfgentounicode=1
+
+  % pdfLaTeX Minion package-level vs explicit sub-track rule (Design Section 5.2)
+  \acad@probe@minion@pdf
+  \ifacad@minion@ready\else
+    \acad@ifexplicit{textfont}{%
+      \ifdefstring{\acad@eff@textfont}{minion}{%
+        \PackageError{acadpaper}{Explicit 'textfont=minion' requested under pdfLaTeX, but MinionPro.sty was not found}%
+          {Install licensed MinionPro Type 1 support, or choose an open-source textfont.}%
+      }{}%
+    }{}%
+    \acad@ifexplicit{mathfont}{%
+      \ifdefstring{\acad@eff@mathfont}{minion}{%
+        \PackageError{acadpaper}{Explicit 'mathfont=minion' requested under pdfLaTeX, but MinionPro.sty was not found}%
+          {Install licensed MinionPro Type 1 support, or choose an open-source mathfont.}%
+      }{}%
+    }{}%
+    \ifdefstring{\acad@opt@font}{minion}{%
+      \ifboolexpr{test {\ifdefstring{\acad@eff@textfont}{minion}} or test {\ifdefstring{\acad@eff@mathfont}{minion}}}{%
+        \acad@minion@pkgfallbacktrue
+        \PackageWarning{acadpaper}{Package 'font=minion' requested under pdfLaTeX, but MinionPro.sty is unavailable; falling back package-controlled tracks to pdfLaTeX Libertinus baseline}%
+        \acad@logdiag{font_fallback=minion->libertinus}%
+        \acad@ifexplicit{textfont}{}{\def\acad@eff@textfont{libertinus}}%
+        \acad@ifexplicit{mathfont}{}{\def\acad@eff@mathfont{libertinus}}%
+      }{}%
+    }{}%
+  \fi
+
+  %% ---------- pdfLaTeX Track 2: Latin Serif Text ----------
+  \ifdefstring{\acad@eff@textfont}{libertinus}{%
+    \ifacad@minion@pkgfallback
+      \def\acad@text@provider{fallback:libertinus-type1}%
+    \else
+      \def\acad@text@provider{libertinus-type1}%
+    \fi
+    \RequirePackage[lining,serif]{libertinus-type1}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{stix2}{%
+    \def\acad@text@provider{stix2}%
+    \ifdefstring{\acad@eff@mathfont}{stix2}{\RequirePackage{stix2}}{\RequirePackage[nomath]{stix2}}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{erewhon}{%
+    \def\acad@text@provider{erewhon}%
+    \RequirePackage[lf]{erewhon}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{sourceserif}{%
+    \def\acad@text@provider{sourceserifpro}%
+    \RequirePackage[rmdefault,lining]{sourceserifpro}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{cochineal}{%
+    \def\acad@text@provider{cochineal}%
+    \RequirePackage[lf]{cochineal}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{charter}{%
+    \def\acad@text@provider{XCharter}%
+    \RequirePackage{XCharter}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{palatino}{%
+    \def\acad@text@provider{newpxtext}%
+    \RequirePackage{newpxtext}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{times}{%
+    \def\acad@text@provider{newtxtext}%
+    \RequirePackage{newtxtext}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{minion}{%
+    \def\acad@text@provider{MinionPro}%
+    \RequirePackage[lf,onlytext]{MinionPro}%
+  }{%
+  \ifdefstring{\acad@eff@textfont}{custom}{%
+    \def\acad@text@provider{custom}%
+  }{%
+    \PackageError{acadpaper}{Unsupported pdfLaTeX text recipe 'textfont=\acad@eff@textfont'}{Check textfont spelling.}%
+  }}}}}}}}}}
+
+  %% ---------- pdfLaTeX Latin Sans-Serif ----------
+  \newcommand{\acad@pdf@load@heros}{%
+    \def\acad@sans@provider{tgheros}%
+    \@ifpackageloaded{tgheros}{}{%
+      \ifdef{\qhv@scale}{\renewcommand*{\sfdefault}{qhv}}{\RequirePackage[scale=0.92]{tgheros}}%
+    }%
+  }
+  \ifdefstring{\acad@opt@sansfont}{custom}{%
+    \def\acad@sans@provider{custom}%
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{heros}{%
+    \acad@pdf@load@heros
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{sourcesans}{%
+    \IfFileExists{sourcesanspro.sty}{%
+      \def\acad@sans@provider{sourcesanspro}%
+      \RequirePackage[sfdefault,lining,scale=0.94]{sourcesanspro}%
+    }{%
+      \PackageError{acadpaper}{Requested 'sansfont=sourcesans' under pdfLaTeX, but sourcesanspro.sty was not found}{Install sourcesanspro.}%
+    }%
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{libertinus}{%
+    \def\acad@sans@provider{libertinus-sans-type1}%
+    \@ifpackageloaded{libertinus-type1}{%
+      \renewcommand*{\sfdefault}{LibertinusSans-TLF}%
+      \def\bfseries@sf{b}%
+    }{%
+      \RequirePackage[lining,sans]{libertinus-type1}%
+    }%
+  }{%
+  \ifdefstring{\acad@opt@sansfont}{myriad}{%
+    \IfFileExists{MyriadPro.sty}{%
+      \def\acad@sans@provider{MyriadPro}%
+      \RequirePackage[sfdefault,lf]{MyriadPro}%
+    }{%
+      \PackageError{acadpaper}{Requested 'sansfont=myriad' under pdfLaTeX, but MyriadPro.sty (Type 1) was not found}%
+        {Use XeLaTeX with Myriad Pro OTF, or switch to sansfont=auto / heros / sourcesans under pdfLaTeX.}%
+    }%
+  }{%
+    % sansfont=auto: match libertinus -> LibertinusSans-TLF, sourceserif -> sourcesanspro, else tgheros
+    \ifdefstring{\acad@eff@textfont}{libertinus}{%
+      \def\acad@sans@provider{libertinus-sans-type1}%
+      \@ifpackageloaded{libertinus-type1}{%
+        \renewcommand*{\sfdefault}{LibertinusSans-TLF}%
+        \def\bfseries@sf{b}%
+      }{%
+        \RequirePackage[lining,sans]{libertinus-type1}%
+      }%
+    }{%
+    \ifdefstring{\acad@eff@textfont}{sourceserif}{%
+      \IfFileExists{sourcesanspro.sty}{%
+        \def\acad@sans@provider{sourcesanspro}%
+        \RequirePackage[sfdefault,lining,scale=0.94]{sourcesanspro}%
+      }{%
+        \acad@pdf@load@heros
+      }%
+    }{%
+      \acad@pdf@load@heros
+    }}%
+  }}}}}
+
+  %% ---------- pdfLaTeX Track 3: Math ----------
+  \ifdefstring{\acad@eff@mathfont}{libertinus}{%
+    \ifacad@minion@pkgfallback
+      \def\acad@math@backend{fallback:newtxmath:libertinus}%
+    \else
+      \def\acad@math@backend{newtxmath:libertinus}%
+    \fi
+    \RequirePackage[libertinus,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{stix2}{%
+    \def\acad@math@backend{stix2}%
+    \ifdefstring{\acad@eff@textfont}{stix2}{}{\RequirePackage[notext]{stix2}}%
+    \acad@ifexplicit{cal}{%
+      \PackageWarning{acadpaper}{Option 'cal=\acad@opt@cal' is not applied when mathfont=stix2}%
+    }{}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{erewhon}{%
+    \def\acad@math@backend{newtxmath:utopia}%
+    \RequirePackage[utopia,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{sourceserif}{%
+    \def\acad@math@backend{newtxmath:libertinus(for-sourceserif)}%
+    \RequirePackage[libertinus,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{cochineal}{%
+    \def\acad@math@backend{newtxmath:cochineal}%
+    \RequirePackage[cochineal,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{charter}{%
+    \def\acad@math@backend{newtxmath:xcharter}%
+    \RequirePackage[xcharter,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{palatino}{%
+    \def\acad@math@backend{newpxmath}%
+    \RequirePackage[vvarbb,bigdelims]{newpxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{newtx}{%
+    \def\acad@math@backend{newtxmath}%
+    \RequirePackage[vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{minion}{%
+    \def\acad@math@backend{newtxmath:minion}%
+    \RequirePackage[minion,vvarbb,bigdelims]{newtxmath}%
+  }{%
+  \ifdefstring{\acad@eff@mathfont}{custom}{%
+    \def\acad@math@backend{custom}%
+  }{%
+    \PackageError{acadpaper}{Unsupported pdfLaTeX math recipe 'mathfont=\acad@eff@mathfont'}{Check mathfont spelling.}%
+  }}}}}}}}}}
+
+  \ifboolexpr{not test {\ifdefstring{\acad@eff@mathfont}{custom}} and
+              not test {\ifdefstring{\acad@eff@mathfont}{stix2}} and
+              not test {\ifdefstring{\acad@opt@cal}{cm}}}{%
+    \RequirePackage[cal=\acad@opt@cal]{mathalpha}%
+  }{}
+
+  % pdfLaTeX circled footnotes (M0 verified: raw U+2460..U+2473 pass on Poppler & pypdf; robust against .aux)
+  \newcommand*\acad@circledglyph[1]{%
+    \ifcase#1\or ①\or ②\or ③\or ④\or ⑤\or ⑥\or ⑦\or ⑧\or ⑨\or ⑩%
+    \or ⑪\or ⑫\or ⑬\or ⑭\or ⑮\or ⑯\or ⑰\or ⑱\or ⑲\or ⑳\else(\number#1)\fi
+  }
+  \DeclareRobustCommand{\acad@fmt@fn}[1]{%
+    \ifnum#1>20\relax
+      (\number#1)%
+    \else
+      \ifnum#1>0\relax
+        \mbox{\acad@circledglyph{#1}}%
+      \fi
+    \fi
+  }
+  \renewcommand{\thefootnote}{\expandafter\acad@fmt@fn\expandafter{\number\value{footnote}}}
+\fi
+
+\renewcommand*{\@makefnmark}{\hbox{\@textsuperscript{\normalfont\@thefnmark}}}
+
+\endinput

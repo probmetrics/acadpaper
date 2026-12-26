@@ -1,0 +1,17 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\begin{document}
+\section{正文}
+\begin{equation}a=1\label{eq:b1}\end{equation}
+\begin{equation}b=2\label{eq:b2}\end{equation}
+\appendix
+\section{附录一}
+\begin{equation}c=3\label{eq:A1}\end{equation}
+引用 \eqref{eq:A1}。
+\end{document}

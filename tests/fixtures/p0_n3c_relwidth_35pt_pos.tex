@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+\usepackage[a4paper,left=30.5mm,right=30.5mm,top=25.4mm,bottom=30.0mm]{geometry}
+\usepackage{xcolor,booktabs,array,colortbl}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+  \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}
+\AddToHook{env/table/begin}{\setlength{\tabcolsep}{3.5pt}}
+\newsavebox{\acadtestbox}
+\newdimen\acaddiff
+\newcommand{\measuretbl}[2]{%
+  \sbox{\acadtestbox}{#2}%
+  \acaddiff=\wd\acadtestbox
+  \advance\acaddiff by -\linewidth
+  \typeout{ACAD-TBL-DIFF:#1:\the\acaddiff}%
+  \noindent\usebox{\acadtestbox}\par
+}
+\makeatletter
+\newcommand{\logrulecolor}[1]{\typeout{ACAD-RULECOLOR:#1:\meaning\CT@arc@}}
+\makeatother
+\begin{document}
+\arrayrulecolor{blue}
+\logrulecolor{init}
+\begin{table}[!htbp]
+\centering
+\measuretbl{rel4_35pt}{%
+\begin{tabular}{p{0.14\linewidth}p{0.27\linewidth}p{0.21\linewidth}p{0.27\linewidth}}
+\toprule
+变量符号 & 含义与构造方式 & 合成来源 & 模型角色 \\
+\midrule
+$Y_{it}$ & 个体在时期的结果指标 & 合成面板 & 目标变量 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\measuretbl{rel5_35pt}{%
+\begin{tabular}{p{0.32\linewidth}p{0.17\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.14\linewidth}}
+\toprule
+候选分配方案 & 净收益均值 & 模拟标准差 & 最优占比 & 覆盖率 \\
+\midrule
+不可行理想上界 & 0.340 & 0.007 & 100.0\% & 0.400 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% Enhanced table: set aboverulesep/belowrulesep outside, \arrayrulecolor INSIDE tabular before \toprule.
+\begingroup
+\setlength{\aboverulesep}{0pt}%
+\setlength{\belowrulesep}{0pt}%
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{p{0.32\linewidth}p{0.17\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.14\linewidth}}
+\arrayrulecolor{red}\toprule
+\rowcolor{gray!15}\rule{0pt}{11.8pt}\rule[-5.2pt]{0pt}{0pt}候选方案 & 均值 & 标准差 & 占比 & 覆盖 \\
+\midrule\addlinespace[3.5pt]
+基准规则 & 0.315 & 0.018 & 92.6\% & 0.397 \\
+\addlinespace[3.2pt]\bottomrule
+\end{tabular}
+\end{table}
+\endgroup
+\logrulecolor{after_enhanced}
+\typeout{ACAD-ABOVERULESEP:\the\aboverulesep}
+
+% Plain table following enhanced table must still have baseline rule color and spacing.
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{p{0.14\linewidth}p{0.27\linewidth}p{0.21\linewidth}p{0.27\linewidth}}
+\toprule
+变量 & 含义 & 来源 & 角色 \\
+\midrule
+$X_i$ & 基期特征 & 合成抽样 & 协变量 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

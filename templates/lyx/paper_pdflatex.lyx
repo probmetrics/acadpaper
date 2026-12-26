@@ -1,0 +1,1211 @@
+#LyX 2.3 created this file. For more info see http://www.lyx.org/
+\lyxformat 544
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass ctex-article
+\begin_preamble
+% acadpaper 基础 LyX 起步模板（pdfLaTeX，仅限 Windows 本机；Biber，零 ERT，无需自定义模块）
+% 改版式仅需修改 layout=... / ornament=...；正文零改动即可切换全部 9 套变体
+\usepackage[lyx,layout=oxford,ornament=auto,cjkfont=auto,font=libertinus]{acadpaper}
+\acadsetup{
+  shorttitle  = {经管社科定量决策与排版复现},
+  subtitle    = {一种双引擎与多版式通用的论文结构示范},
+  affiliation = {示例作者甲：第一示范学院；示例作者乙：第二示范研究院},
+  authornote  = {本文为 acadpaper 开源模板项目的匿名合成示范稿，不含真实个人或机构信息。},
+  keywords    = {学术排版；正交模块化；双引擎复现；政策学习示范},
+  jel         = {C14, C88}
+}
+\end_preamble
+\options UTF8,fontset=none
+\use_default_options true
+\begin_modules
+theorems-ams-bytype
+theorems-ams-extended-bytype
+\end_modules
+\maintain_unincluded_children false
+\language chinese-simplified
+\language_package default
+\inputencoding utf8-plain
+\fontencoding global
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format pdf2
+\output_sync 0
+\bibtex_command biber
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref false
+\papersize a4paper
+\use_geometry false
+\use_package amsmath 0
+\use_package amssymb 0
+\use_package cancel 1
+\use_package esint 0
+\use_package mathdots 1
+\use_package mathtools 0
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_options backend=biber,maxcitenames=2,mincitenames=1
+\biblatex_bibstyle gb7714-2015ay
+\biblatex_citestyle gb7714-2015ay
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style cjk
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\end_header
+
+\begin_body
+
+\begin_layout Title
+从异质性效应估计到透明决策规则：
+\begin_inset Newline newline
+\end_inset
+
+经管与社科定量研究的统一排版示范
+\end_layout
+
+\begin_layout Author
+示例作者甲
+\begin_inset Foot
+status open
+
+\begin_layout Plain Layout
+通讯作者，第一示范学院。
+\end_layout
+
+\end_inset
+
+、示例作者乙
+\end_layout
+
+\begin_layout Date
+2026年12月
+\end_layout
+
+\begin_layout Abstract
+在跨学科定量研究中，将统计识别结果转化为透明、可复现的决策规则，需要同时兼顾方法严谨性与文档呈现清晰度。本文采用全合成示范语料，演示如何在零原始 TeX 插入件的原生 LyX 编辑体验下，仅修改导言区版式选项即可无侵入切换整套版式架构。示范内容覆盖多作者题注、三层标题、假设与带题名定理、证明、多行公式、相对列宽白底三线表、数据库引文及原生附录体系。
+\end_layout
+
+\begin_layout Section
+引言
+\end_layout
+
+\begin_layout Standard
+在跨学科定量研究中，将统计识别结果转化为透明、可复现的决策规则，需要同时兼顾方法严谨性与文档呈现清晰度
+\begin_inset CommandInset citation
+LatexCommand citep
+key "smith2021,chen2022a,chen2022b"
+literal "false"
+
+\end_inset
+
+。正如
+\begin_inset CommandInset citation
+LatexCommand citet
+key "lin2020"
+literal "false"
+
+\end_inset
+
+以及
+\begin_inset CommandInset citation
+LatexCommand citet
+after "第3节"
+key "miller2023"
+literal "false"
+
+\end_inset
+
+所强调，合理的版式层级与稳定的公式表格编号能够显著降低合作评审成本
+\begin_inset Foot
+status open
+
+\begin_layout Plain Layout
+本段采用全合成示范文本，用于检验正文行距、圈码脚注、交叉引用与参考文献在双引擎及多种版式下的结构一致性。
+\end_layout
+
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Standard
+设决策者在结构受限的候选规则类
+\begin_inset Formula $\Pi$
+\end_inset
+
+中选择分配方案
+\begin_inset Formula $\pi(X_{i})\in\{0,1\}$
+\end_inset
+
+，以最大化扣除单位成本
+\begin_inset Formula $c(X_{i})$
+\end_inset
+
+后的期望净收益
+\begin_inset Formula 
+\begin{equation}
+\pi^{*}\in\arg\max_{\pi\in\Pi}\mathbb{E}\left[\pi(X_{i})\bigl(\tau(X_{i})-c(X_{i})\bigr)\right]\quad\text{s.t.}\quad\mathbb{E}\left[\pi(X_{i})\right]\le B\label{eq:obj}
+\end{equation}
+
+\end_inset
+
+其中
+\begin_inset Formula $\tau(X_{i})=\mathbb{E}\left[Y_{i}(1)-Y_{i}(0)\mid X_{i}\right]$
+\end_inset
+
+表示个体条件效应，
+\begin_inset Formula $B\in(0,1]$
+\end_inset
+
+为资源覆盖上限。由式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:obj"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+可见，仅当净收益大于零且满足总体名额约束时，规则才将该对象纳入干预集合。
+\end_layout
+
+\begin_layout Section
+方法框架与理论性质
+\end_layout
+
+\begin_layout Subsection
+核心假设与渐近收敛界
+\end_layout
+
+\begin_layout Standard
+给定独立同分布观测样本
+\begin_inset Formula $\{(X_{i},D_{i},Y_{i})\}_{i=1}^{n}$
+\end_inset
+
+，记
+\begin_inset Formula $\widehat{W}_{n}(\pi)$
+\end_inset
+
+为交叉拟合正交得分构造的经验目标函数，
+\begin_inset Formula $\widehat{\pi}_{n}\in\arg\max_{\pi\in\Pi}\widehat{W}_{n}(\pi)$
+\end_inset
+
+为经验最优规则。
+\end_layout
+
+\begin_layout Assumption
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+条件均值独立与严格重叠
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "asmp:base"
+
+\end_inset
+
+给定可观测特征向量
+\begin_inset Formula $X_{i}\in\mathcal{X}$
+\end_inset
+
+，未干预状态下的潜在结果变化与分组指派条件独立，且倾向得分满足严格重叠条件
+\begin_inset Formula $\eta\le p(X_{i})\le1-\eta$
+\end_inset
+
+，其中常数
+\begin_inset Formula $\eta\in(0,1/2)$
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Standard
+在假设
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "asmp:base"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+成立的条件下，可以建立如下样本外目标损失的渐近收敛速率。
+\end_layout
+
+\begin_layout Theorem
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+经验最优规则的收敛界
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "thm:bound"
+
+\end_inset
+
+在假设
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "asmp:base"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+与得分函数有界等常规条件下，若候选规则类
+\begin_inset Formula $\Pi$
+\end_inset
+
+的复杂度参数
+\begin_inset Formula $v\ge1$
+\end_inset
+
+有限，且交叉拟合干扰项估计误差的乘积阶为
+\begin_inset Formula $o_{p}(n^{-1/2})$
+\end_inset
+
+，则经验最优规则
+\begin_inset Formula $\widehat{\pi}_{n}$
+\end_inset
+
+相对于式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:obj"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+总体最优基准的损失满足
+\begin_inset Formula 
+\[
+W(\pi^{*})-W(\widehat{\pi}_{n})=O_{p}\!\left(\sqrt{v/n}\right)
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Proof
+由
+\begin_inset Formula $\widehat{\pi}_{n}$
+\end_inset
+
+的经验最优性有
+\begin_inset Formula $\widehat{W}_{n}(\pi^{*})-\widehat{W}_{n}(\widehat{\pi}_{n})\le0$
+\end_inset
+
+。在总体目标差中加减对应经验项，可得
+\begin_inset Formula 
+\[
+\begin{aligned}W(\pi^{*})-W(\widehat{\pi}_{n}) & \le\bigl[W(\pi^{*})-\widehat{W}_{n}(\pi^{*})\bigr]+\bigl[\widehat{W}_{n}(\widehat{\pi}_{n})-W(\widehat{\pi}_{n})\bigr]\\
+ & \le2\sup_{\pi\in\Pi}\bigl\lvert\widehat{W}_{n}(\pi)-W(\pi)\bigr\rvert
+\end{aligned}
+\]
+
+\end_inset
+
+有限复杂度参数控制真实得分的一致波动阶为
+\begin_inset Formula $O_{p}(\sqrt{v/n})$
+\end_inset
+
+，而正交性与交叉拟合消去一阶干扰误差并使高阶余项为
+\begin_inset Formula $o_{p}(n^{-1/2})$
+\end_inset
+
+，代入即证。
+\end_layout
+
+\begin_layout Subsection
+多行公式与求解步骤
+\end_layout
+
+\begin_layout Subsubsection
+正交得分表达式的紧凑行距与括号对齐
+\end_layout
+
+\begin_layout Standard
+在多期分层评估设计中，个体
+\begin_inset Formula $i$
+\end_inset
+
+经
+\begin_inset Formula $K$
+\end_inset
+
+折交叉拟合构造的双稳健正交得分可写为
+\begin_inset Formula 
+\begin{equation}
+\begin{aligned}\widehat{\Gamma}_{i}^{\mathrm{DR}} & =\hat{m}_{1}^{(-k(i))}(X_{i})-\hat{m}_{0}^{(-k(i))}(X_{i})-c(X_{i})\\
+ & \quad+\frac{D_{i}}{\hat{p}^{(-k(i))}(X_{i})}\left[Y_{i}-\hat{m}_{1}^{(-k(i))}(X_{i})\right]-\frac{1-D_{i}}{1-\hat{p}^{(-k(i))}(X_{i})}\left[Y_{i}-\hat{m}_{0}^{(-k(i))}(X_{i})\right]
+\end{aligned}
+\label{eq:decomp}
+\end{equation}
+
+\end_inset
+
+式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:decomp"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+把结果预测与逆概率残差校正结合为无偏输入。基础 LyX 模板使用原生有序列表展示求解流程（如需具名算法框，可按需启用可选模块
+\family typewriter
+acadpaper.module
+\family default
+）：
+\end_layout
+
+\begin_layout Enumerate
+随机分层折分：将全样本按分层标识均分为
+\begin_inset Formula $K=5$
+\end_inset
+
+个互斥子集，依次以其余
+\begin_inset Formula $K-1$
+\end_inset
+
+折拟合条件期望函数
+\begin_inset Formula $\hat{m}_{0}$
+\end_inset
+
+、
+\begin_inset Formula $\hat{m}_{1}$
+\end_inset
+
+与倾向得分
+\begin_inset Formula $\hat{p}$
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Enumerate
+计算正交个体得分：在留出折上代入式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:decomp"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+，汇总扣除成本后的个体净收益得分
+\begin_inset Formula $\widehat{\Gamma}_{i}^{\mathrm{DR}}$
+\end_inset
+
+并检验极端权重分布。
+\end_layout
+
+\begin_layout Enumerate
+求解受限全局最优规则：在深度
+\begin_inset Formula $d\le2$
+\end_inset
+
+且满足名额上限
+\begin_inset Formula $B$
+\end_inset
+
+的规则类
+\begin_inset Formula $\Pi$
+\end_inset
+
+上执行精确搜索得到
+\begin_inset Formula $\widehat{\pi}_{n}$
+\end_inset
+
+，并基于独立验证样本报告净收益提升与覆盖比例。
+\end_layout
+
+\begin_layout Section
+数值实验与结果比较
+\end_layout
+
+\begin_layout Standard
+表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:vars"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+概括了合成实验的核心变量定义与度量口径，表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:comp"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+进一步在 500 次蒙特卡洛重复中对比了四类候选分配方案的样本外净收益表现。两张原生白底表均采用相对行宽比例，在全部五套版心（159--163 mm）下保持零越界。
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+合成实验的核心变量定义与角色说明
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:vars"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="4">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top" width="14line%">
+<column alignment="left" valignment="top" width="25line%">
+<column alignment="left" valignment="top" width="20line%">
+<column alignment="left" valignment="top" width="25line%">
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+变量符号
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+含义与构造方式
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+合成来源
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+模型角色
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $Y_{it}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+个体在时期
+\begin_inset Formula $t$
+\end_inset
+
+的连续结果指标
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+合成面板生成过程
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+评估与决策目标变量
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $X_{i1},X_{i2}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+标准化至
+\begin_inset Formula $[0,1]$
+\end_inset
+
+区间的基期特征
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+独立均匀分布抽样
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+规则划分协变量
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $c(X_{i})$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+随特征线性递增的单位干预成本
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+设定成本函数
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+净收益扣除项
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+不同候选规则的样本外净收益蒙特卡洛比较
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:comp"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\align center
+\begin_inset Tabular
+<lyxtabular version="3" rows="5" columns="5">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top" width="28line%">
+<column alignment="right" valignment="top" width="15line%">
+<column alignment="right" valignment="top" width="12line%">
+<column alignment="right" valignment="top" width="13line%">
+<column alignment="right" valignment="top" width="13line%">
+<row>
+<cell alignment="left" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+候选分配方案
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+净收益均值
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+标准差
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+基准占比
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\series bold
+覆盖率
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+不可行理想上界
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.340$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.007$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $100.0\%$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.400$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+双稳健深度 2 规则树
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.315$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.018$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $92.6\%$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.397$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+无预算约束直接截断
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.212$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.029$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $62.4\%$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.568$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+同质均值基准规则
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $-0.064$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.039$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $-18.8\%$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.400$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+从表
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:comp"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+可见，约束规则树在满足覆盖上限的条件下实现了理想上界
+\begin_inset Formula $92.6\%$
+\end_inset
+
+的净收益，而忽略成本与名额约束的直接截断规则则引发覆盖超标与收益回落，相关工程规范亦见
+\begin_inset CommandInset citation
+LatexCommand citet
+key "zhao2024"
+literal "false"
+
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "refs"
+options "bibtotoc"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+\start_of_appendix
+补充推导与附录公式编号
+\begin_inset CommandInset label
+LatexCommand label
+name "app:A"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+进入附录后，公式编号随节重置为 (A1) 且超链接目标与正文严格隔离。设特征向量服从四维标准分布
+\begin_inset Formula 
+\begin{equation}
+X_{i}=(X_{i1},X_{i2},X_{i3},X_{i4})\stackrel{\text{i.i.d.}}{\sim}\mathrm{Unif}\left([0,1]^{4}\right)\label{eq:A1}
+\end{equation}
+
+\end_inset
+
+正文与跨附录引用应准确跳转至式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:A1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+以及下一附录中的式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:B1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+。
+\end_layout
+
+\begin_layout Section
+附加数值参数设定
+\begin_inset CommandInset label
+LatexCommand label
+name "app:B"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+在第二个编号附录节中，公式计数器继续按节重置为 (B1)
+\begin_inset Formula 
+\begin{equation}
+\theta_{n}=\arg\min_{\theta\in\Theta}\frac{1}{n}\sum_{i=1}^{n}\ell\left(Z_{i};\theta\right)\label{eq:B1}
+\end{equation}
+
+\end_inset
+
+式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:B1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+用于与式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:A1"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+及正文式
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:obj"
+plural "false"
+caps "false"
+noprefix "false"
+
+\end_inset
+
+共同检验附录目标唯一性与跨节跳转。
+\end_layout
+
+\end_body
+\end_document

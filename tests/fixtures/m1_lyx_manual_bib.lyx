@@ -1,0 +1,154 @@
+#LyX 2.3 created this file. For more info see http://www.lyx.org/
+\lyxformat 544
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass ctex-article
+\begin_preamble
+% M1 fixture: LyX manual Bibliography (\bibitem) without external BibTeX database
+\usepackage[lyx,layout=oxford,ornament=auto,cjkfont=auto,font=libertinus,bibnum=false]{acadpaper}
+\acadsetup{
+  shorttitle = {LyX 手录文献条目验证},
+  keywords   = {手录文献；作者年份；零外部库}
+}
+\end_preamble
+\options UTF8,fontset=none
+\use_default_options true
+\begin_modules
+theorems-ams-bytype
+theorems-ams-extended-bytype
+\end_modules
+\maintain_unincluded_children false
+\language chinese-simplified
+\language_package default
+\inputencoding utf8-plain
+\fontencoding global
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts true
+\font_sc false
+\font_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format pdf4
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref false
+\papersize a4paper
+\use_geometry false
+\use_package amsmath 0
+\use_package amssymb 0
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 0
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine natbib
+\cite_engine_type authoryear
+\biblio_style plainnat
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\end_header
+
+\begin_body
+
+\begin_layout Title
+LyX 原生手录参考文献条目验证
+\end_layout
+
+\begin_layout Author
+测试作者
+\end_layout
+
+\begin_layout Date
+2026年12月
+\end_layout
+
+\begin_layout Abstract
+本样例验证在不使用外部 BibTeX 数据库的情况下，LyX 原生手录作者年份文献条目与正文引文可正常跳转，且无需调用 BibTeX 后端。
+\end_layout
+
+\begin_layout Section
+手录引文正文
+\end_layout
+
+\begin_layout Standard
+有关开放定量排版与规则学习讨论，可参见
+\begin_inset CommandInset citation
+LatexCommand citep
+key "lin2020,smith2021"
+literal "false"
+
+\end_inset
+
+以及
+\begin_inset CommandInset citation
+LatexCommand citet
+key "lin2020"
+literal "false"
+
+\end_inset
+
+的分析。
+\end_layout
+
+\begin_layout Bibliography
+\begin_inset CommandInset bibitem
+LatexCommand bibitem
+label "林启明(2020)"
+key "lin2020"
+literal "false"
+
+\end_inset
+
+林启明，2020：《多层级公共项目评估中的异质性识别与规则设计》，《统计与决策研究》第36卷第4期，第18–35页。
+\end_layout
+
+\begin_layout Bibliography
+\begin_inset CommandInset bibitem
+LatexCommand bibitem
+label "Smith and Rivera(2021)"
+key "smith2021"
+literal "false"
+
+\end_inset
+
+Smith, A., and M. Rivera, 2021, Reproducible Decision Rules under Resource Constraints, Journal of Applied Quantitative Methods, 48(3), 215–248.
+\end_layout
+
+\end_body
+\end_document

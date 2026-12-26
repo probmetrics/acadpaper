@@ -1,0 +1,187 @@
+%% ============================================================================
+%% acadpaper-meta.sty — Cross-disciplinary metadata (\acadsetup, \acadaddmeta)
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-meta}[2026/12/26 v1.0.0 Acadpaper Metadata]
+
+\ExplSyntaxOn
+\cs_generate_variant:Nn \tl_if_blank:nTF { v }
+\cs_generate_variant:Nn \tl_if_blank:nF  { v }
+\tl_new:N \g__acad_meta_shorttitle_tl
+\tl_new:N \g__acad_meta_subtitle_tl
+\tl_new:N \g__acad_meta_affiliation_tl
+\tl_new:N \g__acad_meta_authornote_tl
+\tl_new:N \g__acad_meta_keywords_tl
+\tl_new:N \g__acad_meta_jel_tl
+\tl_new:N \g__acad_meta_msc_tl
+\tl_new:N \g__acad_meta_ccs_tl
+\tl_new:N \g__acad_meta_pacs_tl
+\tl_new:N \g__acad_meta_classification_tl
+\tl_new:N \g__acad_meta_documentcode_tl
+\seq_new:N \g__acad_meta_extra_seq
+
+% Helper: store unexpanded token list (empty clears field cleanly)
+\cs_new_protected:Npn \__acad_meta_set:Nn #1#2
+  { \tl_gset:Nn #1 {#2} }
+
+% Parse one {label}{value} pair; ignore if either label or value is blank.
+\cs_new_protected:Npn \__acad_meta_add_pair:nn #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_set:Nn \l_tmpb_tl {#2}
+    \tl_trim_spaces:N \l_tmpa_tl
+    \tl_trim_spaces:N \l_tmpb_tl
+    \bool_lazy_or:nnF { \tl_if_empty_p:N \l_tmpa_tl } { \tl_if_empty_p:N \l_tmpb_tl }
+      { \seq_gput_right:Nn \g__acad_meta_extra_seq { {#1}{#2} } }
+  }
+
+\cs_new_protected:Npn \__acad_meta_parse_pair:n #1
+  { \__acad_meta_add_pair:nn #1 }
+
+\DeclareKeys[acadmeta]
+  {
+    shorttitle     .code:n = { \__acad_meta_set:Nn \g__acad_meta_shorttitle_tl {#1} },
+    subtitle       .code:n = { \__acad_meta_set:Nn \g__acad_meta_subtitle_tl {#1} },
+    affiliation    .code:n = { \__acad_meta_set:Nn \g__acad_meta_affiliation_tl {#1} },
+    authornote     .code:n = { \__acad_meta_set:Nn \g__acad_meta_authornote_tl {#1} },
+    keywords       .code:n = { \__acad_meta_set:Nn \g__acad_meta_keywords_tl {#1} },
+    jel            .code:n = { \__acad_meta_set:Nn \g__acad_meta_jel_tl {#1} },
+    msc            .code:n = { \__acad_meta_set:Nn \g__acad_meta_msc_tl {#1} },
+    ccs            .code:n = { \__acad_meta_set:Nn \g__acad_meta_ccs_tl {#1} },
+    pacs           .code:n = { \__acad_meta_set:Nn \g__acad_meta_pacs_tl {#1} },
+    classification .code:n = { \__acad_meta_set:Nn \g__acad_meta_classification_tl {#1} },
+    documentcode   .code:n = { \__acad_meta_set:Nn \g__acad_meta_documentcode_tl {#1} },
+    extrafields    .code:n =
+      {
+        \seq_gclear:N \g__acad_meta_extra_seq
+        \clist_map_inline:nn {#1}
+          {
+            \tl_if_blank:nF {##1}
+              { \__acad_meta_parse_pair:n {##1} }
+          }
+      },
+    unknown        .code:n =
+      {
+        \PackageError{acadpaper}
+          {Unknown~\string\acadsetup~field~'\l_keys_key_str'}
+          {Valid~fields:~shorttitle,~subtitle,~affiliation,~authornote,~keywords,~jel,~msc,~ccs,~pacs,~classification,~documentcode,~extrafields.}
+      }
+  }
+
+\NewDocumentCommand{\acadsetup}{m}
+  { \SetKeys[acadmeta]{#1} }
+
+\NewDocumentCommand{\acadaddmeta}{mm}
+  { \__acad_meta_add_pair:nn {#1} {#2} }
+
+% Accessors (safe, unexpanded)
+\cs_new:Npn \acad@meta@shorttitle     { \tl_use:N \g__acad_meta_shorttitle_tl }
+\cs_new:Npn \acad@meta@subtitle       { \tl_use:N \g__acad_meta_subtitle_tl }
+\cs_new:Npn \acad@meta@affiliation    { \tl_use:N \g__acad_meta_affiliation_tl }
+\cs_new:Npn \acad@meta@authornote     { \tl_use:N \g__acad_meta_authornote_tl }
+\cs_new:Npn \acad@meta@keywords       { \tl_use:N \g__acad_meta_keywords_tl }
+
+\cs_new:Npn \acad@ifmetaempty #1#2#3
+  { \tl_if_blank:vTF { g__acad_meta_ #1 _tl } {#2} {#3} }
+
+% Snapshot default LaTeX \@title trap before user calls \title{...}
+\let\acad@default@notitle\@title
+
+% Running header left text: shorttitle if non-empty, else sanitized \@title (\\ -> space; strip \thanks/\footnote/\label)
+\cs_new_protected:Npn \acad@get@headleft
+  {
+    \tl_if_blank:VTF \g__acad_meta_shorttitle_tl
+      {
+        \ifx\@title\acad@default@notitle\else
+          \begingroup
+          \def\\{\space}%
+          \def\newline{\space}%
+          \let\thanks\@gobble
+          \let\footnote\@gobble
+          \let\label\@gobble
+          \let\acadaffilmark\@gobble
+          \let\acadcorr\relax
+          \@title
+          \endgroup
+        \fi
+      }
+      { \tl_use:N \g__acad_meta_shorttitle_tl }
+  }
+
+% Render non-empty classification + extra fields with #1 = label format macro, #2 = separator
+\seq_new:N \l__acad_rendered_cls_seq
+
+\cs_new_protected:Npn \__acad_push_cls:nnn #1#2#3
+  {
+    % #1 = label format cmd, #2 = display label, #3 = tl var name
+    \tl_if_blank:vF { g__acad_meta_ #3 _tl }
+      {
+        \seq_put_right:Nn \l__acad_rendered_cls_seq
+          { {#1 #2 \acad@str@colon} \tl_use:c { g__acad_meta_ #3 _tl } }
+      }
+  }
+
+\cs_new_protected:Npn \__acad_push_extra_item:nnn #1#2#3
+  {
+    % #1 = label format cmd, #2 = label, #3 = value
+    \seq_put_right:Nn \l__acad_rendered_cls_seq
+      { {#1 #2 \acad@str@colon} #3 }
+  }
+
+\cs_new_protected:Npn \acad@build@classseq #1
+  {
+    \seq_clear:N \l__acad_rendered_cls_seq
+    \__acad_push_cls:nnn {#1} {\acad@str@jel}            {jel}
+    \__acad_push_cls:nnn {#1} {\acad@str@msc}            {msc}
+    \__acad_push_cls:nnn {#1} {\acad@str@ccs}            {ccs}
+    \__acad_push_cls:nnn {#1} {\acad@str@pacs}           {pacs}
+    \__acad_push_cls:nnn {#1} {\acad@str@classification} {classification}
+    \__acad_push_cls:nnn {#1} {\acad@str@documentcode}   {documentcode}
+    \seq_map_inline:Nn \g__acad_meta_extra_seq
+      { \__acad_push_extra_item:nnn {#1} ##1 }
+  }
+
+\cs_new_protected:Npn \acad@render@classfields #1#2
+  {
+    % #1 = label font command (e.g. \acad@cjk@songbold), #2 = separator (e.g. \qquad)
+    \acad@build@classseq {#1}
+    \seq_use:Nn \l__acad_rendered_cls_seq {#2}
+  }
+
+\cs_new_protected:Npn \acad@ifhasclassfields #1#2
+  {
+    \acad@build@classseq {}
+    \seq_if_empty:NTF \l__acad_rendered_cls_seq {#2} {#1}
+  }
+\ExplSyntaxOff
+
+%% Unmarked front-page author note using \footnotetext[0] (M0-verified zero empty hyperref destination warning!)
+\newcommand{\acadthanks}[1]{%
+  \ifacad@anonymous\else
+    \ifstrempty{#1}{}{%
+      \begingroup
+      \renewcommand{\thefootnote}{}%
+      \def\@makefntext##1{\linespread{1.0}\selectfont\noindent##1}%
+      \footnotetext[0]{#1}%
+      \endgroup
+    }%
+  \fi
+}
+
+%% Multi-author affiliation superscript & fixed corresponding-author asterisk helpers
+\DeclareRobustCommand{\acadaffilmark}[1]{\textsuperscript{#1}}
+\DeclareRobustCommand{\acadcorr}{\textsuperscript{*}}
+
+%% Blind-review inline redaction & non-blind-only block (robust, safe on empty [] from LyX!)
+\NewDocumentCommand{\acadblind}{O{} m}{%
+  \ifacad@anonymous
+    \ifblank{#1}{\acad@str@blind}{#1}%
+  \else
+    #2%
+  \fi
+}
+\NewDocumentEnvironment{acadnonblind}{+b}{%
+  \ifacad@anonymous\else #1\fi
+}{}
+
+\endinput

@@ -1,0 +1,116 @@
+%% ============================================================================
+%% acadpaper-palette.sty — Nine exact sRGB palettes & monochrome/linkmode rules
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{acadpaper-palette}[2026/12/26 v1.0.0 Acadpaper Palette]
+
+% Exact 8-role sRGB definitions (never xcolor-blended!) plus classic-hierarchy auxiliary roles.
+\csdef{acad@pal@navy}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,1D4E89;deep,14253E;cite,1B4F72;link,5C486B;%
+    surface,F8FAFC;asmpbg,F9F8FB;band,F1F5F9;rule,CBD5E1;%
+    lightrule,E2E8F0;mid,64748B;pipe,7E858C;ink,1E242B;tblzebra,FAFBFD;%
+    slate,2D3A4B;muted,64748B;note,475569;asmpbar,665276;asmptitle,453552;asmpborder,E6E2EC%
+  }%
+}
+\csdef{acad@pal@pine}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,286555;deep,21483F;cite,225B52;link,6B513A;%
+    surface,F5F8F4;asmpbg,F9F7F1;band,EAF1EC;rule,BECFC4;%
+    lightrule,DBE5DE;mid,53675D;pipe,7E858C;ink,202924;tblzebra,F6F9F5;%
+    slate,354E46;muted,53675D;note,465950;asmpbar,8B6A46;asmptitle,604A33;asmpborder,DBD1C2%
+  }%
+}
+\csdef{acad@pal@plum}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,795470;deep,55384E;cite,674460;link,375F6A;%
+    surface,FBF7F9;asmpbg,F3F7F7;band,F1E9EE;rule,D7C8D2;%
+    lightrule,E7DCE3;mid,706271;pipe,7E858C;ink,2C262B;tblzebra,FBF8FA;%
+    slate,554852;muted,706271;note,584D58;asmpbar,57777A;asmptitle,374E52;asmpborder,CFDBDA%
+  }%
+}
+\csdef{acad@pal@graphite}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,4C5962;deep,293039;cite,3D5360;link,44464B;%
+    surface,FAFAFA;asmpbg,F7F7F7;band,EFF0F0;rule,BEC2C4;%
+    lightrule,DADCDE;mid,61666A;pipe,7E858C;ink,242628;tblzebra,F8F8F8;%
+    slate,41484D;muted,61666A;note,505458;asmpbar,646D73;asmptitle,343B40;asmpborder,CACCCD%
+  }%
+}
+\csdef{acad@pal@ocean}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,1D4B66;deep,143549;cite,1D4B66;link,4A4A68;%
+    surface,F7F9FA;asmpbg,F9FAFB;band,EEF2F5;rule,C7CFD4;%
+    lightrule,DFE5E9;mid,5A6670;pipe,7E858C;ink,000000;tblzebra,F7F9FA;%
+    slate,2A4252;muted,5A6670;note,44525C;asmpbar,4A4A68;asmptitle,34344B;asmpborder,DCE3E8%
+  }%
+}
+\csdef{acad@pal@oxblood}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,6B1D2F;deep,4A1522;cite,6B1D2F;link,4A3F55;%
+    surface,FAF7F6;asmpbg,FAF9F7;band,F3ECE9;rule,D5C9C4;%
+    lightrule,E3DDD9;mid,6D5A5E;pipe,7E858C;ink,000000;tblzebra,FAF7F6;%
+    slate,522932;muted,6D5A5E;note,544649;asmpbar,4A3F55;asmptitle,3B3245;asmpborder,E2D7D3%
+  }%
+}
+\csdef{acad@pal@moss}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,2C4A35;deep,1E3325;cite,2C4A35;link,5B4B3A;%
+    surface,F6F8F6;asmpbg,F8FAF8;band,EDF1EE;rule,C7CEC8;%
+    lightrule,DFE4E0;mid,5A6D5E;pipe,7E858C;ink,000000;tblzebra,F6F8F6;%
+    slate,324738;muted,5A6D5E;note,46574A;asmpbar,5B4B3A;asmptitle,43372B;asmpborder,D9E0DA%
+  }%
+}
+\csdef{acad@pal@indigo}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,334361;deep,1C1F22;cite,334361;link,50445C;%
+    surface,F7F8F9;asmpbg,F9FAFB;band,EEF0F2;rule,C6CBCF;%
+    lightrule,DFE3E6;mid,5C636A;pipe,7E858C;ink,000000;tblzebra,F7F8F9;%
+    slate,343D4B;muted,5C636A;note,484F56;asmpbar,50445C;asmptitle,3B3245;asmpborder,DCE0E4%
+  }%
+}
+\csdef{acad@pal@mono}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,262626;deep,000000;cite,262626;link,4D4D4D;%
+    surface,F7F7F7;asmpbg,FAFAFA;band,EFEFEF;rule,C4C4C4;%
+    lightrule,DEDEDE;mid,595959;pipe,737373;ink,000000;tblzebra,F7F7F7;%
+    slate,2E2E2E;muted,595959;note,404040;asmpbar,4D4D4D;asmptitle,262626;asmpborder,D6D6D6%
+  }%
+}
+
+\csuse{acad@pal@\acad@eff@palette}
+
+% Auxiliary furniture gray (restrained dark charcoal for screen & B&W print legibility)
+\ifdefstring{\acad@opt@layout}{minimal}{%
+  \definecolor{acadfurn}{HTML}{3B3B3B}%
+}{%
+  \definecolor{acadfurn}{HTML}{3D3D3D}%
+}
+
+% Paper background: strictly pure white
+\pagecolor{white}
+
+% Classic non-black body ink via preamble \color{acadink} (\default@color), NEVER \AtBeginDocument{\color{...}}!
+\ifdefstring{\acad@opt@layout}{classic}{%
+  \color{acadink}%
+}{}
+
+% Resolved link color roles (applied to hyperref via \hypersetup; black always wins over dual/mono!)
+\ifdefstring{\acad@eff@linkmode}{black}{%
+  \colorlet{acad@resolved@cite}{black}%
+  \colorlet{acad@resolved@link}{black}%
+  \colorlet{acad@resolved@url}{black}%
+}{%
+  \ifdefstring{\acad@eff@linkmode}{dual}{%
+    \colorlet{acad@resolved@cite}{acadcite}%
+    \colorlet{acad@resolved@link}{acadlink}%
+    \colorlet{acad@resolved@url}{acadcite}%
+  }{%
+    % mono: all links share cite color
+    \colorlet{acad@resolved@cite}{acadcite}%
+    \colorlet{acad@resolved@link}{acadcite}%
+    \colorlet{acad@resolved@url}{acadcite}%
+  }%
+}
+
+\endinput
