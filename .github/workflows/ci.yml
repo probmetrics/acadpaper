@@ -27,9 +27,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: xu-cheng/texlive-action@v1
+      - uses: teatimeguest/setup-texlive-action@v3
         with:
-          scheme: full
+          packages: |
+            scheme-small
+            collection-xetex
+            collection-langchinese
+            collection-fontsrecommended
+            collection-latexrecommended
+            collection-latexextra
+            collection-mathscience
+            collection-bibtexextra
+            libertinus-fonts
+            libertinus-otf
+            fandol
+            biblatex-gb7714-2015
+            biber
+            siunitx
+            pdflscape
+            tcolorbox
+            microtype
+            mleftright
+            xurl
+            refcount
+            tabulary
+            footmisc
+            placeins
+            subcaption
       - name: Verify 9 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Fandol fallback)
         env:
           TEXINPUTS: "${{ github.workspace }}/tex/latex/acadpaper:"
@@ -82,15 +106,50 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: xu-cheng/texlive-action@v1
+      - uses: teatimeguest/setup-texlive-action@v3
         with:
-          scheme: medium
-          extra_packages: |
-            ctex xecjk fandol zhmetrics libertinus-type1 newtx tex-gyre boondox mathalpha
-            mleftright tcolorbox pgf enumitem fancyhdr caption footmisc xurl refcount
-            placeins tabulary natbib biblatex biber biblatex-gb7714-2015 microtype
-            booktabs colortbl multirow tools etoolbox hyperref
-            geometry xcolor amsmath mathtools amsthm
+          packages: |
+            scheme-medium
+            ctex
+            xecjk
+            fandol
+            zhmetrics
+            zhnumber
+            libertinus-type1
+            newtx
+            tex-gyre
+            boondox
+            mathalpha
+            mleftright
+            tcolorbox
+            pgf
+            enumitem
+            fancyhdr
+            caption
+            footmisc
+            xurl
+            refcount
+            placeins
+            tabulary
+            natbib
+            biblatex
+            biber
+            biblatex-gb7714-2015
+            microtype
+            booktabs
+            colortbl
+            multirow
+            environ
+            trimspaces
+            pdfcol
+            tools
+            etoolbox
+            hyperref
+            geometry
+            xcolor
+            amsmath
+            mathtools
+            amsthm
       - name: Verify Windows pdfLaTeX 9 variants (cjkfont=windows if system CJK fonts present) + explicit pdfLaTeX Fandol reject
         shell: bash
         env:
