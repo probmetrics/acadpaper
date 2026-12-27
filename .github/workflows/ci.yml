@@ -23,7 +23,7 @@ jobs:
           python tests/audit_lyx_struct.py templates/lyx/paper_pdflatex.lyx --require-relative-widths --forbid-ert --expected-format 544
 
   linux-xelatex-9variants:
-    name: Linux XeLaTeX 9 Variants (Yinshui) & Real Templates
+    name: Linux XeLaTeX 11 Variants (Yinshui) & Real Templates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +54,7 @@ jobs:
             tabulary
             footmisc
             placeins
-      - name: Verify 9 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Yinshui)
+      - name: Verify 11 variants + starter template (Biber) + empirical workflow under Linux XeLaTeX (Yinshui)
         env:
           TEXINPUTS: "${{ github.workspace }}/tex/latex/acadpaper:"
         run: |
@@ -65,6 +65,7 @@ jobs:
           variants = [
             ("classic","minimal"),("classic","refined"),("minimal","minimal"),
             ("oxford","minimal"),("oxford","refined"),
+            ("academy","minimal"),("academy","refined"),
             ("moss","minimal"),("moss","refined"),
             ("swiss","minimal"),("swiss","refined"),
           ]
@@ -98,11 +99,11 @@ jobs:
             shutil.copy2(root / "examples/tables/empirical_reg_sample.tex", td_p / "tables/empirical_reg_sample.tex")
             for _ in range(2):
               subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "empirical_workflow.tex"], cwd=td_p / "disciplines", check=True)
-          print("Linux XeLaTeX 9-variant + starter Biber + empirical workflow PASS")
+          print("Linux XeLaTeX 11-variant + starter Biber + empirical workflow PASS")
           PY
 
   windows-pdflatex-9variants:
-    name: Windows pdfLaTeX 9 Variants (Yinshui) + Starter Biber & Fandol Reject
+    name: Windows pdfLaTeX 11 Variants (Yinshui) + Starter Biber & Fandol Reject
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -149,7 +150,7 @@ jobs:
             amsmath
             mathtools
             amsthm
-      - name: Verify Windows pdfLaTeX 9 variants (Yinshui) + starter template (Biber) + explicit Fandol reject
+      - name: Verify Windows pdfLaTeX 11 variants (Yinshui) + starter template (Biber) + explicit Fandol reject
         shell: bash
         env:
           TEXINPUTS: "${{ github.workspace }}\\tex\\latex\\acadpaper;"
@@ -172,10 +173,11 @@ jobs:
             assert r.returncode != 0, "Expected pdflatex + fandol to fail!"
             assert "acadpaper" in out.lower() and "fandol" in out.lower(), f"Unexpected failure output:\n{out[-800:]}"
 
-          # 2. All 9 layout/ornament variants under Windows pdfLaTeX + TeX Live 2026 Yinshui
+          # 2. All 11 layout/ornament variants under Windows pdfLaTeX + TeX Live 2026 Yinshui
           variants = [
             ("classic","minimal"),("classic","refined"),("minimal","minimal"),
             ("oxford","minimal"),("oxford","refined"),
+            ("academy","minimal"),("academy","refined"),
             ("moss","minimal"),("moss","refined"),
             ("swiss","minimal"),("swiss","refined"),
           ]
@@ -201,5 +203,5 @@ jobs:
             subprocess.run(["biber", "paper_pdflatex"], cwd=td, check=True)
             for _ in range(2):
               subprocess.run(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_pdflatex.tex"], cwd=td, check=True)
-          print("Windows pdfLaTeX 9-variant + starter Biber + Fandol reject PASS")
+          print("Windows pdfLaTeX 11-variant + starter Biber + Fandol reject PASS")
           PY

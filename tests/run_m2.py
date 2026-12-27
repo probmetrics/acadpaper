@@ -43,17 +43,20 @@ import render_compare_boards
 import run_m1
 import run_matrix
 
-ALL_9_VARIANTS = [
-    ("classic_minimal", "layout=classic,ornament=minimal", "Classic Minimal (New 9th)", "minimal"),
+ALL_VARIANTS = [
+    ("classic_minimal", "layout=classic,ornament=minimal", "Classic Minimal", "minimal"),
     ("classic_refined", "layout=classic,ornament=refined", "Classic Refined", "refined"),
-    ("minimal_minimal", "layout=minimal,ornament=minimal", "Minimal Working Paper (149mm)", "minimal"),
+    ("minimal_minimal", "layout=minimal,ornament=minimal", "Minimal Working Paper (159mm)", "minimal"),
     ("oxford_minimal", "layout=oxford,ornament=minimal", "Oxford Minimal", "minimal"),
     ("oxford_refined", "layout=oxford,ornament=refined", "Oxford Refined", "refined"),
+    ("academy_minimal", "layout=academy,ornament=minimal", "Academy Minimal", "minimal"),
+    ("academy_refined", "layout=academy,ornament=refined", "Academy Refined", "refined"),
     ("moss_minimal", "layout=moss,ornament=minimal", "Moss Minimal", "minimal"),
     ("moss_refined", "layout=moss,ornament=refined", "Moss Refined", "refined"),
     ("swiss_minimal", "layout=swiss,ornament=minimal", "Swiss Minimal", "minimal"),
     ("swiss_refined", "layout=swiss,ornament=refined", "Swiss Refined", "refined"),
 ]
+ALL_9_VARIANTS = ALL_VARIANTS
 
 PALETTE_EXPECTED_HEX = {
     "navy": {"deep": "#14253E", "ink": "#1E242B", "cite": "#1B4F72", "link": "#5C486B"},
@@ -64,6 +67,7 @@ PALETTE_EXPECTED_HEX = {
     "oxblood": {"deep": "#4A1522", "ink": "#000000", "cite": "#6B1D2F", "link": "#4A3F55"},
     "moss": {"deep": "#1E3325", "ink": "#000000", "cite": "#2C4A35", "link": "#5B4B3A"},
     "indigo": {"deep": "#1C1F22", "ink": "#000000", "cite": "#334361", "link": "#50445C"},
+    "cobalt": {"deep": "#24316B", "ink": "#202530", "cite": "#3B4D9B", "link": "#665178"},
     "mono": {"deep": "#000000", "ink": "#000000", "cite": "#262626", "link": "#4D4D4D"},
 }
 
@@ -454,7 +458,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
     b2.append({"id": "M2_linkmode_black_rect_and_accent_preserved", "verdict": "PASS" if lb_ok else "FAIL", "observed": lb_obs})
 
     # Ordinary white table -> enhanced table -> ordinary white table across ALL 4 refined variants!
-    for lay in ("classic", "oxford", "moss", "swiss"):
+    for lay in ("classic", "oxford", "academy", "moss", "swiss"):
         r_tb = _quick(
             f"M2_plain_enh_plain_{lay}",
             "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
@@ -668,7 +672,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
             for vk, vo, vl, _ in min_keys
             if f"xelatex_{vk}" in artifacts
         ]
-        if len(panels) == 5:
+        if len(panels) == len(min_keys):
             out_p = boards_dir / f"cp2_5minimal_xe_p{pg}.png"
             render_compare_boards.compose_side_by_side(
                 panels,
@@ -697,7 +701,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
             for vk, vo, vl, _ in ref_keys
             if f"xelatex_{vk}" in artifacts
         ]
-        if len(panels) == 4:
+        if len(panels) == len(ref_keys):
             out_p = boards_dir / f"cp2_4refined_xe_p{pg}.png"
             render_compare_boards.compose_side_by_side(
                 panels,
@@ -713,7 +717,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
         render_compare_boards.compose_multipage_pdf(ref_pngs, rpdf, dpi=140)
         report["boards"].append(str(rpdf))
 
-    for fam, label in (("classic", "Classic"), ("oxford", "Oxford"), ("moss", "Moss"), ("swiss", "Swiss")):
+    for fam, label in (("classic", "Classic"), ("oxford", "Oxford"), ("academy", "Academy"), ("moss", "Moss"), ("swiss", "Swiss")):
         km, kr = f"xelatex_{fam}_minimal", f"xelatex_{fam}_refined"
         if km in artifacts and kr in artifacts:
             panels = [

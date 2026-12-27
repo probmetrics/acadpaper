@@ -7,11 +7,14 @@
 \ProvidesPackage{acadpaper-fonts}[2026/12/26 v1.0.0 Acadpaper Fonts]
 
 \def\acad@cjk@provider{unknown}
+\def\acad@kai@provider{auto}
 \def\acad@text@provider{unknown}
 \def\acad@sans@provider{unknown}
 \def\acad@math@backend{unknown}
 \newcommand{\acadtblnum}{}
 \newcommand{\acadtblkai}{\acad@cjk@kai}
+\newif\ifacad@pdf@winbold
+\newif\ifacad@xe@kai@isfile
 
 %% -------------------- Track 1: CJK Font Ownership & Dual-Engine Resolution --------------------
 \ifnum\acad@cjk@classowned=1\relax
@@ -52,7 +55,7 @@
       }{}%
     }{}
 
-    % Prefer official upstream CTeX fontset=yinshui when present in TeX Live
+    % Prefer official upstream CTeX fontset=yinshui when present in TeX Live (only when kaifont=auto)
     \def\acad@yinshui@xe@official{0}
     \@ifpackagelater{ctex}{2025/06/01}{%
       \IfFileExists{ctex-fontset-yinshui.def}{%
@@ -61,6 +64,76 @@
         \fi
       }{}%
     }{}%
+
+    % Orthogonal KaiTi track resolver for XeLaTeX (kaifont=auto|kaiti|stkaiti|adobe|fandol|yinshui)
+    % Sets \acad@xe@kai@face (primary face), \acad@xe@kai@it@sys (safe for system-named main font),
+    % \acad@xe@kai@it@file (safe for file-named main font), and \acad@kai@provider.
+    \newcommand{\acad@xe@set@kai}[2]{%
+      % #1 = face name or filename, #2 = 1 if filename (.ttf/.otf) else 0
+      \edef\acad@xe@kai@face{#1}%
+      \edef\acad@kai@provider{#1}%
+      \ifnum#2=1\relax
+        \acad@xe@kai@isfiletrue
+        \edef\acad@xe@kai@it@sys{[#1]}%
+        \edef\acad@xe@kai@it@file{#1}%
+      \else
+        \acad@xe@kai@isfilefalse
+        \edef\acad@xe@kai@it@sys{#1}%
+        \edef\acad@xe@kai@it@file{#1}%
+      \fi
+    }
+    \newcommand{\acad@xe@resolve@kaiface}[2]{%
+      % #1 = default face from active cjkfont, #2 = 1 if default is filename else 0
+      \ifdefstring{\acad@opt@kaifont}{auto}{%
+        \acad@xe@set@kai{#1}{#2}%
+      }{%
+      \ifdefstring{\acad@opt@kaifont}{kaiti}{%
+        \IfFontExistsTF{simkai.ttf}{\acad@xe@set@kai{simkai.ttf}{1}}{%
+          \IfFontExistsTF{KaiTi}{\acad@xe@set@kai{KaiTi}{0}}{%
+            \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
+              \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
+                \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
+                  \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
+                    \PackageError{acadpaper}{Requested 'kaifont=kaiti', but no traditional KaiTi font (simkai.ttf / KaiTi / STKaiti / Kaiti SC / Adobe Kaiti Std / FandolKai) was found}%
+                      {Install a traditional KaiTi font or use kaifont=auto / yinshui.}%
+                  }%
+                }%
+              }%
+            }%
+          }%
+        }%
+      }{%
+      \ifdefstring{\acad@opt@kaifont}{stkaiti}{%
+        \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
+          \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
+            \PackageError{acadpaper}{Requested 'kaifont=stkaiti', but STKaiti / Kaiti SC was not found}%
+              {Install STKaiti or switch to kaifont=kaiti / auto.}%
+          }%
+        }%
+      }{%
+      \ifdefstring{\acad@opt@kaifont}{adobe}{%
+        \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
+          \IfFontExistsTF{AdobeKaitiStd-Regular.otf}{\acad@xe@set@kai{AdobeKaitiStd-Regular.otf}{1}}{%
+            \PackageError{acadpaper}{Requested 'kaifont=adobe', but Adobe Kaiti Std was not found}%
+              {Install Adobe Kaiti Std or switch to kaifont=kaiti / auto.}%
+          }%
+        }%
+      }{%
+      \ifdefstring{\acad@opt@kaifont}{fandol}{%
+        \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
+          \PackageError{acadpaper}{Requested 'kaifont=fandol', but FandolKai-Regular.otf was not found}%
+            {Install fandol fonts or switch to kaifont=kaiti / auto.}%
+        }%
+      }{%
+      \ifdefstring{\acad@opt@kaifont}{yinshui}{%
+        \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\acad@xe@set@kai{YinshuiWenKai-Regular.ttf}{1}}{%
+          \PackageError{acadpaper}{Requested 'kaifont=yinshui', but YinshuiWenKai-Regular.ttf was not found}%
+            {Install Yinshui fonts or switch to kaifont=kaiti / auto.}%
+        }%
+      }{%
+        \acad@xe@set@kai{#1}{#2}%
+      }}}}}}%
+    }
 
     \newcommand{\acad@xe@bind@ctexroles}{%
       \providecommand{\acad@cjk@song}{\songti\rmfamily\mdseries}%
@@ -71,9 +144,21 @@
       \providecommand{\acad@cjk@fang}{\fangsong\mdseries}%
     }
 
+    % Apply explicit kaifont override on top of ctexset-backed fontsets (yinshui-xe-official / mac)
+    \newcommand{\acad@xe@apply@ctexkai@override}{%
+      \ifdefstring{\acad@opt@kaifont}{auto}{}{%
+        \acad@xe@resolve@kaiface{KaiTi}{0}%
+        \newCJKfontfamily\acad@cjk@kai@ovfam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+        \renewcommand{\acad@cjk@kai}{\acad@cjk@kai@ovfam\mdseries}%
+        \renewcommand{\kaishu}{\acad@cjk@kai@ovfam}%
+      }%
+    }
+
     \newcommand{\acad@xe@load@yinshui@official}{%
       \ctexset{fontset=yinshui}%
+      \def\acad@kai@provider{YinshuiWenKai-Regular.ttf}%
       \acad@xe@bind@ctexroles
+      \acad@xe@apply@ctexkai@override
     }
 
     % Semantic role macros ALWAYS pair CJK face with matching Latin family & weight (\bfseries/\mdseries/\sffamily)
@@ -92,39 +177,90 @@
     }
 
     \newcommand{\acad@xe@load@yinshui}{%
-      \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+      \acad@xe@resolve@kaiface{YinshuiWenKai-Regular.ttf}{1}%
+      \ifacad@xe@kai@isfile
+        \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=\acad@xe@kai@it@file]%
+        \newCJKfontfamily\acad@cjk@song@fam{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=\acad@xe@kai@it@file]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[BoldFont=YinshuiSong-Bold.ttf]%
+      \else
+        \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+        \newCJKfontfamily\acad@cjk@song@fam{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+      \fi
       \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
       \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
-      \newCJKfontfamily\acad@cjk@song@fam{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
       \newCJKfontfamily\acad@cjk@songbold@fam{YinshuiSong-Bold.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
       \newCJKfontfamily\acad@cjk@hei@fam{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
       \newCJKfontfamily\acad@cjk@heibold@fam{YinshuiHei-Bold.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
-      \newCJKfontfamily\acad@cjk@kai@fam{YinshuiWenKai-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
       \newCJKfontfamily\acad@cjk@fang@fam{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
       \acad@xe@bind@semroles
     }
 
     \newcommand{\acad@xe@load@fandol}{%
-      \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+      \acad@xe@resolve@kaiface{FandolKai-Regular.otf}{1}%
+      \ifacad@xe@kai@isfile
+        \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=\acad@xe@kai@it@file]%
+        \newCJKfontfamily\acad@cjk@song@fam{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=\acad@xe@kai@it@file]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[BoldFont=FandolSong-Bold.otf]%
+      \else
+        \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+        \newCJKfontfamily\acad@cjk@song@fam{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+      \fi
       \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
       \setCJKmonofont{FandolFang-Regular.otf}%
-      \newCJKfontfamily\acad@cjk@song@fam{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
       \newCJKfontfamily\acad@cjk@songbold@fam{FandolSong-Bold.otf}[BoldFont=FandolSong-Bold.otf]%
       \newCJKfontfamily\acad@cjk@hei@fam{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
       \newCJKfontfamily\acad@cjk@heibold@fam{FandolHei-Bold.otf}[BoldFont=FandolHei-Bold.otf]%
-      \newCJKfontfamily\acad@cjk@kai@fam{FandolKai-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
       \newCJKfontfamily\acad@cjk@fang@fam{FandolFang-Regular.otf}%
       \acad@xe@bind@semroles
     }
 
-    % Helper: resolve best available Kai font for sourcehan / lxgw (system name vs [file] for ItalicFont)
-    \newcommand{\acad@xe@find@kai}[2]{%
-      % #1 = face macro, #2 = ItalicFont macro (bracketed if filename)
-      \IfFontExistsTF{STKaiti}{\def#1{STKaiti}\def#2{STKaiti}}{%
-        \IfFontExistsTF{KaiTi}{\def#1{KaiTi}\def#2{KaiTi}}{%
-          \IfFontExistsTF{Kaiti SC}{\def#1{Kaiti SC}\def#2{Kaiti SC}}{%
-            \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\def#1{YinshuiWenKai-Regular.ttf}\def#2{[YinshuiWenKai-Regular.ttf]}}{%
-              \def#1{FandolKai-Regular.otf}\def#2{[FandolKai-Regular.otf]}%
+    % Clean zero-fake-bold Windows traditional Song + Hei + Kai + FangSong (matches ctex & pdfLaTeX!)
+    \newcommand{\acad@xe@load@windows}{%
+      \acad@xe@resolve@kaiface{KaiTi}{0}%
+      \setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=\acad@xe@kai@it@sys]%
+      \setCJKsansfont{SimHei}%
+      \setCJKmonofont{FangSong}%
+      \newCJKfontfamily\acad@cjk@song@fam{SimSun}[BoldFont=SimHei,ItalicFont=\acad@xe@kai@it@sys]%
+      \newCJKfontfamily\acad@cjk@songbold@fam{SimHei}%
+      \newCJKfontfamily\acad@cjk@hei@fam{SimHei}%
+      \newCJKfontfamily\acad@cjk@heibold@fam{SimHei}%
+      \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+      \newCJKfontfamily\acad@cjk@fang@fam{FangSong}%
+      \acad@xe@bind@semroles
+    }
+
+    % Clean macOS traditional Song + Hei + Kai + FangSong for cross-platform cjkfont=songhei
+    \newcommand{\acad@xe@load@mac@songhei}{%
+      \def\acad@ms@song{Songti SC}%
+      \IfFontExistsTF{Songti SC Light}{\def\acad@ms@song{Songti SC Light}}{}%
+      \def\acad@ms@hei{PingFang SC}%
+      \IfFontExistsTF{Heiti SC}{\def\acad@ms@hei{Heiti SC}}{%
+        \IfFontExistsTF{STHeiti}{\def\acad@ms@hei{STHeiti}}{}%
+      }%
+      \def\acad@ms@fang{Songti SC}%
+      \IfFontExistsTF{STFangsong}{\def\acad@ms@fang{STFangsong}}{}%
+      \acad@xe@resolve@kaiface{Kaiti SC}{0}%
+      \setCJKmainfont{\acad@ms@song}[BoldFont=\acad@ms@hei,ItalicFont=\acad@xe@kai@it@sys]%
+      \setCJKsansfont{\acad@ms@hei}%
+      \setCJKmonofont{\acad@ms@fang}%
+      \newCJKfontfamily\acad@cjk@song@fam{\acad@ms@song}[BoldFont=\acad@ms@hei,ItalicFont=\acad@xe@kai@it@sys]%
+      \newCJKfontfamily\acad@cjk@songbold@fam{\acad@ms@hei}%
+      \newCJKfontfamily\acad@cjk@hei@fam{\acad@ms@hei}%
+      \newCJKfontfamily\acad@cjk@heibold@fam{\acad@ms@hei}%
+      \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+      \newCJKfontfamily\acad@cjk@fang@fam{\acad@ms@fang}%
+      \acad@xe@bind@semroles
+    }
+
+    % Helper: resolve best available Kai font for sourcehan / lxgw (honors kaifont= override first!)
+    \newcommand{\acad@xe@find@kai@default}{%
+      \IfFontExistsTF{STKaiti}{\acad@xe@resolve@kaiface{STKaiti}{0}}{%
+        \IfFontExistsTF{KaiTi}{\acad@xe@resolve@kaiface{KaiTi}{0}}{%
+          \IfFontExistsTF{Kaiti SC}{\acad@xe@resolve@kaiface{Kaiti SC}{0}}{%
+            \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\acad@xe@resolve@kaiface{YinshuiWenKai-Regular.ttf}{1}}{%
+              \acad@xe@resolve@kaiface{FandolKai-Regular.otf}{1}%
             }%
           }%
         }%
@@ -189,6 +325,38 @@
         \PackageError{acadpaper}{Requested 'cjkfont=fandol' but FandolSong-Regular.otf was not found}{Install fandol fonts.}%
       }%
     }{%
+    \ifdefstring{\acad@opt@cjkfont}{songhei}{%
+      \def\acad@sh@win@ok{0}%
+      \IfFontExistsTF{SimSun}{%
+        \IfFontExistsTF{SimHei}{%
+          \IfFontExistsTF{KaiTi}{%
+            \IfFontExistsTF{FangSong}{\def\acad@sh@win@ok{1}}{}%
+          }{}%
+        }{}%
+      }{}%
+      \ifnum\acad@sh@win@ok=1\relax
+        \def\acad@cjk@provider{songhei-windows-xe}%
+        \acad@xe@load@windows
+      \else
+        \def\acad@sh@mac@ok{0}%
+        \IfFontExistsTF{Songti SC}{%
+          \IfFontExistsTF{Kaiti SC}{%
+            \IfFontExistsTF{Heiti SC}{\def\acad@sh@mac@ok{1}}{%
+              \IfFontExistsTF{STHeiti}{\def\acad@sh@mac@ok{1}}{%
+                \IfFontExistsTF{PingFang SC}{\def\acad@sh@mac@ok{1}}{}%
+              }%
+            }%
+          }{}%
+        }{}%
+        \ifnum\acad@sh@mac@ok=1\relax
+          \def\acad@cjk@provider{songhei-mac-xe}%
+          \acad@xe@load@mac@songhei
+        \else
+          \PackageError{acadpaper}{Requested 'cjkfont=songhei' under XeLaTeX, but neither Windows (SimSun/SimHei/KaiTi/FangSong) nor macOS (Songti SC/Heiti SC/Kaiti SC) traditional CJK fonts were found}%
+            {Install traditional system CJK fonts, or switch to cjkfont=auto / yinshui / adobe / fandol.}%
+        \fi
+      \fi
+    }{%
     \ifdefstring{\acad@opt@cjkfont}{windows}{%
       \def\acad@win@xe@ok{0}%
       \IfFontExistsTF{SimSun}{%
@@ -200,20 +368,58 @@
       }{}%
       \ifnum\acad@win@xe@ok=1\relax
         \def\acad@cjk@provider{windows-xe}%
-        \setCJKmainfont{SimSun}[AutoFakeBold=1.80,ItalicFont=KaiTi]%
-        \setCJKsansfont{SimHei}[AutoFakeBold=1.80]%
-        \setCJKmonofont{FangSong}%
-        \newCJKfontfamily\acad@cjk@song@fam{SimSun}[AutoFakeBold=1.80,ItalicFont=KaiTi]%
-        \newCJKfontfamily\acad@cjk@songbold@fam{SimSun}[FakeBold=1.80]%
-        \newCJKfontfamily\acad@cjk@hei@fam{SimHei}[AutoFakeBold=1.80]%
-        \newCJKfontfamily\acad@cjk@heibold@fam{SimHei}[FakeBold=1.80]%
-        \newCJKfontfamily\acad@cjk@kai@fam{KaiTi}[AutoFakeBold=1.70]%
-        \newCJKfontfamily\acad@cjk@fang@fam{FangSong}%
-        \acad@xe@bind@semroles
+        \acad@xe@load@windows
       \else
         \PackageError{acadpaper}{Requested 'cjkfont=windows' under XeLaTeX, but required Windows CJK fonts (SimSun/SimHei/KaiTi/FangSong) are missing}%
-          {Use cjkfont=auto / yinshui / fandol on non-Windows systems.}%
+          {Use cjkfont=songhei (cross-platform Win/macOS) or cjkfont=auto / yinshui / fandol on non-Windows systems.}%
       \fi
+    }{%
+    \ifdefstring{\acad@opt@cjkfont}{adobe}{%
+      % Probe system family names first (handles version-suffixed filenames like 'AdobeSongStd-Light (v5.010).otf'),
+      % then fall back to standard Adobe OTF filenames.
+      \def\acad@ad@song{}\def\acad@ad@hei{}\def\acad@ad@kai{}\def\acad@ad@fang{}%
+      \def\acad@ad@song@file{0}\def\acad@ad@kai@file{0}%
+      \IfFontExistsTF{Adobe Song Std}{\def\acad@ad@song{Adobe Song Std}}{%
+        \IfFontExistsTF{AdobeSongStd-Light.otf}{\def\acad@ad@song{AdobeSongStd-Light.otf}\def\acad@ad@song@file{1}}{}%
+      }%
+      \IfFontExistsTF{Adobe Heiti Std}{\def\acad@ad@hei{Adobe Heiti Std}}{%
+        \IfFontExistsTF{AdobeHeitiStd-Regular.otf}{\def\acad@ad@hei{AdobeHeitiStd-Regular.otf}}{}%
+      }%
+      \IfFontExistsTF{Adobe Kaiti Std}{\def\acad@ad@kai{Adobe Kaiti Std}}{%
+        \IfFontExistsTF{AdobeKaitiStd-Regular.otf}{\def\acad@ad@kai{AdobeKaitiStd-Regular.otf}\def\acad@ad@kai@file{1}}{}%
+      }%
+      \IfFontExistsTF{Adobe Fangsong Std}{\def\acad@ad@fang{Adobe Fangsong Std}}{%
+        \IfFontExistsTF{AdobeFangsongStd-Regular.otf}{\def\acad@ad@fang{AdobeFangsongStd-Regular.otf}}{%
+          \let\acad@ad@fang\acad@ad@song
+        }%
+      }%
+      \ifboolexpr{not test {\ifdefempty{\acad@ad@song}} and not test {\ifdefempty{\acad@ad@hei}} and not test {\ifdefempty{\acad@ad@kai}}}{%
+        \def\acad@cjk@provider{adobe-xe}%
+        \acad@xe@resolve@kaiface{\acad@ad@kai}{\acad@ad@kai@file}%
+        \ifnum\acad@ad@song@file=1\relax
+          \ifacad@xe@kai@isfile
+            \setCJKmainfont{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@xe@kai@it@file]%
+            \newCJKfontfamily\acad@cjk@song@fam{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@xe@kai@it@file]%
+          \else
+            \setCJKmainfont{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@ad@kai]%
+            \newCJKfontfamily\acad@cjk@song@fam{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@ad@kai]%
+          \fi
+        \else
+          \setCJKmainfont{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@xe@kai@it@sys]%
+          \newCJKfontfamily\acad@cjk@song@fam{\acad@ad@song}[BoldFont=\acad@ad@hei,ItalicFont=\acad@xe@kai@it@sys]%
+        \fi
+        \setCJKsansfont{\acad@ad@hei}%
+        \setCJKmonofont{\acad@ad@fang}%
+        \newCJKfontfamily\acad@cjk@songbold@fam{\acad@ad@hei}%
+        \newCJKfontfamily\acad@cjk@hei@fam{\acad@ad@hei}%
+        \newCJKfontfamily\acad@cjk@heibold@fam{\acad@ad@hei}%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+        \newCJKfontfamily\acad@cjk@fang@fam{\acad@ad@fang}%
+        \acad@xe@bind@semroles
+      }{%
+        \PackageError{acadpaper}{Requested 'cjkfont=adobe' under XeLaTeX, but Adobe CJK fonts (Adobe Song Std / Adobe Heiti Std / Adobe Kaiti Std) were not found}%
+          {Install licensed Adobe CJK OpenType fonts, or switch to cjkfont=auto / yinshui / songhei / fandol.}%
+      }%
     }{%
     \ifdefstring{\acad@opt@cjkfont}{sourcehan}{%
       \def\acad@sh@ok{0}%
@@ -222,14 +428,14 @@
       }{}%
       \ifnum\acad@sh@ok=1\relax
         \def\acad@cjk@provider{sourcehan}%
-        \acad@xe@find@kai{\acad@sh@kai}{\acad@sh@kai@it}%
+        \acad@xe@find@kai@default
         \IfFontExistsTF{Source Han Serif SC Bold}{%
-          \setCJKmainfont{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@sh@kai@it]%
-          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@sh@kai@it]%
+          \setCJKmainfont{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@xe@kai@it@sys]%
+          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[BoldFont=Source Han Serif SC Bold,ItalicFont=\acad@xe@kai@it@sys]%
           \newCJKfontfamily\acad@cjk@songbold@fam{Source Han Serif SC Bold}%
         }{%
-          \setCJKmainfont{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@sh@kai@it]%
-          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@sh@kai@it]%
+          \setCJKmainfont{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@xe@kai@it@sys]%
+          \newCJKfontfamily\acad@cjk@song@fam{Source Han Serif SC}[AutoFakeBold=1.80,ItalicFont=\acad@xe@kai@it@sys]%
           \newCJKfontfamily\acad@cjk@songbold@fam{Source Han Serif SC}[FakeBold=1.80]%
         }%
         \IfFontExistsTF{Source Han Sans SC Bold}{%
@@ -242,7 +448,7 @@
           \newCJKfontfamily\acad@cjk@heibold@fam{Source Han Sans SC}[FakeBold=1.80]%
         }%
         \setCJKmonofont{Source Han Sans SC}[Scale=0.90]%
-        \newCJKfontfamily\acad@cjk@kai@fam{\acad@sh@kai}[AutoFakeBold=1.70]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.70]%
         \newCJKfontfamily\acad@cjk@fang@fam{Source Han Sans SC}%
         \acad@xe@bind@semroles
       \else
@@ -261,15 +467,15 @@
       }%
       \ifboolexpr{not test {\ifdefempty{\acad@lxgw@song}} and not test {\ifdefempty{\acad@lxgw@hei}}}{%
         \def\acad@cjk@provider{lxgw}%
-        \acad@xe@find@kai{\acad@lxgw@kai}{\acad@lxgw@kai@it}%
-        \setCJKmainfont{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@lxgw@kai@it]%
+        \acad@xe@find@kai@default
+        \setCJKmainfont{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@xe@kai@it@sys]%
         \setCJKsansfont{\acad@lxgw@hei}[AutoFakeBold=1.80]%
         \setCJKmonofont{\acad@lxgw@hei}[Scale=0.90]%
-        \newCJKfontfamily\acad@cjk@song@fam{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@lxgw@kai@it]%
+        \newCJKfontfamily\acad@cjk@song@fam{\acad@lxgw@song}[AutoFakeBold=1.80,ItalicFont=\acad@xe@kai@it@sys]%
         \newCJKfontfamily\acad@cjk@songbold@fam{\acad@lxgw@song}[FakeBold=1.80]%
         \newCJKfontfamily\acad@cjk@hei@fam{\acad@lxgw@hei}[AutoFakeBold=1.80]%
         \newCJKfontfamily\acad@cjk@heibold@fam{\acad@lxgw@hei}[FakeBold=1.80]%
-        \newCJKfontfamily\acad@cjk@kai@fam{\acad@lxgw@kai}[AutoFakeBold=1.70]%
+        \newCJKfontfamily\acad@cjk@kai@fam{\acad@xe@kai@face}[AutoFakeBold=1.70]%
         \newCJKfontfamily\acad@cjk@fang@fam{\acad@lxgw@hei}%
         \acad@xe@bind@semroles
       }{%
@@ -286,16 +492,18 @@
       }{}%
       \ifnum\acad@mac@ok=1\relax
         \def\acad@cjk@provider{mac}%
+        \def\acad@kai@provider{Kaiti SC}%
         \ctexset{fontset=mac}%
         \acad@xe@bind@ctexroles
+        \acad@xe@apply@ctexkai@override
       \else
         \PackageError{acadpaper}{Requested 'cjkfont=mac', but macOS CJK fonts (Songti SC / PingFang SC / Kaiti SC) were not found}%
-          {Use cjkfont=mac on macOS, or switch to cjkfont=auto / yinshui / fandol / windows.}%
+          {Use cjkfont=mac on macOS, or switch to cjkfont=songhei / auto / yinshui / fandol / windows.}%
       \fi
     }{%
       \PackageError{acadpaper}{Unknown CJK font recipe 'cjkfont=\acad@opt@cjkfont'}%
-        {Allowed values: auto, yinshui, fandol, windows, sourcehan, lxgw, mac, custom.}%
-    }}}}}}}}
+        {Allowed values: auto, yinshui, songhei, windows, adobe, fandol, sourcehan, lxgw, mac, custom.}%
+    }}}}}}}}}}
   \else
     %% pdfLaTeX CJK fontset resolution (no shell-escape: \IfFileExists on TEXINPUTS)
     \ifdefstring{\acad@opt@cjkfont}{custom}{%
@@ -303,23 +511,27 @@
     }{%
     \ifdefstring{\acad@opt@cjkfont}{fandol}{%
       \PackageError{acadpaper}{CTeX 'fandol' fontset is not supported in direct pdfLaTeX PDF mode}%
-        {Use XeLaTeX with cjkfont=fandol, or use cjkfont=auto / yinshui / windows under pdfLaTeX.}%
+        {Use XeLaTeX with cjkfont=fandol, or use cjkfont=auto / yinshui / songhei / windows under pdfLaTeX.}%
     }{%
     \ifboolexpr{test {\ifdefstring{\acad@opt@cjkfont}{sourcehan}} or
                 test {\ifdefstring{\acad@opt@cjkfont}{lxgw}} or
+                test {\ifdefstring{\acad@opt@cjkfont}{adobe}} or
                 test {\ifdefstring{\acad@opt@cjkfont}{mac}}}{%
       \PackageError{acadpaper}{CJK fontset '\acad@opt@cjkfont' is not supported in direct pdfLaTeX PDF mode}%
-        {Switch to XeLaTeX for cjkfont=\acad@opt@cjkfont, or use cjkfont=auto / yinshui / windows under pdfLaTeX.}%
+        {Switch to XeLaTeX for cjkfont=\acad@opt@cjkfont, or use cjkfont=auto / yinshui / songhei / windows under pdfLaTeX.}%
     }{%
     \ifdefstring{\acad@opt@cjkfont}{auto}{%
       \IfFileExists{ctex-fontset-yinshui.def}{%
         \def\acad@cjk@provider{yinshui-def}%
+        \def\acad@kai@provider{YinshuiWenKai}%
         \ctexset{fontset=yinshui}%
       }{%
         \IfFileExists{ctex-fontset-windows.def}{%
           \IfFileExists{zhwinfonts.tex}{%
             \PackageWarning{acadpaper}{ctex-fontset-yinshui.def not found under pdfLaTeX; falling back to ctex 'windows' fontset}%
             \def\acad@cjk@provider{windows-fallback}%
+            \def\acad@kai@provider{simkai.ttf}%
+            \acad@pdf@winboldtrue
             \ctexset{fontset=windows}%
           }{%
             \PackageError{acadpaper}{No usable pdfLaTeX CJK fontset mapping found (yinshui and zhwinfonts missing)}%
@@ -334,37 +546,86 @@
     \ifdefstring{\acad@opt@cjkfont}{yinshui}{%
       \IfFileExists{ctex-fontset-yinshui.def}{%
         \def\acad@cjk@provider{yinshui-def}%
+        \def\acad@kai@provider{YinshuiWenKai}%
         \ctexset{fontset=yinshui}%
       }{%
         \PackageError{acadpaper}{Requested 'cjkfont=yinshui' under pdfLaTeX, but ctex-fontset-yinshui.def was not found}%
-          {Upgrade to CTeX >= 2.6.7 with yinshui, or switch to XeLaTeX / cjkfont=auto.}%
+          {Upgrade to CTeX >= 2.6.7 with yinshui, or switch to XeLaTeX / cjkfont=auto / songhei.}%
       }%
     }{%
-    \ifdefstring{\acad@opt@cjkfont}{windows}{%
+    \ifboolexpr{test {\ifdefstring{\acad@opt@cjkfont}{windows}} or
+                test {\ifdefstring{\acad@opt@cjkfont}{songhei}}}{%
       \IfFileExists{ctex-fontset-windows.def}{%
         \IfFileExists{zhwinfonts.tex}{%
-          \def\acad@cjk@provider{windows}%
+          \ifdefstring{\acad@opt@cjkfont}{songhei}{\def\acad@cjk@provider{songhei-windows-pdf}}{\def\acad@cjk@provider{windows}}%
+          \def\acad@kai@provider{simkai.ttf}%
+          \acad@pdf@winboldtrue
           \ctexset{fontset=windows}%
         }{%
-          \PackageError{acadpaper}{Requested 'cjkfont=windows' under pdfLaTeX, but zhwinfonts.tex was not found}%
+          \PackageError{acadpaper}{Requested 'cjkfont=\acad@opt@cjkfont' under pdfLaTeX, but zhwinfonts.tex was not found}%
             {Install zhmetrics/zhwinfonts or switch to XeLaTeX.}%
         }%
       }{%
-        \PackageError{acadpaper}{Requested 'cjkfont=windows' but ctex-fontset-windows.def was not found}{Switch to XeLaTeX.}%
+        \PackageError{acadpaper}{Requested 'cjkfont=\acad@opt@cjkfont' but ctex-fontset-windows.def was not found}{Switch to XeLaTeX.}%
       }%
     }{%
       \PackageError{acadpaper}{Unknown pdfLaTeX CJK recipe 'cjkfont=\acad@opt@cjkfont'}%
-        {Under pdfLaTeX, use cjkfont=auto, yinshui, windows, or custom.}%
+        {Under pdfLaTeX, use cjkfont=auto, yinshui, songhei, windows, or custom.}%
     }}}}}}
 
+    % Under pdfLaTeX CTeX 'windows' fontset, c70rm.fd maps rm/bx/n cleanly to unihei (simhei.ttf, zero CJKb smear),
+    % whereas explicit \songti\bfseries / \heiti\bfseries hit c70zhsong/c70zhhei CJKb fake-bold!
     \newcommand{\acad@cjk@song}{\songti\rmfamily\mdseries}
-    \newcommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}
     \newcommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}
-    \newcommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}
+    \ifacad@pdf@winbold
+      \newcommand{\acad@cjk@songbold}{\CJKfamily{rm}\rmfamily\bfseries}
+      \newcommand{\acad@cjk@heibold}{\CJKfamily{rm}\sffamily\bfseries}
+    \else
+      \newcommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}
+      \newcommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}
+    \fi
     \newcommand{\acad@cjk@kai}{\kaishu\mdseries}
     \newcommand{\acad@cjk@fang}{\fangsong\mdseries}
+
+    % Orthogonal pdfLaTeX kaifont override (runs on shipout/firstpage AFTER ctex-zhmap-windows.tex!)
+    % Note: \IfFileExists searches TEXINPUTS (not TTFONTS), so probe zhwinfonts.tex / ctex-fontset-yinshui.def.
+    \ifdefstring{\acad@opt@kaifont}{auto}{}{%
+    \ifdefstring{\acad@opt@kaifont}{kaiti}{%
+      \IfFileExists{zhwinfonts.tex}{%
+        \def\acad@kai@provider{simkai.ttf}%
+        \AddToHook{shipout/firstpage}{%
+          \pdfmapline{=unikai@Unicode@ <simkai.ttf}%
+          \pdfmapline{=unikaisl@Unicode@ <simkai.ttf}%
+        }%
+      }{%
+        \PackageError{acadpaper}{Requested 'kaifont=kaiti' under pdfLaTeX, but zhwinfonts.tex was not found}%
+          {Install zhmetrics/zhwinfonts on Windows or switch to XeLaTeX.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{yinshui}{%
+      \IfFileExists{ctex-fontset-yinshui.def}{%
+        \def\acad@kai@provider{YinshuiWenKai-Regular.ttf}%
+        \AddToHook{shipout/firstpage}{%
+          \pdfmapline{=unikai@Unicode@ <YinshuiWenKai-Regular.ttf}%
+          \pdfmapline{=unikaisl@Unicode@ <YinshuiWenKai-Regular.ttf}%
+        }%
+      }{%
+        \PackageError{acadpaper}{Requested 'kaifont=yinshui' under pdfLaTeX, but ctex-fontset-yinshui.def was not found}%
+          {Install Yinshui fonts/ctex-fontset-yinshui.def or use kaifont=auto / kaiti.}%
+      }%
+    }{%
+      \PackageError{acadpaper}{Option 'kaifont=\acad@opt@kaifont' is only supported under XeLaTeX}%
+        {Under pdfLaTeX, use kaifont=auto, kaifont=kaiti (simkai.ttf), or kaifont=yinshui; switch to XeLaTeX for stkaiti / adobe / fandol.}%
+    }}}
   \fi
 \fi
+
+% Theorem/proposition/assumption body font switch (default: KaiTi matching ctexart + amsthm plain style)
+\ifdefstring{\acad@opt@thmfont}{song}{%
+  \newcommand{\acad@thm@bodyfont}{\normalfont}%
+}{%
+  \newcommand{\acad@thm@bodyfont}{\acad@cjk@kai}%
+}
 
 % Apply CJK micro-typography unconditionally across ALL class-owned & fontset=none documents!
 \ifacad@xe
@@ -1000,6 +1261,6 @@
   \renewcommand{\thefootnote}{\expandafter\acad@fmt@fn\expandafter{\number\value{footnote}}}
 \fi
 
-\renewcommand*{\@makefnmark}{\hbox{\@textsuperscript{\normalfont\@thefnmark}}}
+\renewcommand*{\@makefnmark}{\hbox{\@textsuperscript{\acad@in@fnmarktrue\normalfont\@thefnmark}}}
 
 \endinput

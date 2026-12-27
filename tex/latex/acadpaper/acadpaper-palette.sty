@@ -1,8 +1,8 @@
 %% ============================================================================
-%% acadpaper-palette.sty — Nine exact sRGB palettes & monochrome/linkmode rules
+%% acadpaper-palette.sty — Ten exact sRGB palettes & monochrome/linkmode rules
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-palette}[2026/12/26 v1.0.0 Acadpaper Palette]
+\ProvidesPackage{acadpaper-palette}[2026/12/27 v1.1.0 Acadpaper Palette]
 
 % Exact 8-role sRGB definitions (never xcolor-blended!) plus classic-hierarchy auxiliary roles.
 \csdef{acad@pal@navy}{%
@@ -69,6 +69,14 @@
     slate,343D4B;muted,5C636A;note,484F56;asmpbar,50445C;asmptitle,3B3245;asmpborder,DCE0E4%
   }%
 }
+\csdef{acad@pal@cobalt}{%
+  \definecolorset{HTML}{acad}{}{%
+    accent,3B4D9B;deep,24316B;sec,2B3B7D;cite,3B4D9B;link,665178;%
+    surface,F5F7FC;asmpbg,F8F7FA;band,EEF2FA;rule,C5CCE2;%
+    lightrule,DFE4F2;mid,68749E;pipe,7D8496;ink,202530;tblzebra,F5F7FC;%
+    slate,2F3A56;muted,69707D;note,525A6B;asmpbar,6E5B7D;asmptitle,4A3B58;asmpborder,E2DDE8%
+  }%
+}
 \csdef{acad@pal@mono}{%
   \definecolorset{HTML}{acad}{}{%
     accent,262626;deep,000000;cite,262626;link,4D4D4D;%
@@ -79,6 +87,9 @@
 }
 
 \csuse{acad@pal@\acad@eff@palette}
+
+% Default section-heading tone `acadsec` falls back to `acaddeep` on palettes without an explicit step
+\@ifundefined{\string\color@acadsec}{\colorlet{acadsec}{acaddeep}}{}
 
 % Auxiliary furniture gray (restrained dark charcoal for screen & B&W print legibility)
 \ifdefstring{\acad@opt@layout}{minimal}{%

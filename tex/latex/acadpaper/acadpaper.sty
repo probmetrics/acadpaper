@@ -113,11 +113,14 @@
     ornament      .code:n = { \__acad_store_key:nn {ornament} {#1} },
     palette       .code:n = { \__acad_store_key:nn {palette} {#1} },
     linkmode      .code:n = { \__acad_store_key:nn {linkmode} {#1} },
+    corrsymbol    .code:n = { \__acad_store_key:nn {corrsymbol} {#1} },
     runninghead   .code:n = { \__acad_store_key:nn {runninghead} {#1} },
     sectionrule   .code:n = { \__acad_store_key:nn {sectionrule} {#1} },
     coverabstract .code:n = { \__acad_store_bool_key:nn {coverabstract} {#1} },
     coverabstract .default:n = {true},
     cjkfont       .code:n = { \__acad_store_key:nn {cjkfont} {#1} },
+    kaifont       .code:n = { \__acad_store_key:nn {kaifont} {#1} },
+    thmfont       .code:n = { \__acad_store_key:nn {thmfont} {#1} },
     font          .code:n = { \__acad_store_key:nn {font} {#1} },
     textfont      .code:n = { \__acad_store_key:nn {textfont} {#1} },
     sansfont      .code:n = { \__acad_store_key:nn {sansfont} {#1} },
@@ -140,7 +143,7 @@
       {
         \PackageError{acadpaper}
           {Unknown~package~option~'\l_keys_key_str'}
-          {Valid~options:~layout,~ornament,~palette,~linkmode,~runninghead,~sectionrule,~coverabstract,~cjkfont,~font,~textfont,~sansfont,~mathfont,~cal,~bib,~bibnum,~bibstyle,~pagebreak,~appendixnum,~anonymous,~landscape,~lang,~lyx.}
+          {Valid~options:~layout,~ornament,~palette,~linkmode,~corrsymbol,~thmfont,~runninghead,~sectionrule,~coverabstract,~cjkfont,~kaifont,~font,~textfont,~sansfont,~mathfont,~cal,~bib,~bibnum,~bibstyle,~pagebreak,~appendixnum,~anonymous,~landscape,~lang,~lyx.}
       }
   }
 \ProcessKeyOptions[acadpaper]
@@ -169,18 +172,24 @@
 \newif\ifacad@lyx
 \ifdefstring{\acad@opt@lyx}{true}{\acad@lyxtrue}{\acad@lyxfalse}
 
-% Layout default: 'oxford'
-\edef\acad@opt@layout{\acad@getraw{layout}{oxford}}
-\acad@checkenum{layout}{\acad@opt@layout}{classic,minimal,oxford,moss,swiss}
+% Layout default: 'academy' (centered-serif chromatic minimal, palette=cobalt, linkmode=dual)
+\edef\acad@opt@layout{\acad@getraw{layout}{academy}}
+\acad@checkenum{layout}{\acad@opt@layout}{classic,minimal,oxford,moss,swiss,academy}
 
 \edef\acad@opt@ornament{\acad@getraw{ornament}{auto}}
 \acad@checkenum{ornament}{\acad@opt@ornament}{auto,minimal,refined}
 
 \edef\acad@opt@palette{\acad@getraw{palette}{auto}}
-\acad@checkenum{palette}{\acad@opt@palette}{auto,navy,pine,plum,graphite,ocean,oxblood,moss,indigo,mono}
+\acad@checkenum{palette}{\acad@opt@palette}{auto,navy,pine,plum,graphite,ocean,oxblood,moss,indigo,cobalt,mono}
 
 \edef\acad@opt@linkmode{\acad@getraw{linkmode}{auto}}
 \acad@checkenum{linkmode}{\acad@opt@linkmode}{auto,mono,dual,black}
+
+\edef\acad@opt@corrsymbol{\acad@getraw{corrsymbol}{star}}
+\acad@checkenum{corrsymbol}{\acad@opt@corrsymbol}{star,fullstar,hexstar,dagger,sharp}
+
+\edef\acad@opt@thmfont{\acad@getraw{thmfont}{kai}}
+\acad@checkenum{thmfont}{\acad@opt@thmfont}{kai,song}
 
 \edef\acad@opt@runninghead{\acad@getraw{runninghead}{auto}}
 \edef\acad@opt@sectionrule{\acad@getraw{sectionrule}{auto}}
@@ -192,7 +201,12 @@
 \ifdefstring{\acad@opt@coverabstract}{true}{\acad@coverabstracttrue}{\acad@coverabstractfalse}
 
 \edef\acad@opt@cjkfont{\acad@getraw{cjkfont}{auto}}
-\acad@checkenum{cjkfont}{\acad@opt@cjkfont}{auto,yinshui,fandol,sourcehan,lxgw,windows,mac,custom}
+\acad@checkenum{cjkfont}{\acad@opt@cjkfont}{auto,yinshui,songhei,windows,adobe,fandol,sourcehan,lxgw,mac,custom}
+
+\edef\acad@opt@kaifont{\acad@getraw{kaifont}{auto}}
+\ifdefstring{\acad@opt@kaifont}{traditional}{\def\acad@opt@kaifont{kaiti}}{}
+\ifdefstring{\acad@opt@kaifont}{simkai}{\def\acad@opt@kaifont{kaiti}}{}
+\acad@checkenum{kaifont}{\acad@opt@kaifont}{auto,kaiti,stkaiti,adobe,fandol,yinshui}
 
 % Normalize Latin & math font aliases cleanly
 \newcommand{\acad@normtextfont}[2]{%
@@ -277,12 +291,17 @@
   \ifdefstring{\acad@opt@layout}{oxford}{\def\acad@eff@palette{oxblood}}{}%
   \ifdefstring{\acad@opt@layout}{moss}{\def\acad@eff@palette{moss}}{}%
   \ifdefstring{\acad@opt@layout}{swiss}{\def\acad@eff@palette{indigo}}{}%
+  \ifdefstring{\acad@opt@layout}{academy}{\def\acad@eff@palette{cobalt}}{}%
 }{%
   \let\acad@eff@palette\acad@opt@palette
 }
 
 \ifdefstring{\acad@opt@linkmode}{auto}{%
-  \ifdefstring{\acad@opt@layout}{classic}{\def\acad@eff@linkmode{dual}}{\def\acad@eff@linkmode{mono}}%
+  \ifboolexpr{test {\ifdefstring{\acad@opt@layout}{classic}} or test {\ifdefstring{\acad@opt@layout}{academy}}}{%
+    \def\acad@eff@linkmode{dual}%
+  }{%
+    \def\acad@eff@linkmode{mono}%
+  }%
 }{%
   \let\acad@eff@linkmode\acad@opt@linkmode
 }
@@ -297,13 +316,17 @@
 \newif\ifacad@sectionrule
 \ifdefstring{\acad@opt@sectionrule}{auto}{%
   \ifdefstring{\acad@eff@ornament}{refined}{%
-    \ifdefstring{\acad@opt@layout}{oxford}{\acad@sectionrulefalse}{\acad@sectionruletrue}%
+    \ifboolexpr{test {\ifdefstring{\acad@opt@layout}{oxford}} or test {\ifdefstring{\acad@opt@layout}{academy}}}{%
+      \acad@sectionrulefalse
+    }{%
+      \acad@sectionruletrue
+    }%
   }{\acad@sectionrulefalse}%
 }{%
   \ifdefstring{\acad@opt@sectionrule}{true}{\acad@sectionruletrue}{\acad@sectionrulefalse}%
 }
-% Hard rule: oxford and minimal ALWAYS suppress section bottom rules
-\ifboolexpr{test {\ifdefstring{\acad@opt@layout}{oxford}} or test {\ifdefstring{\acad@opt@layout}{minimal}}}{%
+% Hard rule: oxford, academy, and minimal ALWAYS suppress section bottom rules
+\ifboolexpr{test {\ifdefstring{\acad@opt@layout}{oxford}} or test {\ifdefstring{\acad@opt@layout}{academy}} or test {\ifdefstring{\acad@opt@layout}{minimal}}}{%
   \ifacad@sectionrule
     \PackageWarning{acadpaper}{Option 'sectionrule=true' is disabled for layout '\acad@opt@layout'; forcing false}%
     \acad@logdiag{sectionrule_forced=false}%
@@ -368,8 +391,8 @@
   \typeout{========================================================================}%
   \typeout{ACAD-CONFIG-SUMMARY: v=1.0.0 eng=\acad@engine\space cls=ctexart lyx=\acad@opt@lyx}%
   \typeout{ACAD-CONFIG-LAYOUT: req=\acad@opt@layout/\acad@opt@ornament\space eff=\acad@opt@layout/\acad@eff@ornament\space pal=\acad@eff@palette\space lm=\acad@eff@linkmode}%
-  \typeout{ACAD-CONFIG-FLAGS: rh=\ifacad@runninghead true\else false\fi\space sr=\ifacad@sectionrule true\else false\fi\space pb=\acad@opt@pagebreak\space apx=\acad@opt@appendixnum\space anon=\ifacad@anonymous true\else false\fi\space ls=\ifacad@landscape true\else false\fi}%
-  \typeout{ACAD-CONFIG-CJK: req=\acad@opt@cjkfont\space cls=\acad@class@fontset\space prov=\acad@cjk@provider}%
+  \typeout{ACAD-CONFIG-FLAGS: rh=\ifacad@runninghead true\else false\fi\space sr=\ifacad@sectionrule true\else false\fi\space pb=\acad@opt@pagebreak\space apx=\acad@opt@appendixnum\space anon=\ifacad@anonymous true\else false\fi\space ls=\ifacad@landscape true\else false\fi\space cs=\acad@opt@corrsymbol\space tf=\acad@opt@thmfont}%
+  \typeout{ACAD-CONFIG-CJK: req=\acad@opt@cjkfont\space cls=\acad@class@fontset\space prov=\acad@cjk@provider\space kai=\acad@opt@kaifont(\acad@kai@provider)}%
   \typeout{ACAD-CONFIG-LATIN: text=\acad@eff@textfont(\acad@text@provider)\space sans=\acad@sans@provider\space math=\acad@eff@mathfont(\acad@math@backend)}%
   \typeout{ACAD-CONFIG-BIB: req=\acad@opt@bib\space owner=\acad@bib@owner\space active=\acad@bib@active\space bibnum=\ifacad@bibnum true\else false\fi}%
   \typeout{========================================================================}%

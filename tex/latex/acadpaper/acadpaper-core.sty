@@ -161,6 +161,132 @@
   \PackageWarning{acadpaper}{Could not patch amsmath \string\insplit@}%
 }
 
+%% -------------------- Front-Page Author Footnote Symbols & Aligned Footnote Zones --------------------
+\newif\ifacad@in@fnmark
+\newif\ifacad@in@titlefn
+\newif\ifacad@has@frontfn
+\newif\ifacad@bodyfn@gapped
+\newsavebox{\acad@fnmark@box}
+\newdimen\acad@fn@w
+
+% Pure-vector heavy six-pointed asterisk (uses TikZ already loaded by tcolorbox skins;
+% 100% uni=yes compliant & identical across XeLaTeX and pdfLaTeX without pifont Type1C uni=no!).
+\DeclareRobustCommand{\acad@hexstar@bot}{%
+  \raisebox{0.02ex}{\tikz[baseline=-0.26em]{%
+    \foreach \a in {0,60,120}{%
+      \draw[line width=0.078em,line cap=round] (\a:0.255em)--(\a+180:0.255em);%
+    }%
+  }}%
+}
+\DeclareRobustCommand{\acad@hexstar@sup}{%
+  \tikz[baseline=-0.25em]{%
+    \foreach \a in {0,60,120}{%
+      \draw[line width=0.072em,line cap=round] (\a:0.23em)--(\a+180:0.23em);%
+    }%
+  }%
+}
+
+\newcommand{\acad@sym@star}{%
+  \ifacad@in@fnmark
+    \raisebox{-0.05ex}{\scalebox{1.10}{\normalfont\rmfamily *}}%
+  \else
+    \raisebox{-0.22ex}{\scalebox{1.32}{\normalfont\rmfamily *}}%
+  \fi
+}
+\newcommand{\acad@sym@fullstar}{%
+  \ifacad@in@fnmark
+    \raisebox{0.04ex}{\scalebox{0.84}{\normalfont ＊}}%
+  \else
+    \raisebox{-0.06ex}{\normalfont ＊}%
+  \fi
+}
+\newcommand{\acad@sym@hexstar}{%
+  \ifacad@in@fnmark\acad@hexstar@sup\else\acad@hexstar@bot\fi
+}
+\newcommand{\acad@sym@dagger}{%
+  \ifacad@in@fnmark{\normalfont\rmfamily\textdagger}\else\raisebox{0.02ex}{\normalfont\rmfamily\textdagger}\fi
+}
+\newcommand{\acad@sym@ddagger}{%
+  \ifacad@in@fnmark{\normalfont\rmfamily\textdaggerdbl}\else\raisebox{0.02ex}{\normalfont\rmfamily\textdaggerdbl}\fi
+}
+\newcommand{\acad@sym@sharp}{%
+  \ifacad@in@fnmark\scalebox{0.90}{\normalfont\rmfamily \#}\else{\normalfont\rmfamily \#}\fi
+}
+\newcommand{\acad@sym@sect}{{\normalfont\rmfamily\S}}
+\newcommand{\acad@sym@para}{{\normalfont\rmfamily\P}}
+\newcommand{\acad@sym@bardbl}{{\normalfont\rmfamily\textbardbl}}
+
+% Symbol-matched flush-left marker slot width for front-page \thanks (keeps tight optical gap & 0em outer axis)
+\ifdefstring{\acad@opt@corrsymbol}{fullstar}{%
+  \def\acad@titlefn@slotw{1.30em}%
+}{%
+  \ifdefstring{\acad@opt@corrsymbol}{hexstar}{%
+    \def\acad@titlefn@slotw{1.15em}%
+  }{%
+    \def\acad@titlefn@slotw{1.05em}%
+  }%
+}
+
+\DeclareRobustCommand{\acad@titlefn@glyph}[1]{%
+  \ifdefstring{\acad@opt@corrsymbol}{fullstar}{%
+    \ifcase#1\or\acad@sym@fullstar\or\acad@sym@dagger\or\acad@sym@ddagger\or\acad@sym@sect\or\acad@sym@para\or\acad@sym@bardbl\or\acad@sym@fullstar\acad@sym@fullstar\or\acad@sym@dagger\acad@sym@dagger\or\acad@sym@ddagger\acad@sym@ddagger\else(\number#1)\fi
+  }{%
+  \ifdefstring{\acad@opt@corrsymbol}{hexstar}{%
+    \ifcase#1\or\acad@sym@hexstar\or\acad@sym@dagger\or\acad@sym@ddagger\or\acad@sym@sect\or\acad@sym@para\or\acad@sym@bardbl\or\acad@sym@hexstar\kern0.06em\acad@sym@hexstar\or\acad@sym@dagger\acad@sym@dagger\or\acad@sym@ddagger\acad@sym@ddagger\else(\number#1)\fi
+  }{%
+  \ifdefstring{\acad@opt@corrsymbol}{dagger}{%
+    \ifcase#1\or\acad@sym@dagger\or\acad@sym@ddagger\or\acad@sym@star\or\acad@sym@sect\or\acad@sym@para\or\acad@sym@bardbl\or\acad@sym@dagger\acad@sym@dagger\or\acad@sym@ddagger\acad@sym@ddagger\or\acad@sym@star\acad@sym@star\else(\number#1)\fi
+  }{%
+  \ifdefstring{\acad@opt@corrsymbol}{sharp}{%
+    \ifcase#1\or\acad@sym@sharp\or\acad@sym@star\or\acad@sym@dagger\or\acad@sym@ddagger\or\acad@sym@sect\or\acad@sym@para\or\acad@sym@sharp\acad@sym@sharp\or\acad@sym@star\acad@sym@star\or\acad@sym@dagger\acad@sym@dagger\else(\number#1)\fi
+  }{%
+    % Default: star (scaled upright text asterisk)
+    \ifcase#1\or\acad@sym@star\or\acad@sym@dagger\or\acad@sym@ddagger\or\acad@sym@sect\or\acad@sym@para\or\acad@sym@bardbl\or\acad@sym@star\acad@sym@star\or\acad@sym@dagger\acad@sym@dagger\or\acad@sym@ddagger\acad@sym@ddagger\else(\number#1)\fi
+  }}}}%
+}
+\newcommand*\acad@fmt@titlefn[1]{\expandafter\acad@titlefn@glyph\expandafter{\number#1}}
+
+% Exact physical-page .aux tracking so the 4.5pt zone gap appears ONLY when body footnote ①
+% lands on the SAME physical page as front-page author/funding notes (never orphan on P1 or P2!).
+\gdef\acad@aux@frontfnpg{}
+\gdef\acad@aux@bodyfnpg{}
+\newcommand{\acad@reg@frontfnpg}[1]{\gdef\acad@aux@frontfnpg{#1}}
+\newcommand{\acad@reg@bodyfnpg}[1]{\ifx\acad@aux@bodyfnpg\@empty\gdef\acad@aux@bodyfnpg{#1}\fi}
+\newcommand{\acad@chk@frontfnpg}[1]{%
+  \def\acad@tmp@pg{#1}%
+  \ifx\acad@aux@frontfnpg\acad@tmp@pg\else
+    \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+  \fi
+}
+\newcommand{\acad@chk@bodyfnpg}[1]{%
+  \ifcsdef{acad@chk@bfnseen}{}{%
+    \csgdef{acad@chk@bfnseen}{1}%
+    \def\acad@tmp@pg{#1}%
+    \ifx\acad@aux@bodyfnpg\acad@tmp@pg\else
+      \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+    \fi
+  }%
+}
+\newcommand{\acad@record@frontfnpg}{%
+  \global\acad@has@frontfntrue
+  \if@filesw
+    \write\@auxout{%
+      \string\ifdefined\string\acad@reg@frontfnpg
+        \string\acad@reg@frontfnpg{\the\value{page}}%
+      \string\fi
+    }%
+  \fi
+}
+\newcommand{\acad@record@bodyfnpg}{%
+  \if@filesw
+    \write\@auxout{%
+      \string\ifdefined\string\acad@reg@bodyfnpg
+        \string\acad@reg@bodyfnpg{\the\value{page}}%
+      \string\fi
+    }%
+  \fi
+}
+
 \AddToHook{begindocument/before}{%
   \setlength{\abovedisplayskip}{\acad@skin@displayskip}%
   \setlength{\belowdisplayskip}{\acad@skin@displayskip}%
@@ -171,15 +297,55 @@
   % renders at its true calibrated ~1.45-1.47x ratio (never double-stretched to >2.0x!).
   \renewcommand{\footnotelayout}{\linespread{1.0}\selectfont}%
   % Bottom-of-page footnotes follow Chinese publishing standard (clreq):
-  % baseline-aligned mark in a uniform 2.0em hanging box (in-text mark stays superscript!).
+  % - Front-page \thanks: flush-left 0em axis with snug symbol-matched slot (1.05-1.30em);
+  % - Front-page unmarked authornote (\acadthanks): flush-left 0em aligned directly with *;
+  % - Body footnotes ①-⑳: 1.45em hanging box (auto-widening for (21)+) with 4.5pt zone gap
+  %   ONLY when body footnote ① lands on the same physical page as front-page notes.
   \renewcommand\@makefntext[1]{%
     \linespread{1.0}\selectfont
     \setlength{\parindent}{0pt}%
+    \acad@in@fnmarkfalse
     \ifx\@thefnmark\@empty
       \noindent#1%
     \else
-      \hangindent=1.85em\hangafter=1\noindent
-      \makebox[1.85em][l]{\normalfont\footnotesize\@thefnmark}#1%
+      \ifacad@in@titlefn
+        \sbox{\acad@fnmark@box}{\normalfont\footnotesize\@thefnmark}%
+        \acad@fn@w=\acad@titlefn@slotw\relax
+        \ifdim\dimexpr\wd\acad@fnmark@box + 0.35em\relax>\acad@fn@w
+          \acad@fn@w=\dimexpr\wd\acad@fnmark@box + 0.35em\relax
+        \fi
+        \hangindent=\acad@fn@w\hangafter=1\noindent
+        \makebox[\acad@fn@w][l]{\usebox{\acad@fnmark@box}}\acad@record@frontfnpg #1%
+      \else
+        % Check whether first real document footnote needs the 4.5pt front-matter zone separator
+        \def\acad@do@recbfn{0}%
+        \ifdefstring{\@mpfn}{footnote}{%
+          \ifnum\value{footnote}=1\relax
+            \ifacad@bodyfn@gapped\else
+              \global\acad@bodyfn@gappedtrue
+              \def\acad@do@recbfn{1}%
+              \ifacad@has@frontfn
+                \ifboolexpr{not test {\ifdefempty{\acad@aux@frontfnpg}} and not test {\ifdefempty{\acad@aux@bodyfnpg}}}{%
+                  \ifdefequal{\acad@aux@frontfnpg}{\acad@aux@bodyfnpg}{\vskip 4.5pt\relax}{}%
+                }{%
+                  \ifdefstring{\acad@opt@layout}{minimal}{}{%
+                    \ifnum\value{page}=1\relax\vskip 4.5pt\relax\fi
+                  }%
+                }%
+              \fi
+            \fi
+          \fi
+        }{}%
+        \sbox{\acad@fnmark@box}{\normalfont\footnotesize\@thefnmark}%
+        \acad@fn@w=1.45em\relax
+        \ifdim\dimexpr\wd\acad@fnmark@box + 0.35em\relax>\acad@fn@w
+          \acad@fn@w=\dimexpr\wd\acad@fnmark@box + 0.35em\relax
+        \fi
+        \hangindent=\acad@fn@w\hangafter=1\noindent
+        \makebox[\acad@fn@w][l]{\usebox{\acad@fnmark@box}}%
+        \ifnum\acad@do@recbfn=1\relax\acad@record@bodyfnpg\fi
+        #1%
+      \fi
     \fi
   }%
   \begingroup
@@ -304,6 +470,8 @@
 % enddocument/info runs right BEFORE LaTeX2e rereads \jobname.aux (enddocument/afteraux was too late!).
 \AddToHook{enddocument/info}{%
   \let\acad@reg@pgfirsty\acad@chk@pgfirsty
+  \let\acad@reg@frontfnpg\acad@chk@frontfnpg
+  \let\acad@reg@bodyfnpg\acad@chk@bodyfnpg
 }
 
 \gdef\acad@lastsec{}

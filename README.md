@@ -4,21 +4,22 @@
 
 **`acadpaper`** 是一套适用于经济学、管理学与社会科学中文学术论文的开源 LaTeX 与 LyX 排版宏包，支持中英文双语摘要及双语图表标题（纯英文 `article` 模式留待后续版本）。本项目与学术演示模板 **`acadtalk-beamer`** 及 Stata 绘图工具包 **`acadfig-stata`** 同属 **[`AcadPub Suite`](#acadpub-suite-学术出版工具系列)**。
 
-全部设置集中在导言区的一条 `\usepackage` 命令中。在同一编译引擎和编辑方式（纯 LaTeX 或 LyX）下，作者只需调整 `layout` 与 `ornament` 选项，即可在 **5 套版式（共 9 种有效组合）** 之间切换，无需修改正文文字、数学公式、表格、引文与附录。
+全部设置集中在导言区的一条 `\usepackage` 命令中。在同一编译引擎和编辑方式（纯 LaTeX 或 LyX）下，作者只需调整 `layout` 与 `ornament` 选项，即可在 **6 套版式（共 11 种有效组合）** 与 **10 套 sRGB 色板** 之间切换，无需修改正文文字、数学公式、表格、引文与附录。
 
 ---
 
 ## 主要特点
 
 - **统一配置，选项独立**：导言区只需写一条 `\usepackage[layout=..., ornament=..., palette=..., cjkfont=..., font=..., ...]{acadpaper}`。各选项互不干扰，书写顺序不限；切换版式时，正文内容保持不变。
-- **5 套版式，9 种有效组合**：
-  - `oxford`（默认 `minimal` 简约版，另提供 `refined` 修饰版）：居中衬线传统版式，标题下方设 32 mm 深红色短横线，节标题不加下划线，摘要不设左右边线。
+- **6 套版式，11 种有效组合**：
+  - `academy`（**全局默认 `minimal` 简约版**，另提供 `refined` 修饰版）：居中全衬线学院派，承袭 `oxford` 居中骨架、32 mm 锚线与纯黑正文，默认配 `cobalt` 钴蓝色板与蓝/莫兰迪灰藤紫双色链接（钴蓝主标题与锚线、深钴蓝一级节标与表题、莫兰迪灰藤紫单线假设左杠与内部交叉引用、冷灰单位与表注）；`refined` 增配浅蓝与淡紫微底及浅蓝表头带。
+  - `oxford`（`minimal` / `refined`）：居中衬线传统版式，全纯黑标题与正文，标题下方设 32 mm 深红色短横线，节标题不加下划线，摘要不设左右边线。
   - `minimal`（极简工作论文版式）：独立无框封面页（居中排印“摘 要”，首页不显示页眉与页脚，摘要后自动换页），版心宽 159 mm、正文 1.39 倍行距（与 `oxford`、`moss` 一致），默认关闭页眉，假设与定理采用 2 em 缩进无框楷体，证明采用 2 em 缩进宋体。
   - `moss`（`minimal` / `refined`）：页顶设 30% 与 70% 两段深绿色装饰横线，标题与作者信息左对齐，一级节标题首行缩进 2 em；修饰版为摘要、定理与要点框增加浅灰绿色底纹，并在一级节标题下方绘制通栏浅灰细线，同时在距左缘 2 em 处叠加 22 mm 深绿色强调段。
   - `swiss`（`minimal` / `refined`）：黑体与宋体混排，一级节标题编号与正文首行对齐 2 em 垂直基准线，靛蓝色竖杠 `▌` 悬挂在基准线左侧（不进入页眉与 PDF 书签）；修饰版采用浅灰蓝色表头与左对齐通栏定理标题带。
   - `classic`（`minimal` / `refined`）：以藏青色为主色的传统版式，默认区分引文与内部交叉引用两类链接颜色；`refined` 配浅色底纹摘要框、定理框与节标题下细线，`minimal` 保持纯白底色并仅保留左侧细线装饰。
-- **中文字体、西文字体与数学字体各自独立**：中文（`cjkfont`）、西文衬线（`textfont`）、西文无衬线（`sansfont`）与数学公式（`mathfont`）可以分开指定或自由组合。默认使用开源配置 `cjkfont=auto` 与 `font=libertinus`，下载解压即可编译；若本机已购正版 `MinionPro` 与 `MyriadPro`，也可直接启用（本仓库与发行压缩包不含任何闭源字体文件）。
-- **同时支持 XeLaTeX 与 pdfLaTeX，并兼容 LyX 2.3 / 2.4**：全部 14 个 `.sty` 宏包文件同时支持 **XeLaTeX** 与 **pdfLaTeX（PDF 模式）**。项目附带纯 LaTeX（`.tex`）和原生 **LyX（`.lyx`）** 基础模板，无需安装额外 LyX 模块，也不含原始 TeX 代码框（ERT）。基础模板默认采用国标 GB/T 7714-2015 作者—年份 `biblatex` 参考文献格式，兼容 `\citep` 与 `\citet`，避免中英文混排出现 `and`。需要图形化插入更多组件时，可按需安装 [acadpaper.module](templates/lyx/modules/acadpaper.module) 增强模块（含 10 项组件）。
+- **中文字体、楷体、西文字体与数学字体各自独立**：中文主字体（`cjkfont`）、独立楷体（`kaifont`）、西文衬线（`textfont`）、西文无衬线（`sansfont`）与数学公式（`mathfont`）均可分开指定或自由组合。默认使用开源配置 `cjkfont=auto`（饮水字体）与 `font=libertinus`，下载解压即可编译；习惯传统中文字体的作者可一行切换为 `cjkfont=songhei`（Windows 与 macOS 通用传统“宋体 + 黑体 + 楷体”，零伪粗）或 `kaifont=kaiti`（仅将定理与单位楷体切换为传统中易楷体）；本机已装 Adobe 中文字体或 `MinionPro`/`MyriadPro` 时，可直接写 `cjkfont=adobe,font=minion`（本仓库与发行压缩包不含任何闭源字体文件）。全部 6 套版式的假设、定理、命题正文默认采用楷体（`thmfont=kai|song`），定义与证明保持正文宋体。
+- **同时支持 XeLaTeX 与 pdfLaTeX，并兼容 LyX 2.3 / 2.4**：全部 15 个 `.sty` 宏包文件同时支持 **XeLaTeX** 与 **pdfLaTeX（PDF 模式）**。项目附带纯 LaTeX（`.tex`）和原生 **LyX（`.lyx`）** 基础模板，无需安装额外 LyX 模块，也不含原始 TeX 代码框（ERT）。基础模板默认采用国标 GB/T 7714-2015 作者—年份 `biblatex` 参考文献格式，兼容 `\citep` 与 `\citet`，避免中英文混排出现 `and`。需要图形化插入更多组件时，可按需安装 [acadpaper.module](templates/lyx/modules/acadpaper.module) 增强模块（含 10 项组件）。
 - **正文、公式、脚注与表格四类行距相互独立**：
   - 宏包自动分开控制中文正文（1.38–1.39 倍）、多行公式与矩阵（仅在公式内部收紧为 1.06 倍，不影响前段正文行距与 `\intertext` 说明文字）、基线对齐的圈码脚注（1.45–1.46 倍）以及学术表格（默认 9.4 pt 字号配合等宽对齐数字），**不需要额外加载 `zhlineskip` 或 `setspace`**。
   - 内置 `microtype` 标点悬挂、按页面位置判定的页眉（防止半页参考文献或英文摘要影响上方正文页眉，准确识别多节附录与跨页长表）、防重复调用的附录命令（`\acadappendix` 与 `appendixnum=eq|all`），以及圆圈大小一致的标准 Unicode 圈码脚注（`①`–`⑳`）。
@@ -33,13 +34,17 @@
 
 以下预览图均由同一份示例正文（`examples/showcase_body.tex`）在 **XeLaTeX + 饮水字体 + Libertinus** 开源配置下生成：
 
-![五套简约版首页对照](examples/gallery/01_five_minimal_p1.png)
+![六套简约版首页对照](examples/gallery/01_six_minimal_p1.png)
 
-![四套修饰版首页对照](examples/gallery/02_four_refined_p1.png)
+![五套修饰版首页对照](examples/gallery/02_five_refined_p1.png)
 
-![四套修饰版带浅底表头的回归表 300 DPI 对照](examples/gallery/03_refined_tables_300dpi.png)
+![五套修饰版带浅底表头的回归表 300 DPI 对照](examples/gallery/03_refined_tables_300dpi.png)
 
 ![实证多面板回归表、双语图表标题、横向宽表、要点框与双盲评审效果预览](examples/gallery/06_empirical_and_components.png)
+
+以下对比 `layout=academy` 下 4 组常用中文字体与独立楷体配置（默认饮水、`kaifont=kaiti` 传统中易楷体、`cjkfont=songhei` 传统宋黑楷、`cjkfont=adobe` + `Minion Pro`），并展示假设/定理/命题楷体与定义/证明宋体的默认区分（双引擎 `songhei` 零伪粗对照见 [字体配置说明](docs/fonts.md#中文字体独立楷体与双引擎零伪粗实排预览)）：
+
+![四组中文字体与独立楷体组合及定理楷体实排对照](examples/gallery/09_cjkfont_and_theorems.png)
 
 ---
 
@@ -70,7 +75,7 @@ xelatex paper_xelatex.tex && biber paper_xelatex && xelatex paper_xelatex.tex &&
 
 ```latex
 \documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
-\usepackage[layout=oxford,ornament=auto,cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
+\usepackage[layout=academy,ornament=auto,cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 \addbibresource{refs.bib}
 
 \acadsetup{
@@ -94,7 +99,7 @@ xelatex paper_xelatex.tex && biber paper_xelatex && xelatex paper_xelatex.tex &&
 \end{abstract}
 
 \section{引言}
-仅修改导言区 \texttt{layout=...} 与 \texttt{ornament=...} 即可切换全部 9 种版式组合；加入 \texttt{anonymous=true} 即可生成双盲审稿版本\citep{chen2022a}。
+仅修改导言区 \texttt{layout=...} 与 \texttt{ornament=...} 即可切换全部 11 种版式组合；加入 \texttt{anonymous=true} 即可生成双盲审稿版本\citep{chen2022a}。
 
 \printbibliography
 \end{document}
@@ -103,10 +108,10 @@ xelatex paper_xelatex.tex && biber paper_xelatex && xelatex paper_xelatex.tex &&
 ### 3. 文档导航与仓库示例
 
 - **配套手册**：
-  - [LaTeX 使用指南](docs/user-guide.md)：涵盖 22 项导言区选项、`\acadsetup` 元数据、9 组定理与假说环境及 4 种常用参考文献模式（含默认 `auto` 自动识别），并附 Stata `esttab`、R `modelsummary` 与 `acadfig-stata` 实证示例、双盲评审和常见报错排查。
+  - [LaTeX 使用指南](docs/user-guide.md)：涵盖 25 项导言区选项、`\acadsetup` 元数据、9 组定理与假说环境及 4 种常用参考文献模式（含默认 `auto` 自动识别），并附 Stata `esttab`、R `modelsummary` 与 `acadfig-stata` 实证示例、双盲评审和常见报错排查。
   - [LyX 使用指南](docs/lyx-guide.md)：介绍免装模块的基础模板与调出可选参数的方法，附 10 项组件中英文菜单对照、5 类写作场景步骤图、渲染预览与排查速查表。
-  - [版式与参数说明](docs/layouts.md)：5 套版式选择建议、9 套 sRGB 色板与四类行距微调命令。
-  - [字体配置说明](docs/fonts.md)：中文、西文与数学字体选项、5 组常用配置与字体报错排查。
+  - [版式与参数说明](docs/layouts.md)：6 套版式选择建议、10 套 sRGB 色板与四类行距微调命令。
+  - [字体配置说明](docs/fonts.md)：10 套中文字体预设（含跨平台传统宋黑楷 `songhei` 与 XeLaTeX `adobe`）、独立楷体 `kaifont`、定理字体 `thmfont`、西文与数学字体选项、7 组常用配置与实排对照。
 - **仓库自带示范文件**：
   - 极简工作论文封面模板：[`templates/latex/paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex)
   - 4 份学科与实证范例：[`examples/disciplines/economics.tex`](examples/disciplines/economics.tex)（经济学 JEL 分类号与中图分类号）、[`management.tex`](examples/disciplines/management.tex)（管理学研究假说与 `appendixnum=all`）、[`social_science.tex`](examples/disciplines/social_science.tex)（社会科学无分类号）、[`empirical_workflow.tex`](examples/disciplines/empirical_workflow.tex)（完整实证范例，涵盖双盲评审、外部 `\input` 多面板 `siunitx` 回归表、窄表表注对齐、配合 `acadfig-stata` 的多面板子图与双语标题、横向宽表、要点框与文末声明）。
@@ -120,15 +125,15 @@ xelatex paper_xelatex.tex && biber paper_xelatex && xelatex paper_xelatex.tex &&
 
 | 操作系统与发行版 | 编译引擎与编辑工具 | 字体配置 | 验证状态 | 说明 |
 |---|---|---|---|---|
-| Windows 11 + TeX Live 2024（LaTeX2e 2023-11-01p1，CTeX 2.5.10） | XeLaTeX（`ctexart`） | 饮水 6 个字体文件直接映射（`yinshui-xe-direct`） | **本机已实测通过** | 9 种版式组合、扩展西文与数学字体、21 条圈码脚注（Poppler 与 pypdf 文本提取核验）全部通过。 |
+| Windows 11 + TeX Live 2024（LaTeX2e 2023-11-01p1，CTeX 2.5.10） | XeLaTeX（`ctexart`） | 饮水 6 个字体文件直接映射（`yinshui-xe-direct`） | **本机已实测通过** | 全部 11 种版式组合、扩展西文与数学字体、5 种通讯作者符号及 21 条圈码脚注（Poppler 与 pypdf 文本提取核验）全部通过。 |
 | Windows 11 + TeX Live 2024 | XeLaTeX（`ctexart`） | Fandol（`cjkfont=fandol`） | **编译与 PyMuPDF 通过 / Poppler 待补编码包** | 本机 Windows 版 Poppler 缺少 `Adobe-GB1` 编码包；PyMuPDF 确认 5 个 Fandol 字族与正文提取完整。 |
 | Windows 11 + TeX Live 2024 | pdfLaTeX（`ctexart`） | 本机 `TEXMFCONFIG` 饮水适配 / `windows` | **本机已实测通过** | 本机适配提供真实粗宋体；上游 `zhmetrics` 与 `windows` 字体集将粗宋体映射为黑体（需要真实粗宋体时建议使用 XeLaTeX）。 |
 | Windows 11 + TeX Live 2024 | pdfLaTeX（`ctexart`） | `cjkfont=fandol` | **按预期报错拒绝** | pdfLaTeX 直接生成 PDF 不支持 Fandol，宏包输出明确报错与替代建议。 |
-| Windows 11 + LyX 2.4.4 | XeLaTeX（`xetex`/`pdf4`）与 pdfLaTeX（`pdflatex`/`pdf2`） | 同上 | **本机已实测通过** | 18 份 LyX 实际导出（9 种版式 × 两种引擎，正文 SHA-256 逐字节一致）、免装模块基础模板与全部 10 项增强模块组件另存为新文件后重新导出 PDF 均无警告通过。 |
-| Windows 11 + LyX 2.3.5.2 | XeLaTeX（`xetex`/`pdf4`）与 pdfLaTeX（`pdflatex`/`pdf2`） | 同上 | **本机已实测通过** | 在隔离 `-userdir` 目录下实测两份独立发布包直接导出、5 套版式切换、`-E lyx` 另存后重新导出及 `Format 66` 增强模块，均无警告通过。 |
-| Windows 11 + TeX Live 2024（本机授权字体） | XeLaTeX 与 pdfLaTeX | 饮水 + `MinionPro`（+ `MyriadPro`） | **本机已实测通过** | 确认未发生默认字体替代；任何商业字体文件均不随仓库或压缩包分发。 |
-| Ubuntu Linux + TeX Live 2026（GitHub Actions CI） | XeLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **CI 已实测通过** | 9 种版式组合、`paper_xelatex.tex`（Biber 三次编译）与 `empirical_workflow.tex` 全部通过（TeX Live 2026 上游已用 `yinshui` 替代 `fandol`）。 |
-| Windows Server + TeX Live 2026（GitHub Actions CI） | pdfLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **CI 已实测通过** | 9 种版式组合、`paper_pdflatex.tex`（Biber 三次编译）以及对 `cjkfont=fandol` 的按预期报错拒绝全部通过。 |
+| Windows 11 + LyX 2.4.4 | XeLaTeX（`xetex`/`pdf4`）与 pdfLaTeX（`pdflatex`/`pdf2`） | 同上 | **本机已实测通过** | `v1.0.0` 9 种版式 × 双引擎（正文 SHA-256 逐字节一致）及新增 `academy` 模板与全部 10 项增强模块组件另存后重新导出 PDF 均无警告通过。 |
+| Windows 11 + LyX 2.3.5.2 | XeLaTeX（`xetex`/`pdf4`）与 pdfLaTeX（`pdflatex`/`pdf2`） | 同上 | **本机已实测通过** | 在隔离 `-userdir` 目录下实测 `v1.0.0` 两份独立发布包、版式切换、`-E lyx` 另存后重新导出及 `Format 66` 增强模块，均无警告通过。 |
+| Windows 11 + TeX Live 2024（本机授权字体） | XeLaTeX 与 pdfLaTeX | 饮水 / `songhei` / `adobe`（XeLaTeX）+ `MinionPro`（+ `MyriadPro`） | **本机已实测通过** | 确认未发生默认字体替代且 `cjkfont=songhei` / `windows` 双引擎零伪粗；任何商业字体文件均不随仓库或压缩包分发。 |
+| Ubuntu Linux + TeX Live 2026（GitHub Actions CI） | XeLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **CI 已实测通过（`v1.0.0`）** | 远端 CI 已验证 `v1.0.0` 全部 9 种版式组合、`paper_xelatex.tex`（Biber 三次编译）与 `empirical_workflow.tex`；当前工作流已扩展至 11 种版式组合（待下次推送触发 CI）。 |
+| Windows Server + TeX Live 2026（GitHub Actions CI） | pdfLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **CI 已实测通过（`v1.0.0`）** | 远端 CI 已验证 `v1.0.0` 全部 9 种版式组合、`paper_pdflatex.tex`（Biber 三次编译）与 `cjkfont=fandol` 拒绝行为；当前工作流已扩展至 11 种版式组合（待下次推送触发 CI）。 |
 | macOS / Overleaf | 任意 | 任意 | **未实测** | 尚未在 macOS 本机与 Overleaf 平台做完整编译测试。 |
 | 纯英文 `article` 模式（`lang=en`） | 任意 | — | **后续版本规划** | v1.0.0 报错拒绝 `lang=en` 及非 `ctexart` 文档类。 |
 

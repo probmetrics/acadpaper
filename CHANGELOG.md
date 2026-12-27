@@ -2,6 +2,22 @@
 
 All notable changes to `acadpaper` are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **New global default layout `layout=academy`** (`tex/latex/acadpaper/acadpaper-layout-academy.sty`, now 15 `.sty` files total; 6 layouts, 11 valid variants): combines `oxford` page geometry, 32 mm anchor rule, and pure-black body prose with the new `cobalt` palette and `linkmode=dual` (cobalt title/anchor rule/citations, deep-cobalt section headings/captions, Morandi-violet single-bar assumptions and internal cross-references, cool-slate metadata and notes), available in both `minimal` (global default) and `refined` (porcelain-ice/lavender micro-tints and tinted table headers) modes.
+- **New sRGB palette `palette=cobalt`** (10 palettes total): Cobalt `#3B4D9B` (`acadprimary`), Deep Cobalt `#1F2D6B` (`acaddeep`), Morandi Dusky Violet `#665178` / `#6E5B7D` (`acadsec`), Cool Slate `#69707D` / `#525A6B` (`acadmuted` / `acadnote`), and Porcelain-Ice / Lavender tints (`#F5F7FC`, `#EEF2FA`, `#F8F7FA`), with pure monochrome fallback (`non_gray = []`) under `palette=mono`.
+- **Front-page corresponding-author symbol option `corrsymbol`** (`star`, `fullstar`, `hexstar` pure TikZ vector six-pointed star, `dagger`, `sharp`), synchronized across `\thanks` and `\acadcorr`.
+- **Traditional CJK font & theorem typography options (`thmfont`, `kaifont`, `cjkfont=songhei`, `cjkfont=adobe`; now 25 package options & 10 `cjkfont` presets)**:
+  - Aligned all 6 layouts (both LaTeX and LyX bridges) with `ctexart`/`amsthm` convention: assumptions, theorems, propositions, lemmas, corollaries, hypotheses, conjectures, and facts default to KaiTi body text (`thmfont=kai`, switchable via `thmfont=song`), while definitions (`definition`/`defn`, retaining skin frame via `acad@style@def`), examples, remarks, and proofs stay in body Songti.
+  - Added orthogonal `kaifont=auto|kaiti|stkaiti|adobe|fandol|yinshui` (aliases `traditional`, `simkai`) to switch only the KaiTi track on both XeLaTeX and pdfLaTeX (e.g., `cjkfont=auto,kaifont=kaiti` keeps Yinshui Song/Hei while using traditional `simkai.ttf`).
+  - Added cross-platform `cjkfont=songhei` (Windows `SimSun`/`SimHei`/`KaiTi`/`FangSong` on XeLaTeX & pdfLaTeX, plus macOS `Songti SC`/`Heiti SC`/`Kaiti SC`/`STFangsong` on XeLaTeX) and XeLaTeX `cjkfont=adobe` (system-name-first probe handling version-suffixed Adobe OTF filenames such as `AdobeSongStd-Light (v5.010).otf`), and eliminated fake-bold smearing in `cjkfont=windows` / `songhei` on both XeLaTeX (`BoldFont=SimHei`, clean `SimHei`) and pdfLaTeX (`c70rm.fd` `unihei`).
+
+### Changed
+- **Global default layout switched from `oxford` to `academy` (`minimal`)** across `acadpaper.sty`, all LaTeX and LyX starter templates, documentation, test suites (`tests/run_m1.py`, `tests/run_m2.py`), `scripts/build_release.py`, and `.github/workflows/ci.yml`.
+- **Aligned front-page and body footnote zone**: unified `footnoterule`, `\thanks` markers, unmarked `authornote` (`\acadthanks`), and body `①` footnotes onto one `0em` left axis with snug auto-widening marker slots (`1.05–1.30em` title notes, `1.45em` body notes), plus `.aux`-tracked exact `4.5pt` zone separation applied only when body footnote `①` lands on the same physical page as front-page notes.
+- **Refreshed and expanded preview gallery (`examples/gallery/`, now 10 PNGs)**: replaced `01_five_minimal_p1.png` and `02_four_refined_p1.png` with `01_six_minimal_p1.png`, `02_five_refined_p1.png`, and `08_academy_min_vs_ref.png`, re-rendered `03`–`07` (including real LyX 2.4.4 export for `07_lyx_enhanced_module.png`) with the updated footnote layout and KaiTi theorem typography, and added `09_cjkfont_and_theorems.png` and `10_songhei_xe_vs_pdf.png` embedded in `docs/fonts.md` and the READMEs.
+
 ## [1.0.0] - 2026-12-26
 
 Initial public release of `acadpaper` as part of the **AcadPub Suite** (`acadpaper`, `acadtalk-beamer`, and `acadfig-stata`), built for economics, management, and social science manuscripts in LaTeX and LyX.

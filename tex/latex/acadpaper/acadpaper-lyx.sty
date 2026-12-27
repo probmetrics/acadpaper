@@ -57,11 +57,13 @@
     }{}%
   }%
   \forcsvlist{\acad@lyx@adapt@asmp}{assumption,axiom,condition}%
-  \forcsvlist{\acad@lyx@adapt@thm}{thm,prop,lem,cor,defn,conjecture,claim,fact}%
+  \forcsvlist{\acad@lyx@adapt@thm}{thm,prop,lem,cor,conjecture,claim,fact}%
+  \forcsvlist{\acad@lyx@adapt@def}{defn}%
   \forcsvlist{\acad@lyx@adapt@rem}{example,rem,notation,question}%
 }
 \newcommand{\acad@lyx@adapt@asmp}[1]{\acad@lyx@adapt@env{#1}{asmp}}
 \newcommand{\acad@lyx@adapt@thm}[1]{\acad@lyx@adapt@env{#1}{thm}}
+\newcommand{\acad@lyx@adapt@def}[1]{\acad@lyx@adapt@env{#1}{def}}
 \newcommand{\acad@lyx@adapt@rem}[1]{\acad@lyx@adapt@env{#1}{rem}}
 
 \endinput

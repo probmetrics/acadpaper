@@ -200,7 +200,8 @@
   \thispagestyle{plain}%
   \begingroup
   \linespread{1.0}\selectfont
-  \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+  \acad@in@titlefntrue
+  \renewcommand{\thefootnote}{\acad@fmt@titlefn{\number\value{footnote}}}%
   \renewcommand{\theHfootnote}{titlethanks.\arabic{footnote}}%
   \ifacad@anonymous\let\thanks\@gobble\fi
   \vspace*{-13pt}%
@@ -398,9 +399,11 @@
 
 %% -------------------- Theorems, Proof & Algorithm (Two-Tone Bar Hierarchy) --------------------
 \newcommand{\acad@skin@defthmstyles}{%
-  \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\normalfont}{}%
+  \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\acad@thm@bodyfont}{}%
     {\acad@cjk@songbold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
-  \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\normalfont}{}%
+  \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\acad@thm@bodyfont}{}%
+    {\acad@cjk@songbold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+  \newtheoremstyle{acad@style@def}{0pt}{0pt}{\normalfont}{}%
     {\acad@cjk@songbold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \newtheoremstyle{acad@style@rem}{6pt}{6pt}{\normalfont}{\acad@indent@body}%
     {\acad@cjk@songbold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%

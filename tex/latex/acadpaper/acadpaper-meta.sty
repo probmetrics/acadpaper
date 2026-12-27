@@ -156,21 +156,22 @@
 \ExplSyntaxOff
 
 %% Unmarked front-page author note using \footnotetext[0] (M0-verified zero empty hyperref destination warning!)
+%% Aligns flush-left (0em) directly with the front-page * marker and footnoterule, recording its physical page.
 \newcommand{\acadthanks}[1]{%
   \ifacad@anonymous\else
     \ifstrempty{#1}{}{%
       \begingroup
       \renewcommand{\thefootnote}{}%
-      \def\@makefntext##1{\linespread{1.0}\selectfont\noindent##1}%
+      \def\@makefntext##1{\linespread{1.0}\selectfont\setlength{\parindent}{0pt}\noindent\acad@record@frontfnpg ##1}%
       \footnotetext[0]{#1}%
       \endgroup
     }%
   \fi
 }
 
-%% Multi-author affiliation superscript & fixed corresponding-author asterisk helpers
+%% Multi-author affiliation superscript & synchronized corresponding-author symbol helper
 \DeclareRobustCommand{\acadaffilmark}[1]{\textsuperscript{#1}}
-\DeclareRobustCommand{\acadcorr}{\textsuperscript{*}}
+\DeclareRobustCommand{\acadcorr}{\textsuperscript{\acad@in@fnmarktrue\acad@titlefn@glyph{1}}}
 
 %% Blind-review inline redaction & non-blind-only block (robust, safe on empty [] from LyX!)
 \NewDocumentCommand{\acadblind}{O{} m}{%

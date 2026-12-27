@@ -68,11 +68,13 @@
 
 %% -------------------- 4. Single-source theorem family & proof --------------------
 % Skins provide:
-%   \acad@skin@defthmstyles (defines amsthm styles: acad@style@asmp, acad@style@thm, acad@style@rem)
+%   \acad@skin@defthmstyles (defines amsthm styles: acad@style@asmp, acad@style@thm, acad@style@def, acad@style@rem)
 %   \acad@skin@wrapthm@asmp{<env>}
 %   \acad@skin@wrapthm@thm{<env>}
+%   \acad@skin@wrapthm@def{<env>} (defaults to \acad@skin@wrapthm@thm)
 %   \acad@skin@wrapthm@rem{<env>}
 %   \acad@skin@proof@setup
+\providecommand{\acad@skin@wrapthm@def}[1]{\acad@skin@wrapthm@thm{#1}}
 \acad@skin@defthmstyles
 
 % Pure TeX canonical declarations (only when NOT already defined, e.g., when lyx=false)
@@ -106,7 +108,7 @@
   \acad@decl@thm@pair{proposition}{prop}{\acad@str@proposition}{thm}
   \acad@decl@thm@pair{lemma}{lem}{\acad@str@lemma}{thm}
   \acad@decl@thm@pair{corollary}{cor}{\acad@str@corollary}{thm}
-  \acad@decl@thm@pair{definition}{defn}{\acad@str@definition}{thm}
+  \acad@decl@thm@pair{definition}{defn}{\acad@str@definition}{def}
   \acad@decl@thm@pair{hypothesis}{hyp}{\acad@str@hypothesis}{thm}
   \acad@decl@thm@pair{example}{}{\acad@str@example}{rem}
   \acad@decl@thm@pair{remark}{rem}{\acad@str@remark}{rem}
@@ -177,7 +179,11 @@
        \ifdefstring{\acad@opt@layout}{classic}{%
          {\acad@cjk@heibold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
        }{%
-         {\acad@cjk@songbold\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+         \ifdefstring{\acad@opt@layout}{academy}{%
+           {\acad@cjk@songbold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+         }{%
+           {\acad@cjk@songbold\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+         }%
        }%
      }}%
   }\\[4pt]%

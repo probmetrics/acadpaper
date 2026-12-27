@@ -8,7 +8,8 @@
 \begin_preamble
 % acadpaper 增强 LyX 示范模板（XeLaTeX + Biber + 可选 acadpaper.module）
 % 基础模板 paper_xelatex.lyx / paper_pdflatex.lyx 无需安装 acadpaper.module。
-\usepackage[lyx,layout=oxford,ornament=refined,cjkfont=auto,font=libertinus]{acadpaper}
+% 传统宋黑楷可改 cjkfont=songhei，Adobe 字体可改 cjkfont=adobe，单独切传统楷体加 kaifont=kaiti
+\usepackage[lyx,layout=academy,ornament=refined,cjkfont=auto,font=libertinus]{acadpaper}
 \acadsetup{
   shorttitle  = {增强模块经管社科排版示范},
   subtitle    = {基于可选 acadpaper.module 的 10 项可视化组件全覆盖演示},

@@ -79,8 +79,8 @@ def _add_file(zf: zipfile.ZipFile, src: Path, arcname: str) -> None:
 def build_archives(dist_dir: Path) -> dict[str, Path]:
     dist_dir.mkdir(parents=True, exist_ok=True)
     sty_files = sorted(STY_DIR.glob("*.sty"))
-    if len(sty_files) != 14:
-        raise RuntimeError(f"Expected 14 runtime .sty files in {STY_DIR}, found {len(sty_files)}")
+    if len(sty_files) != 15:
+        raise RuntimeError(f"Expected 15 runtime .sty files in {STY_DIR}, found {len(sty_files)}")
 
     archives: dict[str, Path] = {}
 

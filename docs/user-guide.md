@@ -3,16 +3,16 @@
 本指南适用于经济学、管理学与社会科学论文作者，涵盖环境准备、导言区配置、正文撰写、参考文献、实证回归表与 `acadfig-stata` 多面板插图、双盲评审以及常见报错排查。文中代码片段均可直接复制使用。
 
 - **LyX 用户**：请直接查阅 [LyX 使用指南](lyx-guide.md)。
-- **五套版式对照与色板参数**：见 [版式与参数说明](layouts.md)。
+- **六套版式对照与十套色板参数**：见 [版式与参数说明](layouts.md)。
 - **中文字体、西文字体与数学字体配置**：见 [字体配置说明](fonts.md)。
 
 ---
 
 ## 目录
 
-0. [五种常见投稿场景配置示例](#0-五种常见投稿场景配置示例)
+0. [六种常见投稿场景配置示例](#0-六种常见投稿场景配置示例)
 1. [环境要求、安装方式、Overleaf 与编译命令](#1-环境要求安装方式overleaf-与编译命令)
-2. [导言区 22 项选项速查表](#2-导言区-22-项选项速查表)
+2. [导言区 25 项选项速查表](#2-导言区-25-项选项速查表)
 3. [题名、多作者单位角标、作者题注与学术元数据（`\acadsetup`）](#3-题名多作者单位角标作者题注与学术元数据acadsetup)
 4. [正文核心组件：定理、假说、算法、引用、英文摘要与附录](#4-正文核心组件定理假说算法引用英文摘要与附录)
 5. [参考文献四种模式说明](#5-参考文献四种模式说明)
@@ -23,11 +23,11 @@
 
 ---
 
-## 0. 五种常见投稿场景配置示例
+## 0. 六种常见投稿场景配置示例
 
 ```latex
-% 示例 1：国内主流经济学、管理学与社会科学期刊（国标作者—年份无序号，推荐默认）
-\usepackage[layout=oxford,ornament=minimal,cjkfont=auto,font=libertinus,
+% 示例 1：默认学院钴蓝双色版（国标作者—年份无序号，推荐默认；偏好全黑标题可改 layout=oxford）
+\usepackage[layout=academy,ornament=minimal,cjkfont=auto,font=libertinus,
             bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 \addbibresource{refs.bib}
 
@@ -42,10 +42,16 @@
 \addbibresource{refs.bib}
 
 % 示例 4：任意版式切换为双盲审稿版本（只需加上 anonymous=true）
-\usepackage[layout=oxford,ornament=minimal,anonymous=true,
+\usepackage[layout=academy,ornament=minimal,anonymous=true,
             bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 
-% 示例 5：实证回归宽表 + 90 度横向页面 + acadfig-stata 多面板插图
+% 示例 5：传统“宋体 + 黑体 + 楷体”（Windows/macOS 通用、零伪粗）或仅切传统中易楷体（西文/数学独立指定）
+\usepackage[layout=academy,cjkfont=songhei,font=stix2,
+            bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
+% 也可保持饮水宋黑并仅把定理与单位楷体改为传统 simkai：cjkfont=auto,kaifont=kaiti
+% 本机装有 Adobe 中文字体（XeLaTeX）：cjkfont=adobe,font=minion
+
+% 示例 6：实证回归宽表 + 90 度横向页面 + acadfig-stata 多面板插图
 \usepackage[layout=moss,ornament=refined,landscape=true,appendixnum=all,
             bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 \usepackage{siunitx}
@@ -65,7 +71,7 @@
 
 ```latex
 \documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
-\usepackage[layout=oxford,ornament=auto,cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
+\usepackage[layout=academy,ornament=auto,cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 ```
 
 ### 1.2 五份发行压缩包选择说明
@@ -109,25 +115,28 @@
 
 ---
 
-## 2. 导言区 22 项选项速查表
+## 2. 导言区 25 项选项速查表
 
 所有选项统一写在 `\usepackage[...]{acadpaper}` 中，**书写顺序不限**；若同一选项被重复传入不同值，宏包会直接报错提示。
 
 ### 2.1 版式、色板与版面结构
 | 选项 | 默认值 | 可选值 | 说明 |
 |---|---|---|---|
-| `layout` | `oxford` | `oxford`、`minimal`、`moss`、`swiss`、`classic` | 5 套不同风格的论文版式（详见 [版式与参数说明](layouts.md)） |
-| `ornament` | `auto` | `auto`、`minimal`、`refined` | `auto` 在 `classic` 下默认启用 `refined`，在其余四套版式下启用 `minimal`；`minimal` 版式不提供 `refined`（传入时发出警告并自动改用 `minimal`） |
-| `palette` | `auto` | `auto`、`navy`、`pine`、`plum`、`graphite`、`ocean`、`oxblood`、`moss`、`indigo`、`mono` | 9 套十六进制 sRGB 色板；`mono` 适用于黑白灰打印 |
-| `linkmode` | `auto` | `auto`、`mono`、`dual`、`black` | `dual` 区分引文颜色与内部交叉引用（公式、图表、章节、定理）颜色；`black` 仅将全部超链接文字改为纯黑，保留版式装饰线颜色 |
+| `layout` | `academy` | `academy`、`oxford`、`minimal`、`moss`、`swiss`、`classic` | 6 套不同风格的论文版式（详见 [版式与参数说明](layouts.md)） |
+| `ornament` | `auto` | `auto`、`minimal`、`refined` | `auto` 在 `classic` 下默认启用 `refined`，在其余五套版式下启用 `minimal`；`minimal` 版式不提供 `refined`（传入时发出警告并自动改用 `minimal`） |
+| `palette` | `auto` | `auto`、`navy`、`pine`、`plum`、`graphite`、`ocean`、`oxblood`、`moss`、`indigo`、`cobalt`、`mono` | 10 套十六进制 sRGB 色板；`mono` 适用于黑白灰打印 |
+| `linkmode` | `auto` | `auto`、`mono`、`dual`、`black` | `dual` 区分引文颜色与内部交叉引用（公式、图表、章节、定理）颜色（`classic` 与 `academy` 默认启用）；`black` 仅将全部超链接文字改为纯黑，保留版式装饰线颜色 |
+| `corrsymbol` | `star` | `star`、`fullstar`、`hexstar`、`dagger`、`sharp` | 首页通讯作者符号（同步作用于 `\thanks` 与 `\acadcorr`）：依次为放大文本星号 `*`、全角宋体星号 `＊`、纯矢量粗六角星、剑号 `†` 与井号 `#` |
+| `thmfont` | `kai` | `kai`、`song` | 定理、命题、引理、推论、假设、假说等正文默认采用楷体（`kai`，遵循 `ctexart`/`amsthm` 习惯，保留英文缩写正体）；`definition`、`example`、`remark` 与 `proof` 始终为正文宋体；传入 `thmfont=song` 可将全部定理框正文改为宋体 |
 | `runninghead` | `auto` | `auto`、`true`、`false` | 是否显示页眉；`minimal` 默认关闭，其余版式默认开启 |
-| `sectionrule` | `auto` | `auto`、`true`、`false` | 一级节标题下方是否绘制细线；`oxford` 与 `minimal` 按版式规范始终关闭 |
+| `sectionrule` | `auto` | `auto`、`true`、`false` | 一级节标题下方是否绘制细线；`oxford`、`academy` 与 `minimal` 按版式规范始终关闭 |
 | `coverabstract` | `true` | `true`、`false`（可简写为 `coverabstract`） | 仅对 `layout=minimal` 生效：首页作为独立封面并在主摘要后自动换页；**若稿件不含摘要，请设为 `coverabstract=false`** |
 
 ### 2.2 中文字体、西文字体与数学字体
 | 选项 | 默认值 | 可选值 | 说明 |
 |---|---|---|---|
-| `cjkfont` | `auto` | `auto`、`yinshui`、`fandol`、`sourcehan`、`lxgw`、`windows`、`mac`、`custom` | 中文字体选项；`auto` 优先选用饮水字体，缺失时按引擎自动改用备选字体 |
+| `cjkfont` | `auto` | `auto`、`yinshui`、`songhei`、`windows`、`adobe`、`fandol`、`sourcehan`、`lxgw`、`mac`、`custom` | 中文字体选项；`auto` 优先饮水字体；`songhei` 跨平台（Windows/macOS）一键切换传统“宋体+黑体+楷体”（零伪粗）；`adobe` 启用本机 Adobe 中文字体（仅 XeLaTeX） |
+| `kaifont` | `auto` | `auto`、`kaiti`（别名 `traditional`、`simkai`）、`stkaiti`、`adobe`、`fandol`、`yinshui` | 单独指定楷体字库（作用于定理/命题/假设正文、单位与 `\kaishu`），可与默认 `cjkfont=auto`（饮水宋黑）混搭传统中易楷体，且 XeLaTeX 与 pdfLaTeX 均支持 `kaifont=kaiti` |
 | `font` | `libertinus` | `libertinus`、`erewhon`（别名 `utopia`）、`sourceserif`（别名 `sourceserifpro`）、`stix2`、`cochineal`、`minion`、`charter`、`palatino`、`times`、`custom` | 西文正文与数学公式的配套预设 |
 | `textfont` | 随 `font` | 同 `font` | 单独指定西文衬线正文字体（优先级高于 `font`） |
 | `sansfont` | `auto` | `auto`、`heros`、`sourcesans`、`libertinus`、`myriad`、`custom` | 单独指定西文无衬线字体 |
@@ -198,7 +207,7 @@
 ## 4. 正文核心组件：定理、假说、算法、引用、英文摘要与附录
 
 ### 4.1 内置 9 组理论与假说环境（含短别名与无编号 `*` 变体）
-纯 LaTeX 模式下可直接使用，样式随 5 套版式自动调整，无需手写 `\newtheorem`：
+纯 LaTeX 模式下可直接使用，样式随 6 套版式自动调整，无需手写 `\newtheorem`。遵循 `ctexart` 与 `amsthm` 传统习惯，**假设、定理、命题、引理、推论、假说**的内容默认使用楷体（英文缩写保持正体，可用 `thmfont=song` 改为宋体，也可用 `kaifont=kaiti` 单独切换为传统中易楷体）；**定义（`definition`）、例（`example`）、注（`remark`）与证明（`proof`）**的内容保持正文宋体：
 
 | 中文名称 | 标准环境名 | 短别名 | 无编号变体 | 常见用途 |
 |---|---|---|---|---|
@@ -291,7 +300,7 @@ This study examines cross-departmental coordination mechanisms...
 
 ```latex
 % ---------- 模式 A（基础模板默认）：国标 biblatex + Biber ----------
-\usepackage[layout=oxford,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
+\usepackage[layout=academy,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 \addbibresource{refs.bib}
 % 正文引用：\citet{lin2020} / \textcite{lin2020} 发现……；已有研究指出……\citep{smith2021,chen2022a}。
 % 文末插入（自动沿用当前版式节标题样式与 2\ccwd 悬挂缩进）：
@@ -299,14 +308,14 @@ This study examines cross-departmental coordination mechanisms...
 % 如需自定义标题，可写 \printbibliography[title={主要参考文献}]
 
 % ---------- 模式 B：natbib + BibTeX（默认无 [1] 序号；要序号加 bibnum=true） ----------
-\usepackage[layout=oxford,bib=natbib,bibnum=false]{acadpaper}
+\usepackage[layout=academy,bib=natbib,bibnum=false]{acadpaper}
 % 正文引用：\citet{lin2020} 发现……；已有研究指出……\citep{smith2021,chen2022a}。
 % 文末插入（中英文推荐 gbt7714-author-year，纯英文可用 plainnat）：
 \bibliographystyle{gbt7714-author-year}
 \bibliography{refs}
 
 % ---------- 模式 C：手动编写参考文献（默认无序号 2\ccwd 悬挂；加 bibnum=true 显示 [1]） ----------
-\usepackage[layout=oxford,bib=manual]{acadpaper}
+\usepackage[layout=academy,bib=manual]{acadpaper}
 % 文末插入：
 \begin{acadbiblist}
   \item 林启明（2020）：《多层级公共项目评估中的异质性识别与规则设计》，《统计与决策研究》，36(4)，18–35。
@@ -539,7 +548,7 @@ This study examines cross-departmental coordination mechanisms...
 |---|---|---|
 | `LaTeX2e` 版本不足报错 | 本机 TeX 发行版早于 2022 年 | 升级至 TeX Live 2022 及以上（推荐最新 TeX Live） |
 | `Unsupported document class` | 未使用 `ctexart` | 改为 `\documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}` |
-| `cjkfont=fandol` 在 pdfLaTeX 下报错 | pdfLaTeX 直接生成 PDF 时不支持 OpenType Fandol 字体 | 改用 `XeLaTeX` 编译，或在 pdfLaTeX 下改用 `cjkfont=auto` / `windows` |
+| `cjkfont=fandol` / `adobe` / `sourcehan` / `lxgw` 在 pdfLaTeX 下报错 | pdfLaTeX 直接生成 PDF 不支持 OpenType 字体集 | 改用 `XeLaTeX` 编译，或在 pdfLaTeX 下改用 `cjkfont=auto` / `songhei` / `windows` |
 | `Minimal cover page was never closed` | 使用 `layout=minimal` 且稿件没有 `\begin{abstract}` | 在导言区选项中加上 `coverabstract=false` |
 | `ACAD-APPENDIX-REENTRY` | 文中调用了两次 `\appendix` 或 `\acadappendix` | 保留第一处即可，删除多余的附录命令 |
 | `Environment 'acadlandscape' requires package 'pdflscape'` | 使用了 `acadlandscape` 但未启用横向页面支持 | 在导言区宏包选项中加入 `landscape=true` |

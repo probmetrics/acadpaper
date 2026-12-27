@@ -28,11 +28,11 @@
 - **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.0.0.zip`，默认导出 `PDF (XeTeX)`）
 - **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.0.0.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
 
-### 1.1 切换九种版式组合与论文元数据（无需改动正文）
+### 1.1 切换十一种版式组合与论文元数据（无需改动正文）
 打开 LyX 菜单 **`文档 → 设置 → LaTeX 导言区`（Document → Settings → LaTeX Preamble）**，只需修改 `layout=...`、`ornament=...` 或 `\acadsetup{...}` 中的字段：
 
 ```latex
-% 示例：切换为瑞士风格修饰版（开启双盲审稿只需加上 anonymous=true）
+% 示例：切换为瑞士风格修饰版（开启双盲审稿加 anonymous=true；传统宋黑楷改 cjkfont=songhei；单独切传统楷体加 kaifont=kaiti；本机 Adobe 中文字体改 cjkfont=adobe）
 \usepackage[lyx,layout=swiss,ornament=refined,cjkfont=auto,font=libertinus]{acadpaper}
 
 \acadsetup{
@@ -54,7 +54,7 @@
 - **数学选项（避免宏包冲突）**：在 **`文档 → 设置 → 数学选项`（Math Options）** 中，将 **`amsmath`、`amssymb`、`mathtools`、`esint`** 四项均设为 **`不加载`（Do not load）**，统一交由 `acadpaper` 按顺序加载。这样可以避免 LyX 提前加载 `amssymb` 或 `esint`，导致与 `unicode-math`、`newtxmath` 发生符号重定义冲突。
 - **语言与引号设置**：保持全文语言为 **`简体中文`**，不要在正文中通过“文字样式 → 语言”把英文词句局部切换为 `English`。局部切换语言会触发 LyX 自动加载 `babel` 或 `polyglossia`，干扰中英文间距和中文标题名称；英文词句直接在中文语言下输入即可。引号样式在模板中已预设为中文弯引号（`cjk`）。
 - **页边距与 PDF 属性**：在 **`页边距`（Page Margins）** 中**保持勾选 `默认边距`（Default Margins）**，使 LyX 不额外输出 `\usepackage{geometry}`；在 **`PDF 属性`（PDF Properties）** 中取消勾选 **`使用 Hyperref 支持`（Use Hyperref Support）**，交由 `acadpaper` 在文献宏包之后统一加载以避免选项冲突。
-- **定理与假说模块**：基础模板启用内置 **`AMS 定理（按类型编号）`** 与 **`AMS 扩展定理（按类型编号）`**（也兼容共享编号或按节编号版本），15 种定理类环境及证明（共 16 项，含 `公理`、`条件`、`猜想`、`断言`、`事实`、`记号`、`问题` 等）都已中文化并适配当前版式。此外，在 `lyx=true` 下 `acadpaper` 已内置 `hypothesis`（别名 `hyp`）假说环境，管理学与社会科学作者只需插入简短的 TeX 代码框（ERT）`\begin{hypothesis}...\end{hypothesis}`，无需手写 `\newtheorem`。
+- **定理与假说模块**：基础模板启用内置 **`AMS 定理（按类型编号）`** 与 **`AMS 扩展定理（按类型编号）`**（也兼容共享编号或按节编号版本），15 种定理类环境及证明（共 16 项，含 `公理`、`条件`、`猜想`、`断言`、`事实`、`记号`、`问题` 等）都已中文化并适配当前版式。遵循 `ctexart` 与 `amsthm` 习惯，假设、定理、命题、引理、推论、公理、猜想与事实的正文默认排印**楷体**（可用 `thmfont=song` 改为宋体，或用 `kaifont=kaiti` 单独切换为传统中易楷体），**定义（`Definition`）、例、注记与证明（`Proof`）**保持正文宋体。此外，在 `lyx=true` 下 `acadpaper` 已内置 `hypothesis`（别名 `hyp`）假说环境，管理学与社会科学作者只需插入简短的 TeX 代码框（ERT）`\begin{hypothesis}...\end{hypothesis}`，无需手写 `\newtheorem`。
 - **参考文献（预设国标作者—年份）**：基础模板已在 **`文档 → 设置 → 参考文献`** 中预设 **`Biblatex` + 样式 `gb7714-2015ay` + 处理器 `biber`**（选项 `maxcitenames=2,mincitenames=1`），中文两位作者自动排为“陈致远和周文博”，英文三位作者自动排为“Miller et al.”，且无 `[1]` 序号。若习惯使用 `Natbib` 或手动编写文献，可在同一菜单自由切换，同时不要在导言区手动写入与菜单设置冲突的 `bib=`。
 
 ---
@@ -203,13 +203,13 @@ LyX 2.3 未内置独立的横向页面模块。`acadpaper.module` 的 **`Acad La
   - 依次填写自动弹出的 `English Title`、`Keywords`、`Classification` 三个红框。社会科学等无分类号稿件只需将 `Classification` 红框留空，导出时会自动隐藏分类行。
   - `Class Label` 留空时默认显示 **`Classification`**；**经济学稿件请将光标留在框内，点击 `插入 → Class Label` 填入 `JEL Classification`**（管理学可填 `CLC / Document Code`，社会科学可填 `Subject Area`）。
 - **要点框（`Acad Callout`）**：
-  - 点击 **`插入 → 自定义插入件 → Acad Callout`**，填入 `Callout Title` 后可自由书写多段正文并支持跨页，外观随 5 套版式自动切换为左侧细线、对称缩进左侧浅灰细线（`minimal`）或浅色底纹样式。
+  - 点击 **`插入 → 自定义插入件 → Acad Callout`**，填入 `Callout Title` 后可自由书写多段正文并支持跨页，外观随 6 套版式自动切换为左侧细线、对称缩进左侧浅灰细线（`minimal`）或浅色底纹样式。
 
 ---
 
 ## 6. 增强模板全部 10 项组件渲染预览
 
-下图由 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 经 **LyX + XeLaTeX** 直接导出渲染（`layout=oxford, ornament=refined`，演示全部 10 项可视化组件，在 LyX 2.3.5.2 与 2.4.4 下均无警告通过）：
+下图由 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 经 **LyX 2.4.4 + XeLaTeX** 直接导出渲染（默认 `layout=academy, ornament=refined`，演示全部 10 项可视化组件，在 LyX 2.3.5.2 与 2.4.4 下均无警告通过）：
 
 ![LyX 增强模块 10 项组件渲染预览](../examples/gallery/07_lyx_enhanced_module.png)
 
@@ -228,4 +228,4 @@ LyX 2.3 未内置独立的横向页面模块。`acadpaper.module` 的 **`Acad La
 | 导出 PDF 报 `Option clash for package geometry / hyperref` | 取消勾选了 `默认边距`，或勾选了 LyX 的超链接支持 | 在 `文档 → 设置 → 页边距` 中**保持勾选 `默认边距`**，在 `PDF 属性` 中取消勾选 `使用 Hyperref 支持` |
 | 导出时提示文献处理器错误或引文为空 | `Biblatex` 模板下未安装或未选用 `biber` | 在 `文档 → 设置 → 参考文献` 中确认“处理器”设为 **`biber`**（或改回 `Natbib` + `bibtex`），且导言区不要手动写入与菜单冲突的 `bib=` |
 | 外部 `esttab` 表格导入后 `S` 列或 `\sym` 报错 | 导言区未加载 `siunitx`、缺少 `\sym` 定义，或非数字单元格未加 `{...}` | 在导言区加入 `\usepackage{siunitx}` 与 `\providecommand{\sym}[1]{#1}`，并将 `S` 列中的表头与中文单元格用花括号括起 |
-| 本机已装正版 `MinionPro`，想在 LyX 中启用 | 无需单独模板 | 直接在 `paper_xelatex.lyx` 或 `paper_pdflatex.lyx` 导言区将 `font=libertinus` 改为 `font=minion` 即可（本仓库与压缩包不含任何商业字体文件） |
+| 本机已装正版 `MinionPro` 或 Adobe 中文字体，或想用传统宋黑楷 | 无需单独模板 | 直接在 `paper_xelatex.lyx` 导言区改 `cjkfont=songhei`（传统宋黑楷，双引擎通用）、`cjkfont=adobe`（XeLaTeX Adobe 宋黑楷仿）、`kaifont=kaiti`（仅切传统中易楷体）或 `font=minion` 即可（仓库与压缩包不含任何商业字体文件） |

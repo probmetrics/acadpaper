@@ -133,7 +133,8 @@
   \acad@coverclosedfalse
   \begingroup
   \linespread{1.0}\selectfont
-  \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+  \acad@in@titlefntrue
+  \renewcommand{\thefootnote}{\acad@fmt@titlefn{\number\value{footnote}}}%
   \renewcommand{\theHfootnote}{titlethanks.\arabic{footnote}}%
   \ifacad@anonymous\let\thanks\@gobble\fi
   \vspace*{2.0cm}%
@@ -234,9 +235,11 @@
 
 %% -------------------- Frameless 2em-Indented Kaiti Theorems & Breakable 3-Line Algorithm --------------------
 \newcommand{\acad@skin@defthmstyles}{%
-  \newtheoremstyle{acad@style@asmp}{10pt}{10pt}{\acad@cjk@kai}{\acad@indent@body}%
+  \newtheoremstyle{acad@style@asmp}{10pt}{10pt}{\acad@thm@bodyfont}{\acad@indent@body}%
     {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
-  \newtheoremstyle{acad@style@thm}{10pt}{10pt}{\acad@cjk@kai}{\acad@indent@body}%
+  \newtheoremstyle{acad@style@thm}{10pt}{10pt}{\acad@thm@bodyfont}{\acad@indent@body}%
+    {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+  \newtheoremstyle{acad@style@def}{10pt}{10pt}{\normalfont}{\acad@indent@body}%
     {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \newtheoremstyle{acad@style@rem}{8pt}{8pt}{\normalfont}{\acad@indent@body}%
     {\acad@cjk@songbold}{：}{0.15em}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%

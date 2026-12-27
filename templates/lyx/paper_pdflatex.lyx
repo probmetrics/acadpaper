@@ -7,8 +7,9 @@
 \textclass ctex-article
 \begin_preamble
 % acadpaper 基础 LyX 起步模板（pdfLaTeX，仅限 Windows 本机；Biber，零 ERT，无需自定义模块）
-% 改版式仅需修改 layout=... / ornament=...；正文零改动即可切换全部 9 套变体
-\usepackage[lyx,layout=oxford,ornament=auto,cjkfont=auto,font=libertinus]{acadpaper}
+% 改版式仅需修改 layout=... / ornament=...；正文零改动即可切换全部 11 套变体
+% 传统宋黑楷可改 cjkfont=songhei（零伪粗），单独切传统楷体加 kaifont=kaiti
+\usepackage[lyx,layout=academy,ornament=auto,cjkfont=auto,font=libertinus]{acadpaper}
 \acadsetup{
   shorttitle  = {经管社科定量决策与排版复现},
   subtitle    = {一种双引擎与多版式通用的论文结构示范},

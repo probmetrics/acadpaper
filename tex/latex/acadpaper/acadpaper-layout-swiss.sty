@@ -150,7 +150,8 @@
   \thispagestyle{plain}%
   \begingroup
   \linespread{1.0}\selectfont
-  \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+  \acad@in@titlefntrue
+  \renewcommand{\thefootnote}{\acad@fmt@titlefn{\number\value{footnote}}}%
   \renewcommand{\theHfootnote}{titlethanks.\arabic{footnote}}%
   \ifacad@anonymous\let\thanks\@gobble\fi
   \vspace*{-7pt}%
@@ -377,15 +378,23 @@
 }
 
 \newcommand{\acad@skin@defthmstyles}{%
-  \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\normalfont}{}%
+  \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\acad@thm@bodyfont}{}%
     {\acad@cjk@heibold}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \ifdefstring{\acad@eff@ornament}{refined}{%
-    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\acad@thm@bodyfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+      {}{}{0pt}{%
+        \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@swiss@smallpipe}{\acad@cjk@hei ##3}}}%
+      }%
+    \newtheoremstyle{acad@style@def}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
       {}{}{0pt}{%
         \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@swiss@smallpipe}{\acad@cjk@hei ##3}}}%
       }%
   }{%
-    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+    \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\acad@thm@bodyfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
+      {}{}{0pt}{%
+        \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@cjk@hei（##3）}}}%
+      }%
+    \newtheoremstyle{acad@style@def}{0pt}{0pt}{\normalfont\let\deferred@thm@head\acad@swiss@block@thmhead}{}%
       {}{}{0pt}{%
         \acad@swiss@render@thmband{\thmname{##1}}{\thmnumber{\thinspace##2}}{\thmnote{{\acad@cjk@hei（##3）}}}%
       }%

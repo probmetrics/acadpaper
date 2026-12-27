@@ -2,19 +2,24 @@
 % ============================================================================
 % acadpaper — 纯 LaTeX（XeLaTeX）单文件开箱起步模板（v1.0.0）
 % 【编译链】xelatex -> biber -> xelatex -> xelatex（Overleaf 请将 Menu -> Compiler 改为 XeLaTeX）
-% 【切版式】仅修改下方 layout=... / ornament=...，正文零改动即可无侵入切换 9 套变体
+% 【切版式】仅修改下方 layout=... / ornament=...，正文零改动即可无侵入切换 11 套变体
 % 【若需改用 BibTeX】将 bib=biblatex 改为 bib=natbib，文末 \printbibliography 改为 \bibliographystyle{gbt7714-author-year}\bibliography{refs}
 % ============================================================================
 \documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
 
-% 【改版式只动这里】五套版式 × 九个有效变体：
-%   layout=oxford,  ornament=minimal|refined  （牛津书卷，默认 oxford/minimal）
+% 【改版式只动这里】六套版式 × 十一个有效变体：
+%   layout=academy, ornament=minimal|refined  （学院钴蓝双色，全局默认 academy/minimal）
+%   layout=oxford,  ornament=minimal|refined  （牛津纯黑书卷，深红短锚线）
 %   layout=minimal, ornament=minimal          （极简独立封面工作论文，正文从第 2 页起）
 %   layout=moss,    ornament=minimal|refined  （深苔墨左齐现代）
 %   layout=swiss,   ornament=minimal|refined  （瑞士精工黑宋）
 %   layout=classic, ornament=minimal|refined  （经典藏青结构）
+% 【中文字体与定理楷体常用切换（西文/数学 font= 保持完全独立）】
+%   cjkfont=auto（默认饮水）| songhei（跨平台传统宋黑楷，零伪粗）| adobe（本机 Adobe 宋黑楷仿）| windows | sourcehan | lxgw | fandol
+%   kaifont=auto（跟随 cjkfont）| kaiti（单独将定理与单位楷体切换为传统中易楷体 simkai）| stkaiti | adobe
+%   thmfont=kai（默认：定理/命题/假设楷体，定义/证明宋体）| song（全改为宋体）
 \usepackage[
-  layout=oxford,
+  layout=academy,
   ornament=auto,
   palette=auto,
   cjkfont=auto,

@@ -314,7 +314,7 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
                 }
             )
 
-    # Check omitting layout & ornament matches layout=oxford,ornament=auto identically
+    # Check omitting layout & ornament matches global default layout=academy,ornament=auto (academy/minimal + cobalt + dual)
     for engine in ("xelatex", "pdflatex"):
         wdir = run_dir / "block1_tex" / f"{engine}_default_omit"
         wdir.mkdir(parents=True, exist_ok=True)
@@ -324,13 +324,14 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
             engine, drv, wdir, extra_files=[SHOWCASE_BODY, REFS_BIB], env=env, bib_backend="bibtex"
         )
         cfg = _parse_config_lines(res["log"])
-        same_eff = bool(saved_ox_layout_cfg.get(engine)) and (cfg.get("layout") == saved_ox_layout_cfg.get(engine))
+        expected_def = "req=academy/auto eff=academy/minimal pal=cobalt lm=dual"
+        same_eff = cfg.get("layout") == expected_def
         b1.append(
             {
                 "id": f"B1_tex_{engine}_default_omit_equiv",
                 "engine": engine,
                 "verdict": "PASS" if (res["returncode"] == 0 and res["converged"] and same_eff) else "FAIL",
-                "detail": {"expected": saved_ox_layout_cfg.get(engine), "actual": cfg.get("layout")},
+                "detail": {"expected": expected_def, "actual": cfg.get("layout")},
             }
         )
 
