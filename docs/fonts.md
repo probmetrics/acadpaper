@@ -6,7 +6,7 @@
 
 ## 1. 中文字体配置与选择规则（`cjkfont`）
 
-全部公开基础模板都在文档类选项中写入 `UTF8,fontset=none`，将中文字体配置交由 `acadpaper` 统一处理。若作者未在文档类中写 `fontset=none`（即由 `ctexart` 自行加载了中文字体），传入 `cjkfont=auto` 或与文档类一致的字体名时，宏包会直接沿用文档类已加载的字体；若请求的字体集与文档类冲突，宏包会报错并提示添加 `fontset=none`。
+全部公开基础模板都在文档类选项中写入 `UTF8,fontset=none`，将中文字体配置交由 `acadpaper` 统一处理。若作者未在文档类中写 `fontset=none`（即由 `ctexart` 自行加载了中文字体），传入 `cjkfont=auto` 或与文档类一致的字体名时，宏包会直接沿用文档类已加载的字体，同时显式传入的 `kaifont=...`（如 `kaifont=kaiti`）依然会正常覆盖楷体轨道（pdfLaTeX 下传入仅支持 XeLaTeX 的 `kaifont` 会明确报错）；若请求的 `cjkfont` 与文档类冲突，宏包会报错并提示添加 `fontset=none`。
 
 | `cjkfont` | XeLaTeX 行为 | pdfLaTeX（PDF 模式）行为 | 实测状态 |
 |---|---|---|---|
@@ -76,7 +76,7 @@
 
 | 对比维度 | XeLaTeX 表现 | pdfLaTeX 表现 | 使用建议 |
 |---|---|---|---|
-| **粗宋体（`\songti\bfseries`）** | 饮水 `YinshuiSong-Bold.ttf` 渲染真实粗宋体 | 上游 `zhmetrics` 与 `windows` 字体集通常将粗宋映射为黑体（除非装有专用粗宋 TFM 适配） | 重视真实粗宋体标题（`oxford`、`minimal`、`moss`）与 `\acadtblkai` 表头时，优先使用 **XeLaTeX** |
+| **粗宋体（`\songti\bfseries`）** | 饮水 `YinshuiSong-Bold.ttf` 渲染真实粗宋体 | 上游 `zhmetrics` 与 `windows` 字体集通常将粗宋映射为黑体（除非装有专用粗宋 TFM 适配） | 重视全部 6 套版式的真实粗宋体标题与 `\acadtblkai` 表头时，优先使用 **XeLaTeX** |
 | **数学大写希腊字母** | 统一启用 `math-style=TeX`（正体大写 `\Gamma, \Delta, \Sigma`） | 遵循 TeX 惯例（正体大写） | **两引擎表现一致** |
 | **默认无衬线字体（`font=libertinus`）** | `LibertinusSans` | `LibertinusSans-TLF` | **两引擎表现一致** |
 | **中文全角标点挤压与 `microtype`** | 启用全角挤压与西文标点悬挂（`protrusion`） | 启用 `\ctexset{punct=quanjiao}` 与西文标点悬挂、字宽微调（`protrusion` 与 `expansion`） | 均自动启用；个别行尾间距可能存在约 0.5 pt 差异 |
@@ -107,7 +107,7 @@
 % 5. 宽体衬线风格（Utopia / Erewhon，常用于经济学与计量经济学期刊）
 \usepackage[layout=minimal,cjkfont=auto,font=erewhon]{acadpaper}
 
-% 6. 现代无衬线与宋体混排（思源衬线搭配思源无衬线）
+% 6. 巴塞尔青靛瑞士版式（默认饮水中文字体 + Source Serif / Source Sans 西文；若本机已装思源宋体/黑体可将 cjkfont=auto 改为 cjkfont=sourcehan）
 \usepackage[layout=swiss,ornament=refined,cjkfont=auto,font=sourceserif,sansfont=sourcesans]{acadpaper}
 
 % 7. 自由混搭示例（传统宋黑楷 + Erewhon 西文正文 + Libertinus 数学公式）

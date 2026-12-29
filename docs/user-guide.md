@@ -77,14 +77,14 @@
 ### 1.2 五份发行压缩包选择说明
 | 使用方式 | 推荐下载 | 适用平台与用法 |
 |---|---|---|
-| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.0.0.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex` 编译，无需安装宏包 |
-| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.0.0.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
-| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.0.0.zip` | Windows / macOS / Linux；解压后双击 `paper_xelatex.lyx` 导出 PDF，无需安装额外模块 |
-| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.0.0.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
-| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.0.0.zip` | 解压到个人 `TEXMFHOME` 目录（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径），保留 `tex/latex/acadpaper/` 目录结构；压缩包内另附 `doc/latex/acadpaper/lyx/acadpaper.module` |
+| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.0.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex`（或 `paper_minimal_cover.tex`）编译，根目录附 `START_HERE.md`，无需安装宏包 |
+| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.1.0.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
+| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.0.zip` | Windows / macOS / Linux；包根同含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx` 与 `refs.bib`，基础模板解压即导出 |
+| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.0.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
+| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.1.0.zip` | 解压到个人 `TEXMFHOME` 目录（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径），保留 `tex/latex/acadpaper/` 目录结构；内附 `START_HERE.md` 与 `doc/latex/acadpaper/lyx/acadpaper.module` |
 
 ### 1.3 Overleaf 三步使用方法
-1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.0.0.zip`。
+1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.1.0.zip`。
 2. 点击左上角 **Menu**，将 **Compiler** 切换为 **`XeLaTeX`**（不要使用 pdfLaTeX）。
 3. 点击 **Recompile** 即可生成 PDF。Overleaf 内置 `latexmk` 会自动调用 Biber 处理国标 `biblatex` 参考文献；若云端未安装饮水字体，`cjkfont=auto` 会自动改用内置开源 Fandol 字体并正常编译。
 
@@ -125,7 +125,7 @@
 | `layout` | `academy` | `academy`、`oxford`、`minimal`、`moss`、`swiss`、`classic` | 6 套不同风格的论文版式（详见 [版式与参数说明](layouts.md)） |
 | `ornament` | `auto` | `auto`、`minimal`、`refined` | `auto` 在 `classic` 下默认启用 `refined`，在其余五套版式下启用 `minimal`；`minimal` 版式不提供 `refined`（传入时发出警告并自动改用 `minimal`） |
 | `palette` | `auto` | `auto`、`navy`、`pine`、`plum`、`graphite`、`ocean`、`oxblood`、`moss`、`indigo`、`cobalt`、`mono` | 10 套十六进制 sRGB 色板；`mono` 适用于黑白灰打印 |
-| `linkmode` | `auto` | `auto`、`mono`、`dual`、`black` | `dual` 区分引文颜色与内部交叉引用（公式、图表、章节、定理）颜色（`classic` 与 `academy` 默认启用）；`black` 仅将全部超链接文字改为纯黑，保留版式装饰线颜色 |
+| `linkmode` | `auto` | `auto`、`mono`、`dual`、`black` | `dual` 区分引文颜色与内部交叉引用（公式、图表、章节、定理）颜色（`academy`、`classic` 与 `swiss` 默认启用）；`black` 仅将全部超链接文字改为纯黑，保留版式装饰线颜色 |
 | `corrsymbol` | `star` | `star`、`fullstar`、`hexstar`、`dagger`、`sharp` | 首页通讯作者符号（同步作用于 `\thanks` 与 `\acadcorr`）：依次为放大文本星号 `*`、全角宋体星号 `＊`、纯矢量粗六角星、剑号 `†` 与井号 `#` |
 | `thmfont` | `kai` | `kai`、`song` | 定理、命题、引理、推论、假设、假说等正文默认采用楷体（`kai`，遵循 `ctexart`/`amsthm` 习惯，保留英文缩写正体）；`definition`、`example`、`remark` 与 `proof` 始终为正文宋体；传入 `thmfont=song` 可将全部定理框正文改为宋体 |
 | `runninghead` | `auto` | `auto`、`true`、`false` | 是否显示页眉；`minimal` 默认关闭，其余版式默认开启 |
@@ -177,8 +177,8 @@
   extrafields    = {{研究方向}{公共经济学},{收稿日期}{2026-12-01}}
 }
 
-% 正文中：
-\author{示例作者甲\acadaffilmark{1}\acadcorr\thanks{通讯作者，邮箱：author@example.edu。}
+% 正文中（\thanks 已自动附带 corrsymbol 通讯作者星号，勿与 \acadcorr 叠用；仅无 \thanks 时单独使用 \acadcorr）：
+\author{示例作者甲\acadaffilmark{1}\thanks{通讯作者，邮箱：author@example.edu。}
   \and 示例作者乙\acadaffilmark{2,3}}
 ```
 
@@ -332,20 +332,21 @@ This study examines cross-departmental coordination mechanisms...
 本节完整代码均可对照仓库实证示例 [examples/disciplines/empirical_workflow.tex](../examples/disciplines/empirical_workflow.tex) 与 [examples/tables/empirical_reg_sample.tex](../examples/tables/empirical_reg_sample.tex)。
 
 ### 6.1 普通白底三线表与修饰版浅底表头表格（默认 9.4 pt 表格字号）
-- **学术表格默认字号**：所有 `table` 与 `longtable` 默认采用 `9.4pt / 12.6pt` 字号与等宽对齐数字（`\acadtblnum`），避免 6–8 列回归表超出版心宽度。如需全局调整，可在导言区调用 `\acadtablesize{\fontsize{9.0pt}{12.0pt}\selectfont}`。
+- **学术表格默认字号**：所有 `table`、`table*` 与 `longtable` 默认采用 `9.4pt / 12.6pt` 字号与等宽对齐数字（`\acadtblnum`），避免 6–8 列回归表超出版心宽度；表内局部使用 `\small` 或 `\footnotesize` 时仍正常生效。如需全局调整，可在导言区调用 `\acadtablesize{\fontsize{9.0pt}{12.0pt}\selectfont}`。
 - **普通三线表**：直接书写标准 `tabular` 或 `tabularx`，始终保持纯白底色与纯黑三线。即便紧跟在浅底表头表格之后，宏包也会自动复原黑色线条，避免浅灰或强调色影响后续普通表格边框。
 - **修饰版浅底表头表格（`ornament=refined`）**：将 `tabularx` 放入 `acadenhancedtable` 环境，表内依次使用 `\acadtablecolor`、`\acadrowhead`、`\acadmidrule`、`\acadsubrule`（浅灰次级分隔线）与 `\acadbottomrule`。
   - **排版细节**：使用 `\acadrowhead` 时，列格式首尾**不要写 `@{}`**，否则浅色底纹与三线左右无法齐平；**不要**将 `acadenhancedtable` 嵌套在 `acadtablebox` 内部（通栏浅底表头表格直接使用浮动体自带的自动对齐表注即可）。
   - **定性表与变量定义表**：在表格组内调用 `\acadtblkai`（楷体表格内容），并将表头单独标为 `\songti\bfseries`（粗宋体表头），便于区分定性说明与定量数值表。
 
 ### 6.2 多面板回归表、`siunitx` 对齐与 Stata/R 导出脚本
-在导言区按需加入 `\usepackage{siunitx}`（不加载时不增加编译负担），宏包会自动配置小数点、圆括号标准误 `(0.062)`、方括号 `[t 值]` / `[p 值]` 与星号 `***` 对齐（默认 `table-format={(}-1.3{)***}`）。若某列系数达到两位数，可对该列局部写 `S[table-format={(}-2.3{)***}]`；如需关闭宏包自带的 `siunitx` 配置，调用 `\acadDisableSiunitxHook` 即可。
+在导言区按需加入 `\usepackage{siunitx}`（不加载时不增加编译负担），宏包会自动配置小数点、圆括号标准误 `(0.062)`、方括号 `[t 值]` / `[p 值]` 与星号 `***` 对齐（默认 `table-format={(}-1.3{)***}`）。若某列系数达到两位数，可对该列局部写 `S[table-format={(}-2.3{)***}]`；如需关闭宏包自带的 `siunitx` 自动配置，请在 `\usepackage{acadpaper}` **之后**、`\usepackage{siunitx}` **之前**调用 `\acadDisableSiunitxHook`（若先加载了 `siunitx` 再加载 `acadpaper`，直接在其后调用 `\sisetup{...}` 覆盖即可）。
 
 **第 1 步：由统计软件直接导出纯表格主体 `.tex` 片段**（例如 `tables/reg_main.tex`）：
 
 - **Stata `esttab` 完整脚本（含单面板与多面板 `append`）**：
   ```stata
   * 导言区需配：\usepackage{siunitx} 与 \providecommand{\sym}[1]{#1}
+  * 运行 esttab 前，需先为每个存储的模型写入自定义局部标量（例如：estadd local fe "是"）
   * Panel A（新建文件）：
   esttab m1 m2 m3 using "tables/reg_main.tex", replace ///
       booktabs fragment nomtitles nonumbers collabels(none) ///
@@ -385,11 +386,13 @@ This study examines cross-departmental coordination mechanisms...
     escape   = FALSE,
     booktabs = TRUE
   )
-  # 提示：modelsummary v2 默认的 tinytable/tabularray 输出 \begin{tblr}，
-  # 与 acadenhancedtable 不兼容，请保持使用 kableExtra 后端。
+  # 提示：1) modelsummary v2 默认的 tinytable/tabularray 输出 \begin{tblr}，
+  #          与 acadenhancedtable 不兼容，请保持使用 kableExtra 后端；
+  #       2) 上述 reg_r.tex 为标准白底 booktabs 表格（不含 \acadrowhead），
+  #          正文直接 \input{tables/reg_r} 放入 table 浮动体即可，无需套用 acadenhancedtable。
   ```
 
-**第 2 步：在论文正文中用 `\input` 引入，配上双语表题与表注**：
+**第 2 步：在论文正文中用 `\input` 引入，配上双语表题与表注**（以下以含 `\acadrowhead` 的 `tables/reg_main.tex` 为例；引入纯白底 `tables/reg_r.tex` 时去掉外层 `acadenhancedtable` 即可）：
 ```latex
 \begin{table}[!htbp]
   \centering
@@ -430,8 +433,8 @@ This study examines cross-departmental coordination mechanisms...
 ```
 
 ### 6.4 表注与图注自动宽度对齐、字色调整与 `acadtablebox` / `acadfigurebox`
-- **浮动体自动居中并按图表宽度对齐**：在 `table` 与 `figure` 浮动体内，宏包会自动测算单张表格（`tabular`、`tabular*`、`tabularx`、`tabulary`）与单幅插图（`\includegraphics`、`\fbox`、`\fcolorbox`、`tikzpicture`）的实际宽度，使图表居中且 `\acadtablenote`、`\acadfignote` 自动与图表左右边缘对齐，不超出图表宽度。如果同一 `table` 内并列多张子表，或多个 `subfigure` 并排，注记宽度会自动恢复为通栏宽度（`\linewidth`）。若对插图使用了 `\resizebox` 或 `\scalebox`，将其放入 `\begin{acadfigurebox}...\end{acadfigurebox}` 即可准确获取缩放后的宽度；也可在注记前调用 `\acadnotewidth{0.85\linewidth}` 手动指定宽度。
-- **深灰色注记文字**：表注与图注默认采用深灰色 `#3D3D3D`（`minimal` 为 `#3B3B3B`，`classic` 随色板采用配套深灰色 `acadnote`），黑白打印清晰，同时与纯黑表格数字形成层次区分。若目标期刊要求纯黑表注，在导言区加一行 `\acadSetNoteColor{black}` 即可切换。
+- **按图表宽度与水平位置自动对齐**：在 `table`、`table*`、`figure` 与 `figure*` 浮动体内，表的居中或左右对齐由浮动体自身的 `\centering` / `\raggedright` / `\raggedleft`（或 LyX 对齐设置）决定；宏包会自动测算单张表格（`tabular`、`tabular*`、`tabularx`、`tabulary`）与单幅插图（`\includegraphics`、`\fbox`、`\fcolorbox`、`tikzpicture`）的实际宽度及其对齐方式，使 `\acadtablenote`、`\acadfignote` 自动锁定并与图表左右边缘对齐。如果同一 `table` 内并列多张子表，或多个 `subfigure` 并排，注记宽度会自动恢复为通栏宽度（`\linewidth`）。若对插图使用了 `\resizebox` 或 `\scalebox`，将其放入 `\begin{acadfigurebox}...\end{acadfigurebox}` 即可准确获取缩放后的宽度；也可在注记前调用 `\acadnotewidth{0.85\linewidth}` 手动指定宽度。
+- **深灰色注记文字**：表注与图注默认采用深灰色 `#3D3D3D`（`minimal` 为 `#3B3B3B`，`academy`、`classic` 与 `swiss` 随色板采用配套深灰色 `acadnote`），黑白打印清晰，同时与纯黑表格数字形成层次区分。若目标期刊要求纯黑表注，在导言区加一行 `\acadSetNoteColor{black}` 即可将“注：”前缀与注记正文在全部 6 套版式下统一切换为纯黑。
 - **独立窄表容器 `acadtablebox`**：若在浮动体外部排版窄表，或希望把普通白底窄表与多条表注打包在一起，可使用 `acadtablebox`（无需加载 `threeparttable`）：
 
 ```latex
@@ -487,10 +490,13 @@ This study examines cross-departmental coordination mechanisms...
 
 ### 7.1 双盲评审模式（`anonymous=true`）
 投稿送审前，只需在导言区将 `anonymous=false` 改为 `anonymous=true`（或直接写 `anonymous`）并重新编译，即可生成双盲审稿版本：
-- **自动隐藏项目**：作者姓名、单位（`affiliation`）、`\thanks`、首页无标记题注（`authornote` 与 `\acadthanks`），以及 PDF 文件属性中的 `pdfauthor`、`pdfcreator` 与 `pdfsubject`。
-- **正文行内匿名替换（`\acadblind`）**：语法为 `\acadblind[可选替代文字]{公开文字}`，默认替代文字为 `【匿名隐去】`。注意宏参数内部不能直接写 `\verb`，等宽代码请改用 `\texttt{...}` 或移入 `acadnonblind` 环境。
+- **自动隐藏项目**：作者姓名、单位（`affiliation`）、`\thanks`、首页无标记题注（`authornote` 与 `\acadthanks`），以及 PDF 文件属性中的 `pdfauthor`、`pdfcreator` 与 `pdfsubject`（即使开启 `pdfusetitle` 或在导言区后置 `\hypersetup{pdfauthor=...}` 也会自动清零，同时保留安全题名 `pdftitle`）。
+- **正文与书签行内匿名替换（`\acadblind`）**：语法为 `\acadblind[可选替代文字]{公开文字}`，默认替代文字为 `【匿名隐去】`；置于 `\section` 或 `\caption` 中时，PDF 书签同样自动输出替代文字。注意 `\acadblind` 与 `acadnonblind` 都会将内容作为宏参数读取，**内部均不能直接写 `\verb`**，等宽代码请改用 `\texttt{...}` 或 `\detokenize{...}`。
 - **整段非盲审内容（`acadnonblind`）**：用于放置仅在定稿版本中显示的作者简介或致谢段落。
-- **可随双盲模式隐藏的文末声明（`acadstatement[blindhide]{标题}`）**：带 `[blindhide]` 标记的声明块（不区分大小写）会在双盲模式下整块隐藏。若标记拼写有误（例如误写为 `[blind-hide]`），宏包会直接报错以防致谢意外泄露；不带该标记的声明块（如数据与代码可获取性、利益冲突声明）则在双盲审稿版本中正常保留。
+- **可随双盲模式隐藏的文末声明（`acadstatement[blindhide]{标题}`）**：带 `[blindhide]` 标记的声明块（不区分大小写）会在双盲模式下整块隐藏。若标记拼写有误（例如误写为 `[blind-hide]`），或导言区出现非法/冲突的 `anonymous` 选项，宏包均按失效安全（fail-closed）原则**先隐藏敏感内容再报错中止**；**切勿将编译报错时生成的残余 PDF 直接送审**。不带该标记的声明块（如数据与代码可获取性、利益冲突声明）则在双盲审稿版本中正常保留。
+
+> [!IMPORTANT]
+> **送审前人工核对清单**：宏包仅能自动清理自身管理的元数据与标记区块，无法自动识别外部插图中的水印/路径、自引正文中未套用 `\acadblind` 的机构名或外置宏包写入的自定义属性。送审前请务必通读 PDF 正文、展开 PDF 书签栏并查看 PDF 阅读器的“文档属性”。
 
 ```latex
 % 正文行内自引匿名替换：
@@ -507,7 +513,7 @@ This study examines cross-departmental coordination mechanisms...
 \end{acadstatement}
 
 \begin{acadstatement}{数据与代码可获取性}
-本文全部实证分析代码与 \texttt{acadfig-stata} 绘图脚本随复现包公开。
+本文全部实证分析代码与图形复现脚本将在录用定稿后按期刊要求公开。
 \end{acadstatement}
 ```
 

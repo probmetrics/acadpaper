@@ -25,8 +25,10 @@
 
 下载并解压对应压缩包即可打开使用（仓库源文件路径如下）：
 
-- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.0.0.zip`，默认导出 `PDF (XeTeX)`）
-- **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.0.0.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
+- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.1.0.zip`，含包根 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx`、`refs.bib` 与全部 15 个 `.sty`，默认导出 `PDF (XeTeX)`）
+- **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.1.0.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
+
+> **LyX 2.3 / 2.4 文件格式兼容说明**：基础模板统一以 `\lyxformat 544` 发布，LyX 2.3 与 2.4 均可直接打开。若在 LyX 2.4 中直接保存，文件会升级为 `\lyxformat 620`；需要发回给 LyX 2.3 合作者编辑时，点击 **`文件 → 导出 → LyX 2.3.x`** 即可。另外，项目文献库 `refs.bib` 属于单篇稿件文件，需与当前 `.lyx` 放在同一目录，不随 TDS 全局安装。
 
 ### 1.1 切换十一种版式组合与论文元数据（无需改动正文）
 打开 LyX 菜单 **`文档 → 设置 → LaTeX 导言区`（Document → Settings → LaTeX Preamble）**，只需修改 `layout=...`、`ornament=...` 或 `\acadsetup{...}` 中的字段：
@@ -73,7 +75,7 @@
    - 点击菜单 **`工具 → 重新配置`（Tools → Reconfigure）**，待弹窗提示完成后**完全退出并重新启动 LyX**。
 3. **在文档中启用模块**：
    - 打开 `.lyx` 文档，进入 **`文档 → 设置 → 模块`（Document → Settings → Modules）**，在可用列表中选中 **`Acadpaper Enhanced Components`**，点击 **`添加`（Add）** 并 **`确定`**。
-   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。如果使用 `acadpaper-lyx-xelatex-v1.0.0.zip` 独立压缩包且未全局安装 TDS，打开前请先将 `optional-module/paper_enhanced_xelatex.lyx` 复制到压缩包根目录（与 `acadpaper*.sty`、`refs.bib` 放在一起），再双击打开导出。
+   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。在 `acadpaper-lyx-xelatex-v1.1.0.zip` 独立压缩包中，`paper_enhanced_xelatex.lyx` 已直接位于压缩包根目录（与 `refs.bib` 和全部 15 个 `.sty` 同级）；装好 `optional-module/acadpaper.module` 并重新配置后即可原地打开导出，无需移动文件（请勿将其移入 `optional-module/` 子目录）。
 
 ---
 
@@ -116,7 +118,7 @@
 
 1. **正文行内自引匿名替换**：
    - 在正文中正常写完公开文字，例如 `作者前期研究（2025）`。
-   - 鼠标拖选这几个字，点击 **`插入 → 自定义插入件 → Acad Blind Redact`**（编辑区显示 `Blind Redact`），文字即被放入行内替换框，并自动保留周围的加粗或斜体格式。
+   - 鼠标拖选这几个字，点击 **`插入 → 自定义插入件 → Acad Blind Redact`**（编辑区显示 `Blind Redact`），文字即被放入行内替换框，并自动保留周围的加粗或斜体格式；将其放在节标题中时，PDF 书签也会同步输出匿名替代文字。
    - 如需自定义替代文字（默认输出 `【匿名隐去】`）：将光标留在框内，点击 **`插入 → Replacement`**，输入 `【匿名文献，2025】`。
 2. **文末声明设置盲审隐藏**：
    - 新起一段，点击 **`插入 → 自定义插入件 → Acad Statement`**。
@@ -124,7 +126,7 @@
    - 光标留在声明框内部，点击 **`插入 → Blind Flag`**，在红框内输入精确字样 **`blindhide`**（拼错会直接报错以防致谢泄露）。
    - 再插入第二个 `Acad Statement`（如 `数据与代码可获取性`），**不加** `Blind Flag`，使其在双盲审稿版本中正常显示。
 3. **审稿版与定稿版切换**：
-   - 打开 **`文档 → 设置 → LaTeX 导言区`**，在 `\usepackage[...]{acadpaper}` 中加上 `,anonymous=true`，导出即为双盲审稿 PDF（自动隐藏作者、单位、`\thanks`、`authornote`、PDF 作者属性、行内自引与 `blindhide` 声明）。录用定稿时改为 `anonymous=false` 或删去该项即可。
+   - 打开 **`文档 → 设置 → LaTeX 导言区`**，在 `\usepackage[...]{acadpaper}` 中加上 `,anonymous=true`，导出即为双盲审稿 PDF（自动隐藏作者、单位、`\thanks`、`authornote`、受管 PDF 属性、行内及书签中的自引与 `blindhide` 声明；送审前仍建议通读 PDF 正文、书签与文档属性）。录用定稿时改为 `anonymous=false` 或删去该项即可。
 
 ---
 
