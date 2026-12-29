@@ -22,8 +22,8 @@ jobs:
           python tests/audit_lyx_struct.py templates/lyx/paper_xelatex.lyx --require-relative-widths --forbid-ert --expected-format 544
           python tests/audit_lyx_struct.py templates/lyx/paper_pdflatex.lyx --require-relative-widths --forbid-ert --expected-format 544
 
-  linux-xelatex-9variants:
-    name: Linux XeLaTeX 11 Variants (Yinshui) & Real Templates
+  linux-xelatex-11variants:
+    name: Linux XeLaTeX 11 Variants (Yinshui), Starters & Audit Smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -90,7 +90,7 @@ jobs:
             subprocess.run(["biber", "paper_xelatex"], cwd=td, check=True)
             for _ in range(2):
               subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper_xelatex.tex"], cwd=td, check=True)
-          # Real empirical workflow example (multi-panel siunitx table, landscape, subcaption, bilingual abstract)
+          # Real empirical workflow example (multi-panel siunitx table, landscape, subcaption, Figure B, bilingual abstract)
           with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             (td_p / "disciplines").mkdir()
@@ -99,10 +99,28 @@ jobs:
             shutil.copy2(root / "examples/tables/empirical_reg_sample.tex", td_p / "tables/empirical_reg_sample.tex")
             for _ in range(2):
               subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "empirical_workflow.tex"], cwd=td_p / "disciplines", check=True)
-          print("Linux XeLaTeX 11-variant + starter Biber + empirical workflow PASS")
+          # Fast A1/A2/T1/T2 regression smoke (anonymous metadata/bookmarks, moving \eqref, minimal cover)
+          with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "audit_smoke.tex"
+            p.write_text(
+              "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
+              "\\PassOptionsToPackage{pdfusetitle}{hyperref}\n"
+              "\\title{SafeTitle}\\author{SecretAuth}\n"
+              "\\usepackage[layout=minimal,anonymous=true,cjkfont=yinshui,font=libertinus,bib=none]{acadpaper}\n"
+              "\\hypersetup{pdfauthor={LeakPost},pdfcreator={LeakCre},pdfsubject={LeakSub}}\n"
+              "\\begin{document}\\date{}\\maketitle\n"
+              "\\begin{abstract}Abs.\\end{abstract}\n"
+              "LeadIn\\section{Sec \\acadblind[SafeSec]{LeakSec} \\eqref{eq:s}}\n"
+              "\\begin{equation}\\label{eq:s}x=1\\end{equation}\n"
+              "\\end{document}\n",
+              encoding="utf-8",
+            )
+            for _ in range(2):
+              subprocess.run(["xelatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", p.name], cwd=td, check=True)
+          print("Linux XeLaTeX 11-variant + starter Biber + empirical workflow + audit smoke PASS")
           PY
 
-  windows-pdflatex-9variants:
+  windows-pdflatex-11variants:
     name: Windows pdfLaTeX 11 Variants (Yinshui) + Starter Biber & Fandol Reject
     runs-on: windows-latest
     steps:

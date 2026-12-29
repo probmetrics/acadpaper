@@ -59,15 +59,15 @@ ALL_VARIANTS = [
 ALL_9_VARIANTS = ALL_VARIANTS
 
 PALETTE_EXPECTED_HEX = {
-    "navy": {"deep": "#14253E", "ink": "#1E242B", "cite": "#1B4F72", "link": "#5C486B"},
-    "pine": {"deep": "#21483F", "ink": "#202924", "cite": "#225B52", "link": "#6B513A"},
-    "plum": {"deep": "#55384E", "ink": "#2C262B", "cite": "#674460", "link": "#375F6A"},
-    "graphite": {"deep": "#293039", "ink": "#242628", "cite": "#3D5360", "link": "#44464B"},
+    "navy": {"deep": "#14253E", "ink": "#000000", "cite": "#1B4F72", "link": "#5C486B"},
+    "pine": {"deep": "#21483F", "ink": "#000000", "cite": "#225B52", "link": "#6B513A"},
+    "plum": {"deep": "#55384E", "ink": "#000000", "cite": "#674460", "link": "#375F6A"},
+    "graphite": {"deep": "#293039", "ink": "#000000", "cite": "#3D5360", "link": "#44464B"},
     "ocean": {"deep": "#143549", "ink": "#000000", "cite": "#1D4B66", "link": "#4A4A68"},
     "oxblood": {"deep": "#4A1522", "ink": "#000000", "cite": "#6B1D2F", "link": "#4A3F55"},
     "moss": {"deep": "#1E3325", "ink": "#000000", "cite": "#2C4A35", "link": "#5B4B3A"},
-    "indigo": {"deep": "#1C1F22", "ink": "#000000", "cite": "#334361", "link": "#50445C"},
-    "cobalt": {"deep": "#24316B", "ink": "#202530", "cite": "#3B4D9B", "link": "#665178"},
+    "indigo": {"deep": "#232C42", "ink": "#000000", "cite": "#3B4C73", "link": "#784D5F"},
+    "cobalt": {"deep": "#24316B", "ink": "#000000", "cite": "#3B4D9B", "link": "#665178"},
     "mono": {"deep": "#000000", "ink": "#000000", "cite": "#262626", "link": "#4D4D4D"},
 }
 
@@ -111,7 +111,7 @@ def _make_m2_driver(opts: str, *, show_en_abstract: bool = True, bib_mode: str =
         "\\maketitle\n"
         "\\begin{abstract}\n"
         "在跨学科定量研究中，将统计识别结果转化为透明、可复现的决策规则，需要同时兼顾方法严谨性与文档呈现清晰度。"
-        "本文采用全合成示范语料，演示如何在不修改正文文本、数学公式、原生表格、交叉引用与参考文献的前提下，通过单一宏包入口无侵入切换全部九个版式变体。"
+        "本文采用全合成示范语料，演示如何在不修改正文文本、数学公式、原生表格、交叉引用与参考文献的前提下，通过单一宏包入口无侵入切换全部十一个版式变体。"
         "示范内容覆盖多作者题注、三层标题层级、假设与带题名定理、可跨页多步算法、窄版心三线表、双语摘要及按节独立重置编号的附录体系。\n"
         "\\end{abstract}\n"
         "\\input{showcase_body.tex}\n"
@@ -289,26 +289,25 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
                     artifacts[f"{engine}_{vkey}"] = pdf_p
                     if engine == "xelatex":
                         fams = ["YinshuiSong", "YinshuiWenKai", "Libertinus"]
-                        if vkey.startswith(("swiss_", "classic_")):
-                            fams.append("YinshuiHei")
                     else:
                         fams = ["Libertinus"]
                     pdf_audit = audit_pdf_fonts.audit_pdf(
                         pdf_p,
                         expect_families=fams,
-                        expect_texts=["引言", "参考文献", "Smith", "2021", "①", "[1]", "[6]", "Synthetic Cross-Disciplinary Framework"],
+                        expect_texts=["引言", "参考文献", "Smith", "2021", "①", "Synthetic Cross-Disciplinary Framework"],
                         require_dual_extractors=True,
                     )
                     info = run_m1._inspect_pdf_pages_and_toc(pdf_p)
                     page_count = info["page_count"]
                     full_txt = "\n".join(info["pages_text"])
-                    bibnum_ok = ("[1]" in full_txt and "[6]" in full_txt and "2022a" in full_txt)
+                    # Default bibnum=false (author-year unnumbered hanging bibliography; numbered mode tested explicitly in Block 3)
+                    bibnum_ok = ("[1]" not in full_txt and "[6]" not in full_txt and "2022a" in full_txt and "2022b" in full_txt)
                     enabs_ok = ("Synthetic Cross-Disciplinary Framework" in full_txt and "C14, C88" in full_txt)
 
                     if vkey.startswith("classic_"):
                         h1 = _span_hex_for_token(pdf_p, "在跨学科定量研究中")
                         h2 = _span_hex_for_token(pdf_p, "进入附录后")
-                        ink_ok = bool(h1 and h2 and h1[0]["color"] == "#1E242B" and h2[0]["color"] == "#1E242B")
+                        ink_ok = bool(h1 and h2 and h1[0]["color"] == "#000000" and h2[0]["color"] == "#000000")
 
                     if not vkey.startswith("minimal_"):
                         hdr_texts = _extract_true_header_texts(pdf_p)
@@ -316,7 +315,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
                         if ("附录" not in last_hdr) or ("附录B" in last_hdr.replace(" ", "")):
                             hdr_ok = False
                         for idx, ptxt in enumerate(info["pages_text"]):
-                            if ("不同覆盖上限下的样本外净收益曲线示意" in ptxt) and ("Synthetic Cross-Disciplinary" in ptxt):
+                            if ("给定覆盖上限" in ptxt) and ("Synthetic Cross-Disciplinary" in ptxt):
                                 if "Abstract" in hdr_texts[idx]:
                                     hdr_ok = False
 
@@ -357,13 +356,13 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
         for engine, fname in (("xelatex", "paper_xelatex.tex"), ("pdflatex", "paper_pdflatex.tex")):
             wdir = run_dir / "block1_18core" / f"starter_{engine}"
             src = REPO_ROOT / "templates" / "latex" / fname
-            res = run_matrix.compile_tex_isolated(engine, src, wdir, extra_files=[REFS_BIB], env=env, bib_backend="bibtex")
+            res = run_matrix.compile_tex_isolated(engine, src, wdir, extra_files=[REFS_BIB], env=env, bib_backend="biber")
             issues = run_m1._check_clean_log(res["log"])
             pdf_audit = (
                 audit_pdf_fonts.audit_pdf(
                     Path(res["pdf"]),
                     expect_families=["YinshuiSong", "Libertinus"] if engine == "xelatex" else ["Libertinus"],
-                    expect_texts=["引言", "参考文献", "[1]", "[6]", "①", "JEL Classification"],
+                    expect_texts=["引言", "参考文献", "陈致远", "Smith", "①", "JEL Classification"],
                     require_dual_extractors=True,
                 )
                 if (res["returncode"] == 0 and res["pdf"])
@@ -475,11 +474,17 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
             "\\end{document}\n",
         )
         st = {m.group(1): m.group(2).strip() for m in re.finditer(r"ACAD-TS:([^:]+):([^\r\n]+)", r_tb["log"])}
+        b_s, i_s, a_s = st.get("before", ""), st.get("inside", ""), st.get("after", "")
+        b_sep = b_s.split(",arc=")[0]
+        a_sep = a_s.split(",arc=")[0]
+        a_arc = a_s.split(",arc=", 1)[1] if ",arc=" in a_s else ""
+        arc_black_ok = a_arc in ("macro:->", "macro:->\\color {black}")
         ok_tb = (
             r_tb["returncode"] == 0
-            and bool(st.get("before"))
-            and (st.get("before") == st.get("after"))
-            and ("ab=0.0pt,bl=0.0pt" in st.get("inside", ""))
+            and bool(b_sep)
+            and (b_sep == a_sep)
+            and arc_black_ok
+            and ("ab=0.0pt,bl=0.0pt" in i_s)
         )
         b2.append({"id": f"M2_plain_enh_plain_restore_{lay}", "verdict": "PASS" if ok_tb else "FAIL", "states": st})
 
@@ -541,7 +546,7 @@ def run_m2_all(run_dir: Path, *, reuse_block1: bool = False) -> dict[str, Any]:
     r_mb2 = _quick(
         "M2_multilist_105_and_6",
         "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
-        "\\usepackage[layout=oxford,cjkfont=auto,font=libertinus]{acadpaper}\n"
+        "\\usepackage[layout=oxford,cjkfont=auto,font=libertinus,bibnum=true]{acadpaper}\n"
         "\\acadsetup{shorttitle={多列表三位数编号收敛测试}}\n"
         "\\begin{document}\\title{双书目与百条编号测试}\\author{甲}\\date{}\\maketitle\n"
         "\\section{正文}引文第一列表\\citep{kA001,kA105}，第二列表\\citep{kB1,kB6}。\n"

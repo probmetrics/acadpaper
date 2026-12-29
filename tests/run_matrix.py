@@ -111,7 +111,7 @@ def compile_tex_isolated(
     converged = False
     prev_aux_hash = ""
     prev_bcf_hash = ""
-    bib_ran = False
+    bib_runs = 0
     bib_rc: int | None = None
 
     for p in range(1, max_passes + 1):
@@ -135,19 +135,19 @@ def compile_tex_isolated(
         cur_aux_hash = _sha256_file(aux_path)
         cur_bcf_hash = _sha256_file(bcf_path)
 
-        # Trigger bibliography backend on control-file changes when requested
-        if bib_backend == "bibtex" and cur_aux_hash and cur_aux_hash != prev_aux_hash and not bib_ran:
+        # Trigger bibliography backend on control-file changes when requested (up to 2 times for late-pass changes)
+        if bib_backend == "bibtex" and cur_aux_hash and cur_aux_hash != prev_aux_hash and bib_runs < 2:
             bproc = subprocess.run(["bibtex", jobname], cwd=str(work_dir), capture_output=True, text=True, env=env, timeout=60)
-            bib_ran = True
+            bib_runs += 1
             bib_rc = bproc.returncode
             if bib_rc != 0:
                 last_rc = bib_rc
                 break
             prev_aux_hash = cur_aux_hash
             continue
-        if bib_backend == "biber" and cur_bcf_hash and cur_bcf_hash != prev_bcf_hash and not bib_ran:
+        if bib_backend == "biber" and cur_bcf_hash and cur_bcf_hash != prev_bcf_hash and bib_runs < 2:
             bproc = subprocess.run(["biber", jobname], cwd=str(work_dir), capture_output=True, text=True, env=env, timeout=60)
-            bib_ran = True
+            bib_runs += 1
             bib_rc = bproc.returncode
             if bib_rc != 0:
                 last_rc = bib_rc
@@ -211,7 +211,8 @@ def compile_tex_isolated(
         "returncode": last_rc,
         "passes": passes,
         "converged": converged,
-        "bib_ran": bib_ran,
+        "bib_ran": bib_runs > 0,
+        "bib_runs": bib_runs,
         "bib_rc": bib_rc,
         "bbl_fresh": bbl_path.is_file() and bbl_path.stat().st_mtime >= start_ts,
         "pdf": str(pdf_path) if pdf_exists else None,

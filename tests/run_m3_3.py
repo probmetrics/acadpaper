@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -66,11 +67,24 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     # -------------------------------------------------------------------------
-    # 1. Isolated LyX 2.4.4 -userdir WITH acadpaper.module installed
+    # 1. Isolated LyX 2.4.4 -userdir WITH acadpaper.module installed + configure.py
     # -------------------------------------------------------------------------
     udir_mod = run_dir / "lyx_userdir_with_mod"
     (udir_mod / "layouts").mkdir(parents=True, exist_ok=True)
     shutil.copy2(MODULE_SRC, udir_mod / "layouts" / "acadpaper.module")
+    lyx_root = LYX_EXE.parent.parent
+    env_cfg = env.copy()
+    env_cfg["PATH"] = str(lyx_root / "bin") + os.pathsep + str(lyx_root / "Python") + os.pathsep + env_cfg.get("PATH", "")
+    subprocess.run(
+        [str(lyx_root / "Python" / "python.exe"), str(lyx_root / "Resources" / "configure.py")],
+        cwd=str(udir_mod),
+        env=env_cfg,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=180,
+    )
 
     # Export enhanced template (-e xetex), compile, inspect exported TeX & PDF
     w_enh = run_dir / "enhanced_lyx_with_mod"
@@ -87,7 +101,7 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
     exp_tex = cp_enh.with_suffix(".tex")
     tex_txt = exp_tex.read_text(encoding="utf-8", errors="replace") if exp_tex.is_file() else ""
     tex_markers_ok = (
-        "\\begin{acadalgorithm}[alg:enh1]{交叉拟合双稳健政策学习标准流程}" in tex_txt
+        "\\begin{acadalgorithm}{交叉拟合双稳健政策学习标准流程\\label{alg:enh1}}" in tex_txt
         and "\\begin{itemize}" in tex_txt
         and "\\begin{acadenabstract}[JEL Classification]{Visual Enhanced Components" in tex_txt
         and "\\acadtablenote{" in tex_txt
@@ -95,7 +109,7 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
         and "\\appendix" in tex_txt
     )
     comp_enh = (
-        run_matrix.compile_tex_isolated("xelatex", exp_tex, w_enh, extra_files=[REFS_BIB], env=env, bib_backend="bibtex")
+        run_matrix.compile_tex_isolated("xelatex", exp_tex, w_enh, extra_files=[REPO_ROOT / "templates" / "lyx" / "refs.bib"], env=env, bib_backend="biber")
         if (rc_xetex == 0 and exp_tex.is_file())
         else {"returncode": 1, "converged": False, "pdf": None, "log": "", "aux_labels": []}
     )
@@ -111,7 +125,7 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
         pa = audit_pdf_fonts.audit_pdf(
             Path(comp_enh["pdf"]),
             expect_families=["YinshuiSong", "Libertinus"],
-            expect_texts=["交叉拟合双稳健政策学习标准流程", "Visual Enhanced Components", "JEL Classification", "①", "[1]"],
+            expect_texts=["交叉拟合双稳健政策学习标准流程", "Visual Enhanced Components", "JEL Classification", "①", "陈致远"],
             require_dual_extractors=True,
         )
         enh_pdf_ok = pa["verdict"] == "PASS"
@@ -160,7 +174,7 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
     rc_rt_tex, out_rt_tex = _run_lyx(["-userdir", str(udir_mod), "-f", "all", "-e", "xetex", str(rt_saved)], w_rt, env) if rt_saved.is_file() else (1, "")
     rt_tex_p = rt_saved.with_suffix(".tex")
     rt_comp = (
-        run_matrix.compile_tex_isolated("xelatex", rt_tex_p, w_rt, extra_files=[REFS_BIB], env=env, bib_backend="bibtex")
+        run_matrix.compile_tex_isolated("xelatex", rt_tex_p, w_rt, extra_files=[REPO_ROOT / "templates" / "lyx" / "refs.bib"], env=env, bib_backend="biber")
         if (rc_rt_tex == 0 and rt_tex_p.is_file())
         else {"returncode": 1, "converged": False, "pdf": None, "log": ""}
     )
@@ -230,7 +244,7 @@ def run_m3_3(run_dir: Path) -> dict[str, Any]:
     # 3. Standalone paper_minimal_cover.tex & 4 discipline examples
     # -------------------------------------------------------------------------
     standalone_jobs = [
-        ("minimal_cover", REPO_ROOT / "templates" / "latex" / "paper_minimal_cover.tex", "bibtex", ["宽边距与无框封面页设计", "JEL Classification", "[1]"]),
+        ("minimal_cover", REPO_ROOT / "templates" / "latex" / "paper_minimal_cover.tex", "biber", ["宽边距与无框封面页设计", "JEL Classification", "陈致远"]),
         ("disc_economics", REPO_ROOT / "examples" / "disciplines" / "economics.tex", None, ["JEL 分类号", "C14, C21, H53", "中图分类号", "文献标识码"]),
         ("disc_management", REPO_ROOT / "examples" / "disciplines" / "management.tex", None, ["中图分类号", "F272", "文献标识码", "数字化转型"]),
         ("disc_social_science", REPO_ROOT / "examples" / "disciplines" / "social_science.tex", None, ["基层治理"]),

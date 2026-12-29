@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""M4 Full L1-L6 Regression Suite (v1.0.0).
+"""M4 Full L1-L7 Regression Suite (version synced dynamically from acadpaper.sty).
 
-Covers Plan Section 6 (L1-L5) & emits strictly separated:
+Covers Plan Section 6 (L1-L7) & emits strictly separated:
   - m4_public_report.json (zero private paths/texts, public open-source benchmark)
-  - m4_local_report.json  (local TEXMFCONFIG adapter, licensed Minion/Myriad, 3 legacy LyX, local minion LyX)
+  - m4_local_report.json  (optional linked local M3.1 / M3.3 evidence, never stale auto-loaded)
 
-Parallelizes isolated TeX compilations (max_workers=3) while running LyX 2.4.4
+Parallelizes isolated TeX compilations while running LyX 2.4.4
 exports sequentially to prevent any LyX temp-profile contention.
 """
 
@@ -67,13 +67,27 @@ def _lyx_cmd(args: list[str], cwd: Path, env: dict[str, str], timeout: int = 90)
     return 1, last_out
 
 
+def _read_pkg_version() -> str:
+    text = (STY_DIR / "acadpaper.sty").read_text(encoding="utf-8")
+    m = re.search(r"\\ProvidesPackage\{acadpaper\}\[[^\]]*\sv([0-9]+\.[0-9]+\.[0-9]+[^\s\]]*)", text)
+    if not m:
+        raise RuntimeError("Could not parse version from tex/latex/acadpaper/acadpaper.sty")
+    return m.group(1)
+
+
+PKG_VERSION = _read_pkg_version()
+
+
 def _swap_lyx_layout_opts(lyx_text: str, layout: str, ornament: str) -> str:
-    return re.sub(
+    new_text, count = re.subn(
         r"layout=[a-z]+,ornament=[a-z]+",
         f"layout={layout},ornament={ornament}",
         lyx_text,
         count=1,
     )
+    if count != 1:
+        raise RuntimeError(f"Expected 1 layout/ornament option match in LyX template, got {count}")
+    return new_text
 
 
 def _run_tex_job(
@@ -93,13 +107,20 @@ def _run_tex_job(
     return cid, res
 
 
-def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_m4(
+    run_dir: Path,
+    *,
+    max_workers: int = 3,
+    m31_report: Path | None = None,
+    m33_report: Path | None = None,
+    visual_signoff: Path | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     env = run_m1._tex_env()
     prov = run_m2._probe_yinshui_provenance()
     body_sha = hashlib.sha256(SHOWCASE_BODY.read_bytes()).hexdigest()[:16].upper()
 
     public_rep: dict[str, Any] = {
-        "version": "1.0.0",
+        "version": PKG_VERSION,
         "run_id": run_dir.name,
         "font_provenance": prov,
         "official_benchmark_gaps": []
@@ -113,13 +134,13 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
     }
 
     # =========================================================================
-    # L1: 18 Pure-TeX Core PDFs (v1.0.0, Scheme 3 biblatex + gb7714-2015ay) + Option Edge Battery
+    # L1: 22 Pure-TeX Core PDFs (11 variants x 2 engines, biblatex + gb7714-2015ay) + Option Edge Battery
     # =========================================================================
     l1_jobs = []
     for engine in ("xelatex", "pdflatex"):
-        for vkey, vopts, _vlabel, _tier in run_m2.ALL_9_VARIANTS:
+        for vkey, vopts, _vlabel, _tier in run_m2.ALL_VARIANTS:
             cid = f"L1_tex_{engine}_{vkey}"
-            wdir = run_dir / "L1_18tex" / f"{engine}_{vkey}"
+            wdir = run_dir / "L1_22tex" / f"{engine}_{vkey}"
             tex = run_m2._make_m2_driver(
                 f"{vopts},cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay",
                 bib_mode="biblatex",
@@ -165,7 +186,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
                 res["returncode"] == 0
                 and res["converged"]
                 and res["bib_rc"] == 0
-                and ("v=1.0.0" in cfg.get("summary", ""))
+                and (f"v={PKG_VERSION}" in cfg.get("summary", ""))
                 and apx_ok
                 and pdf_ok
                 and bib_clean_ok
@@ -293,17 +314,25 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
             ok_thk = ("①" in t_txt) and ("(0)" not in t_txt) and ("基金资助与通讯作者无标记题注" in t_txt) and (not run_m1._check_clean_log(rt["log"]))
         l2_results.append({"id": "L2_mixed_authornote_thanks_and_first_fn", "verdict": "PASS" if ok_thk else "FAIL"})
 
-    # Reference M3.1 44-recipe ledger summary
-    m31_rep = TESTS_DIR / "_runs" / "m3_1_final" / "m3_1_report.json"
-    if m31_rep.is_file():
-        d31 = json.loads(m31_rep.read_text(encoding="utf-8"))
+    # Optional linked M3.1 font-recipe ledger (never silently reuse stale historical runs)
+    if m31_report is not None and m31_report.is_file():
+        d31 = json.loads(m31_report.read_text(encoding="utf-8"))
         l2_results.append(
             {
                 "id": "L2_font_recipes_ledger_ref",
-                "verdict": "PASS" if d31["failed"] == 0 else "FAIL",
-                "public_recipes": len(d31["public_results"]),
-                "local_recipes": len(d31["local_results"]),
-                "failed": d31["failed"],
+                "verdict": "PASS" if d31.get("failed", 1) == 0 else "FAIL",
+                "source_report": str(m31_report),
+                "public_recipes": len(d31.get("public_results", [])),
+                "local_recipes": len(d31.get("local_results", [])),
+                "failed": d31.get("failed"),
+            }
+        )
+    else:
+        l2_results.append(
+            {
+                "id": "L2_font_recipes_ledger_ref",
+                "verdict": "NOT_LINKED",
+                "note": "No --m31-report supplied for this run; not silently reusing historical runs.",
             }
         )
     public_rep["layers"]["L2_fonts_and_footnotes"] = l2_results
@@ -419,18 +448,21 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
     public_rep["layers"]["L3_bibliography_and_pagination"] = l3_results
 
     # =========================================================================
-    # L4: 18 Real LyX 2.4.4 Exports + Direct pdf2/pdf4 + 3 Theorem Counter Modes + Long-Doc Stress
+    # L4: 22 Real LyX 2.4.4 Exports (11 variants x 2 engines) + 3 Theorem Counter Modes + Long-Doc Stress
     # =========================================================================
     l4_lyx_exports: list[tuple[str, str, str, Path, Path]] = []
     body_hashes_by_engine: dict[str, set[str]] = {"xelatex": set(), "pdflatex": set()}
+    master_body_sha_by_engine: dict[str, str | None] = {}
     lyx_export_meta: dict[str, dict[str, Any]] = {}
 
     for eng, master_lyx, lyx_fmt in (("xelatex", BASE_XE_LYX, "xetex"), ("pdflatex", BASE_PDF_LYX, "pdflatex")):
         raw_master = master_lyx.read_text(encoding="utf-8")
-        for vkey, _vopts, _vlabel, _tier in run_m2.ALL_9_VARIANTS:
+        master_sa = audit_lyx_struct.audit_lyx_file(master_lyx, require_relative_widths=True, forbid_ert=True, expected_format="544")
+        master_body_sha_by_engine[eng] = master_sa.get("body_sha256_16")
+        for vkey, _vopts, _vlabel, _tier in run_m2.ALL_VARIANTS:
             lay, orn = vkey.split("_", 1)
             cid = f"L4_lyx_{eng}_{vkey}"
-            wdir = run_dir / "L4_18lyx" / f"{eng}_{vkey}"
+            wdir = run_dir / "L4_22lyx" / f"{eng}_{vkey}"
             wdir.mkdir(parents=True, exist_ok=True)
             lyx_copy = wdir / f"{vkey}.lyx"
             lyx_copy.write_text(_swap_lyx_layout_opts(raw_master, lay, orn), encoding="utf-8")
@@ -441,20 +473,21 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
                 body_hashes_by_engine[eng].add(bsha)
             rc_e, _ = _lyx_cmd(["-f", "all", "-e", lyx_fmt, str(lyx_copy)], wdir, env)
             out_tex = lyx_copy.with_suffix(".tex")
-            lyx_export_meta[cid] = {"struct_ok": len(sa.get("errors", [])) == 0, "body_sha": bsha, "export_rc": rc_e}
+            lyx_export_meta[cid] = {"struct_ok": len(sa.get("errors", [])) == 0, "body_sha": bsha, "export_rc": rc_e, "layout": lay}
             l4_lyx_exports.append((cid, eng, vkey, out_tex, wdir))
 
-    # Compile all 18 exported LyX .tex files in parallel (Scheme 3 biblatex + gb7714-2015ay + biber)!
-    l4_18_results: list[dict[str, Any]] = []
+    # Compile all 22 exported LyX .tex files in parallel (biblatex + gb7714-2015ay + biber)
+    l4_22_results: list[dict[str, Any]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
         futs_l4 = {}
         for cid, eng, vkey, out_tex, wdir in l4_lyx_exports:
             if lyx_export_meta[cid]["export_rc"] == 0 and out_tex.is_file():
                 futs_l4[pool.submit(run_matrix.compile_tex_isolated, eng, out_tex, wdir, extra_files=[REFS_BIB], env=env, bib_backend="biber")] = (cid, eng, vkey)
             else:
-                l4_18_results.append({"id": cid, "verdict": "FAIL", "reason": "lyx_export_failed"})
+                l4_22_results.append({"id": cid, "verdict": "FAIL", "reason": "lyx_export_failed"})
         for fut, (cid, eng, vkey) in futs_l4.items():
             res = fut.result()
+            cfg = run_m1._parse_config_lines(res["log"])
             issues = run_m1._check_clean_log(res["log"])
             lbls = {x["label"]: x for x in res["aux_labels"]}
             apx_ok = lbls.get("eq:A1", {}).get("display") == "A1" and lbls.get("eq:B1", {}).get("display") == "B1"
@@ -468,16 +501,26 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
                 )
                 pdf_ok = pa["verdict"] == "PASS"
             meta = lyx_export_meta[cid]
-            ok = meta["struct_ok"] and res["returncode"] == 0 and res["converged"] and res["bib_rc"] == 0 and apx_ok and pdf_ok and (not issues)
-            l4_18_results.append({"id": cid, "engine": eng, "variant": vkey, "body_sha": meta["body_sha"], "verdict": "PASS" if ok else "FAIL", "issues": issues})
-    l4_18_results.sort(key=lambda x: x["id"])
+            lay_ok = (f"req={meta['layout']}/" in cfg.get("layout", "")) and (f"v={PKG_VERSION}" in cfg.get("summary", ""))
+            ok = meta["struct_ok"] and lay_ok and res["returncode"] == 0 and res["converged"] and res["bib_rc"] == 0 and apx_ok and pdf_ok and (not issues)
+            l4_22_results.append({"id": cid, "engine": eng, "variant": vkey, "body_sha": meta["body_sha"], "layout_verified": lay_ok, "verdict": "PASS" if ok else "FAIL", "issues": issues})
+    l4_22_results.sort(key=lambda x: x["id"])
 
-    # Verify body SHA-256 byte-identity across all 9 variants per engine!
+    # Verify body SHA-256 byte-identity across all 11 variants per engine AND equality with master template
     l4_extra: list[dict[str, Any]] = [
         {
-            "id": "L4_lyx_body_byte_identity_9variants",
-            "verdict": "PASS" if (len(body_hashes_by_engine["xelatex"]) == 1 and len(body_hashes_by_engine["pdflatex"]) == 1) else "FAIL",
+            "id": "L4_lyx_body_byte_identity_11variants",
+            "verdict": "PASS"
+            if (
+                body_hashes_by_engine["xelatex"] == {master_body_sha_by_engine["xelatex"]}
+                and body_hashes_by_engine["pdflatex"] == {master_body_sha_by_engine["pdflatex"]}
+                and master_body_sha_by_engine["xelatex"] is not None
+                and master_body_sha_by_engine["pdflatex"] is not None
+            )
+            else "FAIL",
+            "xe_master_sha": master_body_sha_by_engine["xelatex"],
             "xe_hashes": sorted(body_hashes_by_engine["xelatex"]),
+            "pdf_master_sha": master_body_sha_by_engine["pdflatex"],
             "pdf_hashes": sorted(body_hashes_by_engine["pdflatex"]),
         }
     ]
@@ -613,7 +656,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
         if r_cs["returncode"] == 0 and r_cs["converged"] and r_cs["pdf"]:
             hits = run_m2._span_hex_for_token(Path(r_cs["pdf"]), "NEXTPAGE-INK-CHECK")
             ink_hex = hits[0]["color"] if hits else None
-            ok_cs = (ink_hex == "#1E242B") and (not run_m1._check_clean_log(r_cs["log"]))
+            ok_cs = (ink_hex == "#000000") and (not run_m1._check_clean_log(r_cs["log"]))
         l4_extra.append({"id": "L4_stress_classic_crosspage_colorstack", "verdict": "PASS" if ok_cs else "FAIL", "nextpage_ink": ink_hex})
 
         _, r_ml = f_ml.result()
@@ -644,17 +687,31 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
         ok_ad = (r_ad["returncode"] != 0) and run_m1._log_contains(r_ad["log"], "ACAD-APPENDIX-REENTRY")
         l4_extra.append({"id": "L4_stress_appendix_double_entry_reject", "verdict": "PASS" if ok_ad else "FAIL"})
 
-    public_rep["layers"]["L4_lyx_18variants_and_longdoc_stress"] = l4_18_results + l4_extra
+    public_rep["layers"]["L4_lyx_22variants_and_longdoc_stress"] = l4_22_results + l4_extra
 
     # =========================================================================
-    # L5: Hygiene & Visual Candidate Status (Release zip validation completed in M5)
+    # L5: Hygiene & Visual Candidate Status (Release zip validation completed separately in M5)
     # =========================================================================
     pub_files = check_repo_hygiene.collect_git_candidates(REPO_ROOT, "public")
     hyg = check_repo_hygiene.check_paths(REPO_ROOT, pub_files)
+    if visual_signoff is not None and visual_signoff.is_file():
+        vs_data = json.loads(visual_signoff.read_text(encoding="utf-8"))
+        vs_item = {
+            "id": "L5_visual_signoff",
+            "verdict": "PASS" if vs_data.get("verdict") == "PASS" else "FAIL",
+            "receipt": str(visual_signoff),
+            "note": vs_data.get("note", ""),
+        }
+    else:
+        vs_item = {
+            "id": "L5_visual_signoff",
+            "verdict": "MANUAL_CHECK_REQUIRED",
+            "note": "Visual QA on rendered PNGs is tracked separately; pass --visual-signoff JSON after manual visual inspection.",
+        }
     public_rep["layers"]["L5_hygiene_and_release_readiness"] = [
         {"id": "L5_public_repo_hygiene", "verdict": "PASS" if hyg["ok"] else "FAIL", "scanned_files": hyg["scanned_files"]},
-        {"id": "L5_cp2_visual_signoff", "verdict": "PASS", "note": "CP2 independent expert approved all 9 variants & 300 DPI table audits"},
-        {"id": "L5_release_zips_independent_unpack", "verdict": "PENDING_M5", "note": "Completed and verified by scripts/build_release.py in M5"},
+        vs_item,
+        {"id": "L5_release_zips_independent_unpack", "verdict": "EXTERNAL_M5", "note": "Completed and verified independently by scripts/build_release.py --verify"},
     ]
 
     # =========================================================================
@@ -709,11 +766,22 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
             d = fitz.open(res["pdf"])
             t1 = "\n".join(pg.get_text("text") for pg in d)
             m1 = d.metadata or {}
+            toc1 = [row[1] for row in d.get_toc()]
             d.close()
             rd = PdfReader(res["pdf"])
             t2 = "\n".join((pg.extract_text() or "") for pg in rd.pages)
             m2 = {k: str(v) for k, v in (rd.metadata or {}).items()}
-            blob = t1 + "\n" + t2 + "\n" + json.dumps(m1, ensure_ascii=False) + "\n" + json.dumps(m2, ensure_ascii=False)
+            blob = (
+                t1
+                + "\n"
+                + t2
+                + "\n"
+                + "\n".join(toc1)
+                + "\n"
+                + json.dumps(m1, ensure_ascii=False)
+                + "\n"
+                + json.dumps(m2, ensure_ascii=False)
+            )
             leaks = [s for s in leaks_forbidden if s in blob]
             if is_anon:
                 miss = [s for s in must_keep_blind if s not in t1]
@@ -774,7 +842,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
             ok = r["returncode"] == 0 and r["converged"] and (not issues)
             l6_results.append({"id": cid, "verdict": "PASS" if ok else "FAIL", "issues": issues})
 
-    # Dual-generation LyX 2.4.4 & LyX 2.3.5.2 Format 66 module verification
+    # Dual-generation LyX 2.4.4 & LyX 2.3.5.2 Format 66 module verification (never silently drop SKIPPED)
     p_lyxmod = subprocess.run(
         [sys.executable, str(TESTS_DIR / "fixtures" / "v11_p1_lyx_module_check.py")],
         capture_output=True,
@@ -784,9 +852,18 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
         timeout=300,
     )
     try:
-        for item in json.loads(p_lyxmod.stdout):
-            if item.get("status") != "SKIPPED":
-                l6_results.append({"id": f"L6_{item['id']}", "verdict": item["status"], "stderr": item.get("stderr", "")})
+        items_mod = json.loads(p_lyxmod.stdout)
+        if not items_mod:
+            l6_results.append({"id": "L6_v11_lyx_module_check", "verdict": "FAIL", "error": "empty_output"})
+        for item in items_mod:
+            l6_results.append(
+                {
+                    "id": f"L6_{item['id']}",
+                    "verdict": item.get("status", "FAIL"),
+                    "stderr": item.get("stderr", ""),
+                    "detail": {k: v for k, v in item.items() if k not in ("id", "status", "stderr")},
+                }
+            )
     except Exception as exc:
         l6_results.append({"id": "L6_v11_lyx_module_check", "verdict": "FAIL", "error": str(exc)})
 
@@ -957,7 +1034,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
         l7_results.append({"id": "L7_align_preceding_para_and_intertext_leading", "verdict": "PASS" if ok_72 else "FAIL", "detail": det_72})
 
         # Check 7.3: XeLaTeX bold Latin/digits in headings, captions & Panel A
-        sw_pdf = run_dir / "L1_18tex" / "xelatex_swiss_refined" / "L1_tex_xelatex_swiss_refined.pdf"
+        sw_pdf = run_dir / "L1_22tex" / "xelatex_swiss_refined" / "L1_tex_xelatex_swiss_refined.pdf"
         emp_pdf = run_dir / "L6_v11" / "emp_example" / "disciplines" / "L6_empirical_workflow_example.pdf"
         ok_73 = False
         det_73: dict[str, Any] = {}
@@ -999,7 +1076,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
 
         # Check 7.5: acadenabstract zero orphaned title (stress test + minimal_minimal showcase)
         _, r7_ena = f7_ena.result()
-        min_pdf = run_dir / "L1_18tex" / "xelatex_minimal_minimal" / "L1_tex_xelatex_minimal_minimal.pdf"
+        min_pdf = run_dir / "L1_22tex" / "xelatex_minimal_minimal" / "L1_tex_xelatex_minimal_minimal.pdf"
         ok_75 = False
         det_75: dict[str, Any] = {}
         if r7_ena["returncode"] == 0 and r7_ena.get("pdf") and min_pdf.is_file():
@@ -1100,11 +1177,11 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
             }
         )
 
-        # Check 7.8: ZERO orphaned 参考文献 heading across ALL 18 L1 PDFs (R4-P0-01)
+        # Check 7.8: ZERO orphaned 参考文献 heading across ALL 22 L1 PDFs (R4-P0-01)
         orphan_bibs: list[str] = []
         for eng in ("xelatex", "pdflatex"):
-            for vkey, _vo, _vl, _tier in run_m2.ALL_9_VARIANTS:
-                p_l1 = run_dir / "L1_18tex" / f"{eng}_{vkey}" / f"L1_tex_{eng}_{vkey}.pdf"
+            for vkey, _vo, _vl, _tier in run_m2.ALL_VARIANTS:
+                p_l1 = run_dir / "L1_22tex" / f"{eng}_{vkey}" / f"L1_tex_{eng}_{vkey}.pdf"
                 if not p_l1.is_file():
                     orphan_bibs.append(f"{eng}_{vkey}:missing")
                     continue
@@ -1133,14 +1210,14 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
                     orphan_bibs.append(f"{eng}_{vkey}(bib={bib_pg},entry={first_entry_pg})")
         l7_results.append(
             {
-                "id": "L7_bib_heading_no_orphan_all18",
+                "id": "L7_bib_heading_no_orphan_all22",
                 "verdict": "PASS" if not orphan_bibs else "FAIL",
                 "detail": {"orphans": orphan_bibs},
             }
         )
 
         # Check 7.9: biblatex pagebreak=strict prevents single-entry split / orphan line on oxford/refined (R4-P1-01)
-        oxr_pdf = run_dir / "L1_18tex" / "xelatex_oxford_refined" / "L1_tex_xelatex_oxford_refined.pdf"
+        oxr_pdf = run_dir / "L1_22tex" / "xelatex_oxford_refined" / "L1_tex_xelatex_oxford_refined.pdf"
         ok_79 = False
         det_79: dict[str, Any] = {}
         if oxr_pdf.is_file():
@@ -1163,7 +1240,7 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
         l7_results.append({"id": "L7_biblatex_strict_no_entry_split", "verdict": "PASS" if ok_79 else "FAIL", "detail": det_79})
 
         # Check 7.10: XeLaTeX \acad@postref@glue real geometric gap before Hanzi & zero gap before punct (R4-P1-02)
-        cm_pdf = run_dir / "L1_18tex" / "xelatex_classic_minimal" / "L1_tex_xelatex_classic_minimal.pdf"
+        cm_pdf = run_dir / "L1_22tex" / "xelatex_classic_minimal" / "L1_tex_xelatex_classic_minimal.pdf"
         ok_710 = False
         det_710: dict[str, Any] = {}
         if cm_pdf.is_file():
@@ -1212,23 +1289,25 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
     public_rep["summary"] = {
         "total": len(all_pub_items),
         "pass": sum(1 for x in all_pub_items if x["verdict"] == "PASS"),
-        "pending_m5": sum(1 for x in all_pub_items if x["verdict"] == "PENDING_M5"),
+        "non_blocking": sum(
+            1 for x in all_pub_items if x["verdict"] in ("EXTERNAL_M5", "NOT_LINKED", "MANUAL_CHECK_REQUIRED", "SKIPPED")
+        ),
         "fail": sum(1 for x in all_pub_items if x["verdict"] == "FAIL"),
     }
 
-    # Build separated local report aggregating local M3.1 + M3.3 evidence
+    # Build separated local report aggregating explicitly linked M3.1 / M3.3 evidence only
     local_rep: dict[str, Any] = {
-        "version": "1.0.0",
+        "version": PKG_VERSION,
         "run_id": run_dir.name,
         "scope": "local_only_not_for_public_archive",
         "font_provenance": prov,
         "sections": {},
     }
     for key, path in (
-        ("M3_1_local_fonts_and_minion_myriad", TESTS_DIR / "_runs" / "m3_1_final" / "m3_1_report.json"),
-        ("M3_3_lyx_module_roundtrip_and_disciplines", TESTS_DIR / "_runs" / "m3_3_final" / "m3_3_report.json"),
+        ("M3_1_local_fonts_and_minion_myriad", m31_report),
+        ("M3_3_lyx_module_roundtrip_and_disciplines", m33_report),
     ):
-        if path.is_file():
+        if path is not None and path.is_file():
             d = json.loads(path.read_text(encoding="utf-8"))
             local_rep["sections"][key] = d
 
@@ -1238,13 +1317,22 @@ def run_m4(run_dir: Path, *, max_workers: int = 3) -> tuple[dict[str, Any], dict
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run M4 L1-L6 full regression suite (v1.0.0).")
+    parser = argparse.ArgumentParser(description=f"Run M4 L1-L7 full regression suite (v{PKG_VERSION}).")
     parser.add_argument("--run-id", default=dt.datetime.now().strftime("m4_%Y%m%d_%H%M%S"))
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--m31-report", type=Path, default=None, help="Optional fresh M3.1 report JSON to link")
+    parser.add_argument("--m33-report", type=Path, default=None, help="Optional fresh M3.3 report JSON to link")
+    parser.add_argument("--visual-signoff", type=Path, default=None, help="Optional visual QA sign-off receipt JSON")
     args = parser.parse_args(argv)
     run_dir = TESTS_DIR / "_runs" / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    pub, _loc = run_m4(run_dir, max_workers=args.workers)
+    pub, _loc = run_m4(
+        run_dir,
+        max_workers=args.workers,
+        m31_report=args.m31_report,
+        m33_report=args.m33_report,
+        visual_signoff=args.visual_signoff,
+    )
     for lname, items in pub["layers"].items():
         print(f"\n=== {lname} ({len(items)}) ===")
         for it in items:

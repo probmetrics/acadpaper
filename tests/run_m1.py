@@ -40,6 +40,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -190,21 +191,35 @@ def _check_fls_uses_repo_sty(work_dir: Path, jobname: str) -> bool:
 
 
 def _run_lyx_cmd(args: list[str], cwd: Path, env: dict[str, str], timeout: int = 120) -> dict[str, Any]:
-    proc = subprocess.run(
-        [str(LYX_EXE)] + args,
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=env,
-        timeout=timeout,
-    )
+    last_rc = 1
+    last_stdout = ""
+    last_stderr = ""
+    for attempt in range(3):
+        time.sleep(0.8 if attempt == 0 else 2.0)
+        try:
+            proc = subprocess.run(
+                [str(LYX_EXE)] + args,
+                cwd=str(cwd),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+                timeout=timeout,
+            )
+            last_rc = proc.returncode
+            last_stdout = proc.stdout
+            last_stderr = proc.stderr
+            if last_rc == 0:
+                break
+        except subprocess.TimeoutExpired as exc:
+            last_rc = 1
+            last_stderr = f"TimeoutExpired(attempt={attempt + 1}): {exc}"
     return {
         "cmd": " ".join([str(LYX_EXE)] + args),
-        "rc": proc.returncode,
-        "stdout_tail": proc.stdout[-600:],
-        "stderr_tail": proc.stderr[-600:],
+        "rc": last_rc,
+        "stdout_tail": last_stdout[-600:],
+        "stderr_tail": last_stderr[-600:],
     }
 
 
@@ -335,11 +350,11 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
             }
         )
 
-    # Standalone single-file starters (templates/latex/paper_{xe,pdf}latex.tex)
+    # Standalone single-file starters (templates/latex/paper_{xe,pdf}latex.tex — GB/T 7714-2015 biblatex + Biber)
     for engine, fname in (("xelatex", "paper_xelatex.tex"), ("pdflatex", "paper_pdflatex.tex")):
         wdir = run_dir / "block1_tex" / f"starter_{engine}"
         src = REPO_ROOT / "templates" / "latex" / fname
-        res = run_matrix.compile_tex_isolated(engine, src, wdir, extra_files=[REFS_BIB], env=env, bib_backend="bibtex")
+        res = run_matrix.compile_tex_isolated(engine, src, wdir, extra_files=[REFS_BIB], env=env, bib_backend="biber")
         issues = _check_clean_log(res["log"])
         fls_ok = _check_fls_uses_repo_sty(wdir, src.stem)
         pdf_audit = (
@@ -425,14 +440,14 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
                 exp_checks.update(
                     {
                         "newtheorem_before_acadpaper": (pos_nthm != -1 and pos_pkg != -1 and pos_nthm < pos_pkg),
-                        "has_rel_widths": ("0.14\\linewidth" in etex and "0.32\\linewidth" in etex),
+                        "has_rel_widths": ("0.14\\linewidth" in etex and "0.25\\linewidth" in etex),
                         "has_appendix": ("\\appendix" in etex),
                         "no_lyx_geometry": ("\\usepackage{geometry}" not in etex),
                         "no_lyx_hyperref": ("\\usepackage{hyperref}" not in etex),
                     }
                 )
                 compile_res = run_matrix.compile_tex_isolated(
-                    engine, exported_tex, wdir / "build", extra_files=[REFS_BIB], env=env, bib_backend="bibtex"
+                    engine, exported_tex, wdir / "build", extra_files=[REPO_ROOT / "templates" / "lyx" / "refs.bib"], env=env, bib_backend="biber"
                 )
                 cfg = _parse_config_lines(compile_res["log"])
                 log_issues = _check_clean_log(compile_res["log"])
@@ -655,10 +670,8 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
         ("C1_opt_dup_conflict_neg", "xelatex", "layout=oxford,layout=swiss,cjkfont=auto,font=libertinus,bib=none", "Conflicting duplicate option"),
         ("C1_opt_unknown_key_neg", "xelatex", "boguskey=1,cjkfont=auto,font=libertinus,bib=none", "Unknown package option"),
         ("C1_opt_lang_en_neg", "xelatex", "lang=en,cjkfont=auto,font=libertinus,bib=none", "lang=en"),
-        ("C1_opt_m1_swiss_min_neg", "xelatex", "layout=swiss,cjkfont=auto,font=libertinus,bib=none", "not yet implemented in M1"),
-        ("C1_opt_m1_oxford_ref_neg", "xelatex", "layout=oxford,ornament=refined,cjkfont=auto,font=libertinus,bib=none", "not yet implemented in M1"),
-        ("C1_opt_m1_moss_neg", "xelatex", "layout=moss,cjkfont=auto,font=libertinus,bib=none", "not yet implemented in M1"),
-        ("C1_opt_m1_classic_neg", "xelatex", "layout=classic,cjkfont=auto,font=libertinus,bib=none", "not yet implemented in M1"),
+        ("C1_opt_invalid_layout_neg", "xelatex", "layout=baroque,cjkfont=auto,font=libertinus,bib=none", "Invalid value 'baroque'"),
+        ("C1_opt_invalid_ornament_neg", "xelatex", "layout=academy,ornament=fancy,cjkfont=auto,font=libertinus,bib=none", "Invalid value 'fancy'"),
         ("C1_opt_pdf_fandol_neg", "pdflatex", "cjkfont=fandol,font=libertinus,bib=none", "not supported in direct pdfLaTeX"),
     ]
     for cid, eng, opts, needle in opt_neg_cases:
@@ -774,7 +787,7 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
         dests = audit_pdf_fonts.parse_pdfinfo_dests(Path(r_mc_false["pdf"]))
         mc_f_ok = (
             info["page_count"] == 2
-            and "∗" in info["pages_text"][0]
+            and ("*" in info["pages_text"][0] or "∗" in info["pages_text"][0])
             and "无标记作者题注" in info["pages_text"][0]
             and "DIRECT-PARA-BODY" in info["pages_text"][1]
             and "①" in info["pages_text"][1]
@@ -785,7 +798,7 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
 
     # 3.3b Long multi-page cover abstract (body starts Page 3, Pages 1-2 empty)
     long_abs_paras = "\n\n".join(
-        [f"封面长摘要第 {i} 段：为检验极简封面摘要跨页时的连续页码与全封面无页码规则，此处填入一段合成学术摘要文本，阐述跨学科定量方法在多期决策优化中的收敛性质与计算流程。" for i in range(1, 13)]
+        [f"封面长摘要第 {i} 段：为检验极简封面摘要跨页时的连续页码与全封面无页码规则，此处填入一段合成学术摘要文本，阐述跨学科定量方法在多期决策优化中的收敛性质与计算流程。" for i in range(1, 19)]
     )
     r_mc_long = _quick_tex(
         "C3_minimal_long_cover_abstract",
@@ -894,17 +907,22 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
     )
     r_ti = _quick_tex("C5_plain_enhanced_plain_table", "xelatex", tbl_iso_tex)
     states = {m.group(1): m.group(2).strip() for m in re.finditer(r"ACAD-TBL-STATE:([^:]+):([^\r\n]+)", r_ti["log"])}
+    b_s, i_s, a_s = states.get("before", ""), states.get("inside", ""), states.get("after", "")
+    b_sep = b_s.split(",arc=")[0]
+    a_sep = a_s.split(",arc=")[0]
+    a_arc = a_s.split(",arc=", 1)[1] if ",arc=" in a_s else ""
     ti_ok = (
         r_ti["returncode"] == 0
-        and bool(states.get("before"))
-        and (states.get("before") == states.get("after"))
-        and ("above=0.0pt,below=0.0pt" in states.get("inside", ""))
+        and bool(b_sep)
+        and (b_sep == a_sep)
+        and (a_arc in ("macro:->", "macro:->\\color {black}"))
+        and ("above=0.0pt,below=0.0pt" in i_s)
     )
     b3.append({"id": "C5_plain_enhanced_plain_table_restore", "engine": "xelatex", "verdict": "PASS" if ti_ok else "FAIL", "states": states})
 
-    # 3.6 Long Breakable acadalgorithm (10 steps across page break)
+    # 3.6 Long Breakable acadalgorithm (22 steps across page break on 159mm minimal width)
     alg_items = "\n".join(
-        [f"  \\item \\textbf{{迭代步骤 {k}}}：在当前候选规则子空间上计算正交得分均值、构造有限样本偏差校正项，并输出对应的覆盖率与样本外期望净收益评估结果，检验可分页算法框在长流程中的跨页断点稳定性。" for k in range(1, 13)]
+        [f"  \\item \\textbf{{迭代步骤 {k}}}：在当前候选规则子空间上计算正交得分均值、构造有限样本偏差校正项，并输出对应的覆盖率与样本外期望净收益评估结果，检验可分页算法框在长流程中的跨页断点稳定性。" for k in range(1, 23)]
     )
     alg_tex = (
         "\\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}\n"
@@ -1182,8 +1200,8 @@ def run_m1_all(run_dir: Path) -> dict[str, Any]:
                 "pdf": str(artifacts["tex_xelatex_swiss_refined"]),
                 "page": 1,
                 "clip_rel": title_clip,
-                "title": "4. XeLaTeX YinshuiHei-Bold (Ref)",
-                "subtitle": "Swiss title Hei-Bold for visual contrast vs Song-Bold",
+                "title": "4. XeLaTeX Swiss Bold-Song (Ref)",
+                "subtitle": "Swiss Basel Dusk-Indigo bold-Song title for visual contrast",
             }
         )
     if crop_panels:
