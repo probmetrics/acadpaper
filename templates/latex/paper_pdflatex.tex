@@ -1,8 +1,11 @@
 % !TEX program = pdflatex
 % ============================================================================
-% acadpaper — 纯 LaTeX（pdfLaTeX，仅限 Windows 本机）单文件开箱起步模板（v1.0.0）
+% acadpaper — 纯 LaTeX（pdfLaTeX，仅限 Windows 本机）单文件开箱起步模板（v1.1.0）
 % 【编译链】pdflatex -> biber -> pdflatex -> pdflatex（macOS / Linux / Overleaf 请使用 XeLaTeX 模板）
 % 【切版式】仅修改下方 layout=... / ornament=...，正文零改动即可无侵入切换 11 套变体
+% 【若需改用 BibTeX】整段替换四处：(1) bib=biblatex 改为 bib=natbib 并删去 bibstyle=gb7714-2015ay；
+%   (2) 删去下方 \addbibresource{refs.bib}；(3) 文末 \printbibliography 改为
+%   \bibliographystyle{gbt7714-author-year}\bibliography{refs}；(4) 改按 pdflatex -> bibtex -> pdflatex -> pdflatex 编译
 % ============================================================================
 \documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
 
@@ -11,7 +14,7 @@
 %   layout=oxford,  ornament=minimal|refined  （牛津纯黑书卷，深红短锚线）
 %   layout=minimal, ornament=minimal          （极简独立封面工作论文，正文从第 2 页起）
 %   layout=moss,    ornament=minimal|refined  （深苔墨左齐现代）
-%   layout=swiss,   ornament=minimal|refined  （瑞士精工黑宋）
+%   layout=swiss,   ornament=minimal|refined  （巴塞尔青靛双色，悬挂竖杠与标题带）
 %   layout=classic, ornament=minimal|refined  （经典藏青结构）
 % 【中文字体与定理楷体常用切换（西文/数学 font= 保持完全独立）】
 %   cjkfont=auto（默认饮水）| songhei（传统宋黑楷，零伪粗）| windows（pdfLaTeX 不支持 fandol/adobe/sourcehan/lxgw）
@@ -28,24 +31,25 @@
 ]{acadpaper}
 \addbibresource{refs.bib}
 
-% 【必填元数据替换区】（开启 anonymous=true 双盲送审时，affiliation / authornote / \author / \thanks 会自动脱敏）
+% 【先替换这里：论文元数据】（开启 anonymous=true 双盲送审时，affiliation / authornote / \author / \thanks 自动隐藏）
 \acadsetup{
   shorttitle  = {经管社科定量决策与排版复现},
   subtitle    = {一种双引擎与多版式通用的论文结构示范},
   affiliation = {1. 第一示范学院；2. 第二示范研究院},
   authornote  = {本文受示例资助项目（No. 000000）支持；为 acadpaper 开源模板匿名合成示范稿，不含真实个人或机构信息。},
   keywords    = {学术排版；正交模块化；双引擎复现；政策学习示范},
-  jel         = {C14, C88}
-  % 经管与社科常见非身份识别扩展字段（切勿把含作者/基金号的字段放入 extrafields，请放入 authornote）：
+  jel         = {C14, C88},
+  % 【需要时再取消注释】以下为非身份识别扩展字段（切勿将含作者/基金号的字段放入 extrafields，请放入 authornote）：
   % classification = {F224.0},
   % documentcode   = {A},
-  % extrafields    = {{研究方向}{定量方法与政策评估}}
+  % extrafields    = {{研究方向}{定量方法与政策评估}},
 }
 
 \begin{document}
 
 \title{从异质性效应估计到透明决策规则：\\经管与社科定量研究的统一排版示范}
-\author{示例作者甲\acadaffilmark{1}\acadcorr\thanks{通讯作者，第一示范学院。}\and 示例作者乙\acadaffilmark{2}}
+% 有通讯作者说明时直接用 \thanks{...}（无需叠写 \acadcorr，否则会出现双星号）；仅需符号无脚注时才单用 \acadcorr
+\author{示例作者甲\acadaffilmark{1}\thanks{通讯作者，第一示范学院。}\and 示例作者乙\acadaffilmark{2}}
 \date{2026年12月}
 \maketitle
 
@@ -152,7 +156,7 @@ $D_{it}\times X_{i2}$ & & & $2.512$ \\[-1pt]
 
 \subsection{核心变量说明与候选方案表现}
 
-\acadref{表}{tab:vars}概括了合成实验的核心变量定义与度量口径，\acadref{表}{tab:comp}进一步在 500 次蒙特卡洛重复中对比了四类候选分配方案的样本外净收益表现，\acadref{图}{fig:demo}给出规则收益随覆盖上限变化的示意曲线。
+\acadref{表}{tab:vars}概括了合成实验的核心变量定义与度量口径，\acadref{表}{tab:comp}在 500 次蒙特卡洛重复中对比了四类候选分配方案的样本外净收益与实际覆盖率，\acadref{图}{fig:demo}将表列结果直观呈现于给定覆盖上限（$B=0.40$）的横向对照图中。
 
 \begin{table}[!htbp]
 \caption{合成实验的核心变量定义与角色说明}\label{tab:vars}
@@ -169,7 +173,7 @@ $c(X_i)$ & 随特征线性递增的单位干预成本 & 设定成本函数 & 净
 \acadbottomrule
 \end{tabularx}}
 \end{acadenhancedtable}
-\acadtablenote{文字说明表采用物理四列结构，用于检验多行中文折行与全部五套版心下的余量控制。}
+\acadtablenote{本表说明合成实验中的变量构造方式及其在决策模型中的角色，全部字段均为模板示例用合成设定。}
 \end{table}
 
 \begin{table}[!htbp]
@@ -193,17 +197,65 @@ $c(X_i)$ & 随特征线性递增的单位干预成本 & 设定成本函数 & 净
 
 \begin{figure}[!htbp]
 \centering
-\fbox{\parbox{0.72\linewidth}{\centering\vspace{14pt}\small 合成示意插图占位框（检验图题位置、图注字体与浮动间距）\vspace{14pt}}}
-\caption{不同覆盖上限下的样本外净收益曲线示意}\label{fig:demo}
-\acadfignote{本图以轻量向量线框替代外部位图，确保纯文本模板零外部图像依赖。}
+\begin{tikzpicture}[x=1cm, y=1cm, font=\fontsize{8.5pt}{11pt}\selectfont]
+  % Left panel: Net welfare mean v in [-0.20, 0.50] -> x = 1.70 + 7.0*v (range 0.30..5.20)
+  % Right panel: Actual coverage c in [0, 70] (%)  -> x = 6.00 + 0.06*c (range 6.00..10.20)
+  \node[anchor=south, font=\fontsize{8.8pt}{11pt}\selectfont\bfseries] at (2.75, 2.94) {样本外净收益均值};
+  \node[anchor=south, font=\fontsize{8.8pt}{11pt}\selectfont\bfseries] at (8.10, 2.94) {实际覆盖率（\%）};
+  % Light horizontal guides & shared row labels
+  \foreach \y/\lbl in {2.16/{不可行理想上界（参照）}, 1.44/{双稳健深度 2 规则树}, 0.72/{无预算约束直接截断}, 0.00/{同质均值基准规则}}{
+    \draw[acadlightrule, line width=0.4pt] (0.30,\y) -- (5.20,\y);
+    \draw[acadlightrule, line width=0.4pt] (6.00,\y) -- (10.20,\y);
+    \node[anchor=east, inner sep=0pt] at (-0.22,\y) {\lbl};
+  }
+  % Reference lines: 0 net welfare (x=1.70) and 40% budget cap (x=8.40)
+  \draw[acadfurn, dashed, line width=0.6pt] (1.70,-0.32) -- (1.70,2.44);
+  \draw[acadfurn, dashed, line width=0.6pt] (8.40,-0.32) -- (8.40,2.44);
+  \node[anchor=south, font=\fontsize{7.8pt}{10pt}\selectfont, text=acadfurn] at (8.40, 2.46) {上限 $40\%$};
+  % Axes & ticks
+  \draw[acadfurn, line width=0.55pt] (0.30,-0.35) -- (5.20,-0.35);
+  \foreach \v/\t in {-0.20/{$-0.2$}, 0.00/{$0$}, 0.20/{$0.2$}, 0.40/{$0.4$}}{
+    \pgfmathsetmacro{\px}{1.70 + 7.0*(\v)}
+    \draw[acadfurn, line width=0.5pt] (\px,-0.35) -- (\px,-0.44);
+    \node[anchor=north, font=\fontsize{8pt}{10pt}\selectfont] at (\px,-0.46) {\t};
+  }
+  \draw[acadfurn, line width=0.55pt] (6.00,-0.35) -- (10.20,-0.35);
+  \foreach \c in {0, 20, 40, 60}{
+    \pgfmathsetmacro{\px}{6.00 + 0.06*(\c)}
+    \draw[acadfurn, line width=0.5pt] (\px,-0.35) -- (\px,-0.44);
+    \node[anchor=north, font=\fontsize{8pt}{10pt}\selectfont] at (\px,-0.46) {\c};
+  }
+  % Row 4 (y=2.16): Infeasible oracle (0.340, 40.0%) — hollow diamond
+  \draw[acaddeep, fill=white, line width=0.85pt] (4.080,2.16) ++(0,0.105) -- ++(0.105,-0.105) -- ++(-0.105,-0.105) -- ++(-0.105,0.105) -- cycle;
+  \node[anchor=west] at (4.24,2.16) {$0.340$};
+  \draw[acaddeep, fill=white, line width=0.85pt] (8.400,2.16) ++(0,0.105) -- ++(0.105,-0.105) -- ++(-0.105,-0.105) -- ++(-0.105,0.105) -- cycle;
+  \node[anchor=west] at (8.56,2.16) {$40.0\%$};
+  % Row 3 (y=1.44): DR depth-2 tree (0.315, 39.7%) — solid accent circle
+  \filldraw[fill=acadaccent, draw=acadaccent] (3.905,1.44) circle (2.6pt);
+  \node[anchor=west, font=\fontsize{8.5pt}{11pt}\selectfont\bfseries] at (4.07,1.44) {$0.315$};
+  \filldraw[fill=acadaccent, draw=acadaccent] (8.382,1.44) circle (2.6pt);
+  \node[anchor=east, font=\fontsize{8.5pt}{11pt}\selectfont\bfseries] at (8.22,1.44) {$39.7\%$};
+  % Row 2 (y=0.72): Unconstrained plug-in (0.212, 56.8%) — hollow triangle
+  \draw[acaddeep, fill=white, line width=0.85pt] (3.184,0.72) ++(0,0.105) -- ++(0.105,-0.18) -- ++(-0.21,0) -- cycle;
+  \node[anchor=west] at (3.35,0.72) {$0.212$};
+  \draw[acaddeep, fill=white, line width=0.85pt] (9.408,0.72) ++(0,0.105) -- ++(0.105,-0.18) -- ++(-0.21,0) -- cycle;
+  \node[anchor=west] at (9.56,0.72) {$56.8\%$};
+  % Row 1 (y=0.00): Homogeneous mean benchmark (-0.064, 40.0%) — solid dark gray square
+  \filldraw[fill=acadfurn, draw=acadfurn] (1.252-0.085,-0.085) rectangle (1.252+0.085,0.085);
+  \node[anchor=east] at (1.10,0.00) {$-0.064$};
+  \filldraw[fill=acadfurn, draw=acadfurn] (8.400-0.085,-0.085) rectangle (8.400+0.085,0.085);
+  \node[anchor=west] at (8.56,0.00) {$40.0\%$};
+\end{tikzpicture}
+\caption{给定覆盖上限（$B=0.40$）时四种候选规则的净收益与实际覆盖率}\label{fig:demo}
+\acadfignote{数值直接取自\acadref{表}{tab:comp}的合成蒙特卡洛结果（$B=0.40$）。左图竖虚线为零净收益基准，右图竖虚线为 $40\%$ 资源覆盖上限；理想上界仅作不可行参照，无约束直接截断的覆盖率（$56.8\%$）超过给定上限。}
 \end{figure}
 
-从\acadref{表}{tab:comp}与\acadref{图}{fig:demo}可见，约束规则树在满足覆盖上限的条件下实现了理想上界 $92.6\%$ 的净收益，而忽略成本与名额约束的直接截断规则则引发覆盖超标与收益回落，相关工程规范亦见\citet{zhao2024}。
+从\acadref{表}{tab:comp}与\acadref{图}{fig:demo}可见，约束规则树在满足覆盖上限（实际覆盖率 $39.7\%$）的条件下实现了 $0.315$ 的样本外平均净收益（理想上界的 $92.6\%$），而忽略名额约束的直接截断规则覆盖率达 $56.8\%$、净收益回落至 $0.212$，相关工程规范亦见\citet{zhao2024}。
 
 \printbibliography
 
 \begin{acadenabstract}[JEL Classification]{From Heterogeneous Effect Estimation to Transparent Decision Rules: A Unified Academic Paper Template}{Academic Typesetting; Orthogonal Modules; Dual-Engine LaTeX; Reproducible Workflows}{C14, C88}
-Reproducible quantitative research depends on transparent visual hierarchy, stable numbering, and portable typography across TeX engines and editors. Using synthetic demonstration text for economics, management, and social sciences, this starter template showcases non-intrusive layout switching across nine variants while preserving equations, theorems, breakable algorithms, tables, author-year citations, and structured appendices.
+Reproducible quantitative research depends on transparent visual hierarchy, stable numbering, and portable typography across TeX engines and editors. Using synthetic demonstration text for economics, management, and social sciences, this starter template showcases non-intrusive layout switching across all eleven variants while preserving equations, theorems, breakable algorithms, tables, author-year citations, and structured appendices.
 \end{acadenabstract}
 
 \acadappendix

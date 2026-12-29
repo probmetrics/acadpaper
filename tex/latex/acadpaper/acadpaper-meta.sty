@@ -2,7 +2,7 @@
 %% acadpaper-meta.sty — Cross-disciplinary metadata (\acadsetup, \acadaddmeta)
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-meta}[2026/12/26 v1.0.0 Acadpaper Metadata]
+\ProvidesPackage{acadpaper-meta}[2026/12/29 v1.1.0 Acadpaper Metadata]
 
 \ExplSyntaxOn
 \cs_generate_variant:Nn \tl_if_blank:nTF { v }
@@ -173,13 +173,29 @@
 \DeclareRobustCommand{\acadaffilmark}[1]{\textsuperscript{#1}}
 \DeclareRobustCommand{\acadcorr}{\textsuperscript{\acad@in@fnmarktrue\acad@titlefn@glyph{1}}}
 
-%% Blind-review inline redaction & non-blind-only block (robust, safe on empty [] from LyX!)
+%% Blind-review inline redaction & non-blind-only block (robust + PDF-string/bookmark safe!)
 \NewDocumentCommand{\acadblind}{O{} m}{%
   \ifacad@anonymous
     \ifblank{#1}{\acad@str@blind}{#1}%
   \else
     #2%
   \fi
+}
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\acad@blind@pdfstr}{O{} m}
+  {
+    \ifacad@anonymous
+      \tl_if_blank:nTF {#1} { \acad@str@blind } { #1 }
+    \else
+      #2
+    \fi
+  }
+\ExplSyntaxOff
+\newcommand{\acad@meta@setup@pdfstr}{%
+  \pdfstringdefDisableCommands{\let\acadblind\acad@blind@pdfstr}%
+}
+\@ifpackageloaded{hyperref}{\acad@meta@setup@pdfstr}{%
+  \AddToHook{package/hyperref/after}{\acad@meta@setup@pdfstr}%
 }
 \NewDocumentEnvironment{acadnonblind}{+b}{%
   \ifacad@anonymous\else #1\fi

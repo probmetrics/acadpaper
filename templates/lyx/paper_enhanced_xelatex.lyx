@@ -911,7 +911,7 @@ status open
 \end_layout
 
 \begin_layout Plain Layout
-通过可选模块插入后，切换五套版式无需修改任何正文内容。
+通过可选模块插入后，切换六套版式无需修改任何正文内容。
 \end_layout
 
 \end_inset
@@ -1255,7 +1255,7 @@ status open
 
 \end_inset
 
-本文全部合成模拟脚本与制表代码随开源仓库公开。
+本示例采用合成数值，随开源仓库提供 LyX 示范源码与外置回归表片段。
 \end_layout
 
 \end_inset

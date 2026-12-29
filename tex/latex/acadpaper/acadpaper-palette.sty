@@ -2,14 +2,14 @@
 %% acadpaper-palette.sty — Ten exact sRGB palettes & monochrome/linkmode rules
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-palette}[2026/12/27 v1.1.0 Acadpaper Palette]
+\ProvidesPackage{acadpaper-palette}[2026/12/29 v1.1.0 Acadpaper Palette]
 
 % Exact 8-role sRGB definitions (never xcolor-blended!) plus classic-hierarchy auxiliary roles.
 \csdef{acad@pal@navy}{%
   \definecolorset{HTML}{acad}{}{%
     accent,1D4E89;deep,14253E;cite,1B4F72;link,5C486B;%
     surface,F8FAFC;asmpbg,F9F8FB;band,F1F5F9;rule,CBD5E1;%
-    lightrule,E2E8F0;mid,64748B;pipe,7E858C;ink,1E242B;tblzebra,FAFBFD;%
+    lightrule,E2E8F0;mid,64748B;pipe,7E858C;ink,000000;tblzebra,FAFBFD;%
     slate,2D3A4B;muted,64748B;note,475569;asmpbar,665276;asmptitle,453552;asmpborder,E6E2EC%
   }%
 }
@@ -17,7 +17,7 @@
   \definecolorset{HTML}{acad}{}{%
     accent,286555;deep,21483F;cite,225B52;link,6B513A;%
     surface,F5F8F4;asmpbg,F9F7F1;band,EAF1EC;rule,BECFC4;%
-    lightrule,DBE5DE;mid,53675D;pipe,7E858C;ink,202924;tblzebra,F6F9F5;%
+    lightrule,DBE5DE;mid,53675D;pipe,7E858C;ink,000000;tblzebra,F6F9F5;%
     slate,354E46;muted,53675D;note,465950;asmpbar,8B6A46;asmptitle,604A33;asmpborder,DBD1C2%
   }%
 }
@@ -25,7 +25,7 @@
   \definecolorset{HTML}{acad}{}{%
     accent,795470;deep,55384E;cite,674460;link,375F6A;%
     surface,FBF7F9;asmpbg,F3F7F7;band,F1E9EE;rule,D7C8D2;%
-    lightrule,E7DCE3;mid,706271;pipe,7E858C;ink,2C262B;tblzebra,FBF8FA;%
+    lightrule,E7DCE3;mid,706271;pipe,7E858C;ink,000000;tblzebra,FBF8FA;%
     slate,554852;muted,706271;note,584D58;asmpbar,57777A;asmptitle,374E52;asmpborder,CFDBDA%
   }%
 }
@@ -33,7 +33,7 @@
   \definecolorset{HTML}{acad}{}{%
     accent,4C5962;deep,293039;cite,3D5360;link,44464B;%
     surface,FAFAFA;asmpbg,F7F7F7;band,EFF0F0;rule,BEC2C4;%
-    lightrule,DADCDE;mid,61666A;pipe,7E858C;ink,242628;tblzebra,F8F8F8;%
+    lightrule,DADCDE;mid,61666A;pipe,7E858C;ink,000000;tblzebra,F8F8F8;%
     slate,41484D;muted,61666A;note,505458;asmpbar,646D73;asmptitle,343B40;asmpborder,CACCCD%
   }%
 }
@@ -63,17 +63,17 @@
 }
 \csdef{acad@pal@indigo}{%
   \definecolorset{HTML}{acad}{}{%
-    accent,334361;deep,1C1F22;cite,334361;link,50445C;%
-    surface,F7F8F9;asmpbg,F9FAFB;band,EEF0F2;rule,C6CBCF;%
-    lightrule,DFE3E6;mid,5C636A;pipe,7E858C;ink,000000;tblzebra,F7F8F9;%
-    slate,343D4B;muted,5C636A;note,484F56;asmpbar,50445C;asmptitle,3B3245;asmpborder,DCE0E4%
+    accent,42527A;deep,232C42;sec,2E3A57;cite,3B4C73;link,784D5F;%
+    surface,F7F8FB;asmpbg,FAF7F8;band,EEF0F6;rule,C8CEDE;%
+    lightrule,DFE3EE;mid,60687C;pipe,7E88A0;ink,000000;tblzebra,F7F8FB;%
+    slate,3E4659;muted,636A78;note,4B5260;asmpbar,7E5466;asmptitle,523542;asmpborder,E5DCE0%
   }%
 }
 \csdef{acad@pal@cobalt}{%
   \definecolorset{HTML}{acad}{}{%
     accent,3B4D9B;deep,24316B;sec,2B3B7D;cite,3B4D9B;link,665178;%
     surface,F5F7FC;asmpbg,F8F7FA;band,EEF2FA;rule,C5CCE2;%
-    lightrule,DFE4F2;mid,68749E;pipe,7D8496;ink,202530;tblzebra,F5F7FC;%
+    lightrule,DFE4F2;mid,68749E;pipe,7D8496;ink,000000;tblzebra,F5F7FC;%
     slate,2F3A56;muted,69707D;note,525A6B;asmpbar,6E5B7D;asmptitle,4A3B58;asmpborder,E2DDE8%
   }%
 }
@@ -98,13 +98,8 @@
   \definecolor{acadfurn}{HTML}{3D3D3D}%
 }
 
-% Paper background: strictly pure white
+% Paper background & body ink: strictly pure white (#FFFFFF) & pure black (#000000) across all 6 layouts!
 \pagecolor{white}
-
-% Classic non-black body ink via preamble \color{acadink} (\default@color), NEVER \AtBeginDocument{\color{...}}!
-\ifdefstring{\acad@opt@layout}{classic}{%
-  \color{acadink}%
-}{}
 
 % Resolved link color roles (applied to hyperref via \hypersetup; black always wins over dual/mono!)
 \ifdefstring{\acad@eff@linkmode}{black}{%

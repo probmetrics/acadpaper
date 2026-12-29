@@ -3,7 +3,7 @@
 %%                            algorithms, tables, captions, footnotes, appendix
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-components}[2026/12/26 v1.0.0 Acadpaper Components]
+\ProvidesPackage{acadpaper-components}[2026/12/29 v1.1.0 Acadpaper Components]
 
 %% -------------------- 1. Footnote rule & font size --------------------
 \renewcommand{\footnoterule}{\acad@skin@footrule}
@@ -16,10 +16,11 @@
 \newif\ifacad@inminimalcover
 \newif\ifacad@coverclosed
 \newif\ifacad@in@abstract
+\newif\ifacad@minimal@pendingclose
 
 \renewcommand{\maketitle}{\acad@skin@maketitle}
 
-% Shared implementation for both standard `abstract` and `acadabstract` (fires closure ONCE!)
+% Shared implementation for both standard `abstract` and `acadabstract` (non-nested -> closes cover ONCE after exit!)
 \renewenvironment{abstract}{%
   \acad@in@abstracttrue
   \acad@skin@abstract@begin
@@ -27,7 +28,8 @@
   \acad@skin@abstract@end
   \acad@in@abstractfalse
 }
-\newenvironment{acadabstract}{\begin{abstract}}{\end{abstract}}
+\let\acadabstract\abstract
+\let\endacadabstract\endabstract
 
 % Bilingual English abstract: \begin{acadenabstract}[ClassLabel]{Title}{Keywords}{ClassValue} ... \end{acadenabstract}
 % Mandatory 4th arg: pass {} to hide classification line; empty keywords hides Keywords line;
@@ -50,8 +52,17 @@
   \acad@skin@enabstract@end{\acad@en@clslabel}{\acad@en@keywords}{\acad@en@clsval}%
 }
 
-% Minimal cover safety hooks: close before first \section if abstract omitted; error at enddocument if never closed.
+% Minimal cover safety hooks: flush closure AFTER abstract group exits so \pagestyle & state survive globally;
+% close before first \section if abstract omitted; error at enddocument if never closed.
 \ifdefstring{\acad@opt@layout}{minimal}{%
+  \newcommand{\acad@minimal@flushclose}{%
+    \ifacad@minimal@pendingclose
+      \global\acad@minimal@pendingclosefalse
+      \acad@skin@minimal@closecover
+    \fi
+  }%
+  \AfterEndEnvironment{abstract}{\acad@minimal@flushclose}%
+  \AfterEndEnvironment{acadabstract}{\acad@minimal@flushclose}%
   \AddToHook{cmd/section/before}{%
     \ifacad@inminimalcover
       \PackageWarning{acadpaper}{Minimal cover page had no abstract before first section; closing cover automatically. Pass 'coverabstract=false' for abstract-free papers}%
@@ -77,22 +88,29 @@
 \providecommand{\acad@skin@wrapthm@def}[1]{\acad@skin@wrapthm@thm{#1}}
 \acad@skin@defthmstyles
 
-% Pure TeX canonical declarations (only when NOT already defined, e.g., when lyx=false)
+% Pure TeX canonical declarations (only when NOT already defined; check real counter & starred env independently!)
 \newcommand{\acad@decl@thm@pair}[4]{%
-  % #1 = long name, #2 = short alias (empty if none), #3 = localized title, #4 = style group (asmp|thm|rem)
+  % #1 = long name, #2 = short alias (empty if none), #3 = localized title, #4 = style group (asmp|thm|def|rem)
   \ifcsdef{#1}{}{%
     \theoremstyle{acad@style@#4}%
     \newtheorem{#1}{#3}%
-    \newtheorem*{#1*}{#3}%
     \csuse{acad@skin@wrapthm@#4}{#1}%
-    \csuse{acad@skin@wrapthm@#4}{#1*}%
+    \ifcsdef{#1*}{}{%
+      \newtheorem*{#1*}{#3}%
+      \csuse{acad@skin@wrapthm@#4}{#1*}%
+    }%
   }%
   \ifstrempty{#2}{}{%
     \ifcsdef{#2}{}{%
+      \ifcsdef{c@#1}{%
+        \theoremstyle{acad@style@#4}%
+        \newtheorem{#2}[#1]{#3}%
+        \csuse{acad@skin@wrapthm@#4}{#2}%
+      }{}%
+    }%
+    \ifcsdef{#2*}{}{%
       \theoremstyle{acad@style@#4}%
-      \newtheorem{#2}[#1]{#3}%
       \newtheorem*{#2*}{#3}%
-      \csuse{acad@skin@wrapthm@#4}{#2}%
       \csuse{acad@skin@wrapthm@#4}{#2*}%
     }%
   }%
@@ -146,9 +164,15 @@
 \setlength{\aboverulesep}{\acad@skin@tblabovesep}
 \setlength{\belowrulesep}{\acad@skin@tblbelowsep}
 \renewcommand{\arraystretch}{1.16}
-% Academic table default size (9.4pt tabular lining numerals); user \small/\footnotesize inside table overrides cleanly.
+% Academic table default size (9.4pt tabular lining numerals); applied AFTER \@floatboxreset
+% resets \normalsize inside table/table* floats so user \small/\footnotesize inside table still wins!
 \newcommand{\acad@tbl@fontsize}{\fontsize{9.4pt}{12.6pt}\selectfont\acadtblnum}
 \newcommand{\acadtablesize}[1]{\def\acad@tbl@fontsize{#1}}
+\AddToHook{begindocument/before}{%
+  \apptocmd{\@floatboxreset}{\ifacad@in@tablefloat\acad@tbl@fontsize\fi}{}{%
+    \PackageWarning{acadpaper}{Could not patch \string\@floatboxreset; table default size may inherit body size}%
+  }%
+}
 % Tighten tabular family at env begin; tighten longtable strictly inside \LT@array (AFTER \par!) so preceding
 % Chinese paragraphs NEVER collapse!
 \acadTightenTextEnv{tabularx,tabular*,tabular,tabulary}
@@ -174,10 +198,10 @@
   \multicolumn{#1}{c}{%
     {\normalsize
      \ifdefstring{\acad@opt@layout}{swiss}{%
-       {\acad@cjk@heibold\acad@str@table\hspace{0.22em}\thetable}{\acad@swiss@smallpipe}{\acad@cjk@heibold #2\acad@str@continued}%
+       {\acad@cjk@songbold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable}{\acad@swiss@smallpipe}{\acad@cjk@songbold\color{acaddeep}#2\acad@str@continued}%
      }{%
        \ifdefstring{\acad@opt@layout}{classic}{%
-         {\acad@cjk@heibold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
+         {\acad@cjk@songbold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
        }{%
          \ifdefstring{\acad@opt@layout}{academy}{%
            {\acad@cjk@songbold\color{acaddeep}\acad@str@table\hspace{0.22em}\thetable\quad #2\acad@str@continued}%
@@ -253,8 +277,23 @@
 \newif\ifacad@fig@multi
 \newif\ifacad@tbl@multi
 \gdef\acad@tblbox@savednote{}
+\gdef\acad@float@align{}
 
 \newcommand{\acadnotewidth}[1]{\global\acad@explicit@notewd=#1\relax}
+
+% Capture horizontal alignment of the measured table/figure object (c = \centering/center, r = \raggedleft, l = flush-left)
+% so \acadtablenote / \acadfignote match the author's actual placement (including LyX \begin{centering}...\end{centering}!).
+\newcommand{\acad@capture@float@align}{%
+  \ifnum\gluestretchorder\leftskip>0\relax
+    \ifnum\gluestretchorder\rightskip>0\relax
+      \gdef\acad@float@align{c}%
+    \else
+      \gdef\acad@float@align{r}%
+    \fi
+  \else
+    \gdef\acad@float@align{l}%
+  \fi
+}
 
 % Track table/figure float scopes cleanly (reset on entry & exit so widths never bleed across floats)
 \newcommand{\acad@tablefloat@enter}{%
@@ -264,12 +303,13 @@
   \global\acad@tbl@multifalse
   \global\acad@float@wd=0pt\relax
   \global\acad@explicit@notewd=0pt\relax
-  \acad@tbl@fontsize
+  \gdef\acad@float@align{}%
 }
 \newcommand{\acad@tablefloat@exit}{%
   \acad@in@tablefloatfalse
   \global\acad@float@wd=0pt\relax
   \global\acad@explicit@notewd=0pt\relax
+  \gdef\acad@float@align{}%
 }
 \newcommand{\acad@figfloat@enter}{%
   \acad@in@figfloattrue
@@ -278,11 +318,13 @@
   \acad@fig@depth=0\relax
   \global\acad@float@wd=0pt\relax
   \global\acad@explicit@notewd=0pt\relax
+  \gdef\acad@float@align{}%
 }
 \newcommand{\acad@figfloat@exit}{%
   \acad@in@figfloatfalse
   \global\acad@float@wd=0pt\relax
   \global\acad@explicit@notewd=0pt\relax
+  \gdef\acad@float@align{}%
 }
 \AddToHook{env/table/begin}{\acad@tablefloat@enter}
 \AddToHook{env/table/after}{\acad@tablefloat@exit}
@@ -322,6 +364,7 @@
           \ifnum\acad@tbl@count=1\relax
             \ifdim\wd\acad@auto@box>0pt\relax
               \global\acad@float@wd=\wd\acad@auto@box
+              \acad@capture@float@align
             \fi
           \else
             \global\acad@tbl@multitrue
@@ -351,6 +394,7 @@
         \ifnum\acad@fig@count=1\relax
           \setbox\acad@auto@box=\hbox{#1}%
           \global\acad@float@wd=\wd\acad@auto@box
+          \acad@capture@float@align
           \advance\acad@fig@depth by -1\relax
           \leavevmode\box\acad@auto@box
         \else
@@ -382,7 +426,9 @@
     \long\def\acad@fcolorbox@opt[#1]#2{\@ifnextchar[{\acad@fcolorbox@optii{#1}{#2}}{\acad@fcolorbox@opti{#1}{#2}}}%
     \long\def\acad@fcolorbox@opti#1#2#3#4{\acad@measure@figitem{\acad@orig@fcolorbox[#1]{#2}{#3}{#4}}}%
     \long\def\acad@fcolorbox@optii#1#2[#3]#4#5{\acad@measure@figitem{\acad@orig@fcolorbox[#1]{#2}[#3]{#4}{#5}}}%
-    \long\def\acad@fcolorbox@std#1#2#3{\acad@measure@figitem{\acad@orig@fcolorbox{#1}{#2}{#3}}}%
+    \long\def\acad@fcolorbox@std#1{\@ifnextchar[{\acad@fcolorbox@stdopt{#1}}{\acad@fcolorbox@stdplain{#1}}}%
+    \long\def\acad@fcolorbox@stdopt#1[#2]#3#4{\acad@measure@figitem{\acad@orig@fcolorbox{#1}[#2]{#3}{#4}}}%
+    \long\def\acad@fcolorbox@stdplain#1#2#3{\acad@measure@figitem{\acad@orig@fcolorbox{#1}{#2}{#3}}}%
   }%
   \@ifundefined{tikzpicture}{}{%
     \AddToHook{env/tikzpicture/before}{%
@@ -406,6 +452,7 @@
             \global\advance\acad@fig@count by 1\relax
             \ifnum\acad@fig@count=1\relax
               \global\acad@float@wd=\wd\acad@auto@box
+              \acad@capture@float@align
             \else
               \global\acad@fig@multitrue
               \global\acad@float@wd=0pt\relax
@@ -457,7 +504,8 @@
     \par\vspace{4.5pt}%
     \acad@resolve@notewidth
     \ifdim\acad@note@w<\dimexpr\linewidth - 0.5pt\relax
-      \noindent\makebox[\linewidth][c]{%
+      \ifdefempty{\acad@float@align}{\acad@capture@float@align}{}%
+      \noindent\makebox[\linewidth][\acad@float@align]{%
         \begin{minipage}{\acad@note@w}%
           \acad@render@note@body{#1}{#2}%
         \end{minipage}%
@@ -497,6 +545,7 @@
     \usebox{\acad@tbl@sbox}%
     \ifacad@in@tablefloat
       \global\acad@float@wd=\acad@tbl@width
+      \acad@capture@float@align
     \fi
     \acad@tblbox@savednote
   \end{minipage}%
@@ -520,6 +569,7 @@
     \usebox{\acad@tbl@sbox}%
     \ifacad@in@figfloat
       \global\acad@float@wd=\acad@tbl@width
+      \acad@capture@float@align
     \fi
     \acad@tblbox@savednote
   \end{minipage}%
@@ -532,7 +582,8 @@
     \par\vspace{3.5pt}%
     \acad@resolve@notewidth
     \ifdim\acad@note@w<\dimexpr\linewidth - 0.5pt\relax
-      \noindent\makebox[\linewidth][c]{%
+      \ifdefempty{\acad@float@align}{\acad@capture@float@align}{}%
+      \noindent\makebox[\linewidth][\acad@float@align]{%
         \begin{minipage}{\acad@note@w}%
           \acad@render@note@body{\acad@eff@notelbl}{#2}%
         \end{minipage}%
@@ -583,6 +634,7 @@
             {blind}          { \bool_set_true:N \l__acad_stmt_hide_bool }
           }
           {
+            \bool_set_true:N \l__acad_stmt_hide_bool
             \PackageError{acadpaper}
               {Unknown~acadstatement~flag~'#1'}
               {Leave~empty~or~use~'blindhide'~(case-insensitive)~to~suppress~under~anonymous=true.}

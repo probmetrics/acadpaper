@@ -3,7 +3,7 @@
 %%                      math & pagination, safe full-span cross-references
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-core}[2026/12/26 v1.0.0 Acadpaper Core]
+\ProvidesPackage{acadpaper-core}[2026/12/29 v1.1.0 Acadpaper Core]
 
 %% -------------------- S3. Ordered dependency loading (respect pre-loaded packages!) --------------------
 \@ifpackageloaded{amsmath}{}{\RequirePackage{amsmath}}
@@ -253,6 +253,7 @@
 \newcommand{\acad@reg@frontfnpg}[1]{\gdef\acad@aux@frontfnpg{#1}}
 \newcommand{\acad@reg@bodyfnpg}[1]{\ifx\acad@aux@bodyfnpg\@empty\gdef\acad@aux@bodyfnpg{#1}\fi}
 \newcommand{\acad@chk@frontfnpg}[1]{%
+  \csgdef{acad@chk@ffnseen}{1}%
   \def\acad@tmp@pg{#1}%
   \ifx\acad@aux@frontfnpg\acad@tmp@pg\else
     \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
@@ -445,13 +446,21 @@
 }
 
 % Called from .aux on pass 2+: records ONLY the FIRST heading that landed on physical page #1.
+\gdef\acad@old@pglist{}
+\gdef\acad@old@apxpglist{}
 \newcommand{\acad@reg@pgfirsty}[2]{%
   \ifcsdef{acad@pgfirsty@#1}{}{%
     \csgdef{acad@pgfirsty@#1}{#2}%
+    \listgadd{\acad@old@pglist}{#1}%
   }%
 }
 % Records physical pages started by \acadappendix (\clearpage\appendix) so they never inherit main-text \TopMark
-\newcommand{\acad@reg@apxstartpg}[1]{\csgdef{acad@apxstartpg@#1}{1}}
+\newcommand{\acad@reg@apxstartpg}[1]{%
+  \ifcsdef{acad@apxstartpg@#1}{}{%
+    \csgdef{acad@apxstartpg@#1}{1}%
+    \listgadd{\acad@old@apxpglist}{#1}%
+  }%
+}
 \newcommand{\acad@chk@pgfirsty}[2]{%
   % Check at most ONCE per page (first heading on page #1) so multi-section pages never loop!
   \ifcsdef{acad@chkseen@#1}{}{%
@@ -467,11 +476,42 @@
     }%
   }%
 }
-% enddocument/info runs right BEFORE LaTeX2e rereads \jobname.aux (enddocument/afteraux was too late!).
-\AddToHook{enddocument/info}{%
+\newcommand{\acad@chk@apxstartpg}[1]{%
+  \ifcsdef{acad@chkapxseen@#1}{}{%
+    \csgdef{acad@chkapxseen@#1}{1}%
+    \ifcsdef{acad@apxstartpg@#1}{}{%
+      \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+    }%
+  }%
+}
+% enddocument/afterlastpage runs AFTER final \clearpage flushes deferred writes and
+% STRICTLY BEFORE LaTeX2e closes & rereads \jobname.aux (enddocument/info ran too late!).
+\AddToHook{enddocument/afterlastpage}{%
   \let\acad@reg@pgfirsty\acad@chk@pgfirsty
+  \let\acad@reg@apxstartpg\acad@chk@apxstartpg
   \let\acad@reg@frontfnpg\acad@chk@frontfnpg
   \let\acad@reg@bodyfnpg\acad@chk@bodyfnpg
+}
+% Catch headings/appendices/footnotes that existed in the previous .aux but disappeared on this pass!
+\AddToHook{enddocument/afteraux}{%
+  \def\acad@lost@warned{0}%
+  \renewcommand*{\do}[1]{%
+    \ifcsdef{acad@chkseen@#1}{}{\def\acad@lost@warned{1}}%
+  }%
+  \dolistloop{\acad@old@pglist}%
+  \renewcommand*{\do}[1]{%
+    \ifcsdef{acad@chkapxseen@#1}{}{\def\acad@lost@warned{1}}%
+  }%
+  \dolistloop{\acad@old@apxpglist}%
+  \ifdefempty{\acad@aux@frontfnpg}{}{%
+    \ifcsdef{acad@chk@ffnseen}{}{\def\acad@lost@warned{1}}%
+  }%
+  \ifdefempty{\acad@aux@bodyfnpg}{}{%
+    \ifcsdef{acad@chk@bfnseen}{}{\def\acad@lost@warned{1}}%
+  }%
+  \ifnum\acad@lost@warned=1\relax
+    \@latex@warning@no@line{Label(s) may have changed. Rerun to get cross-references right}%
+  \fi
 }
 
 \gdef\acad@lastsec{}
@@ -602,10 +642,16 @@
   }
 \ExplSyntaxOff
 
-% Unified half-width brackets (\eqref -> (1)) preserving mathtools showonlyrefs when enabled.
-\newcommand{\acad@eqref@inner}[1]{%
+% Unified half-width brackets (\eqref -> (1)) preserving mathtools showonlyrefs when enabled,
+% robust in moving arguments (\section, \caption, TOC/LOF) and expandable in PDF bookmarks!
+\DeclareRobustCommand{\acad@eqref@inner}[1]{%
   \ifcsname MT@newlabel\endcsname
-    \if@filesw\protected@write\@auxout{}{\string\MT@newlabel{#1}}\fi
+    \if@filesw
+      \ifcsdef{acad@mtlbl@written@#1}{}{%
+        \csgdef{acad@mtlbl@written@#1}{1}%
+        \protected@write\@auxout{}{\string\MT@newlabel{#1}}%
+      }%
+    \fi
   \fi
   \@ifundefined{hyperref}{%
     \textup{\acad@str@lparen\ref{#1}\acad@str@rparen}%
@@ -614,16 +660,26 @@
   }%
 }
 \AddToHook{begindocument/before}{%
-  \renewcommand{\eqref}[1]{\acad@eqref@inner{#1}}%
+  \DeclareRobustCommand{\eqref}[1]{\acad@eqref@inner{#1}}%
 }
 
 % Short label + unbreakable gap + number as ONE clickable link, restoring xeCJK CJKecglue before following Hanzi!
-\newcommand{\acadref}[2]{%
+\DeclareRobustCommand{\acadref}[2]{%
   \@ifundefined{hyperref}{%
     #1\nolinebreak\hspace{0.20em}\nolinebreak\textup{\ref{#2}}%
   }{%
     \hyperref[#2]{#1\nolinebreak\hspace{0.20em}\nolinebreak\textup{\ref*{#2}}}\acad@postref@glue
   }%
+}
+
+\newcommand{\acad@core@setup@pdfstr}{%
+  \pdfstringdefDisableCommands{%
+    \def\eqref##1{(\getrefnumber{##1})}%
+    \def\acadref##1##2{##1 \getrefnumber{##2}}%
+  }%
+}
+\@ifpackageloaded{hyperref}{\acad@core@setup@pdfstr}{%
+  \AddToHook{package/hyperref/after}{\acad@core@setup@pdfstr}%
 }
 
 % Minimum remaining-height guard (pure TeX, zero extra dependency) for break-safe headings/abstracts

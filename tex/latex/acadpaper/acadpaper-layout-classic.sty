@@ -1,11 +1,11 @@
 %% ============================================================================
 %% acadpaper-layout-classic.sty — Classic Navy Structural Skin (refined & minimal)
 %% Pure parameter & typography hook declarations ONLY (zero \RequirePackage, zero counters).
-%% Note: Non-black body ink uses preamble \color{acadink} (\default@color) + colupper=acadink
-%%       on all tcolorboxes — NEVER \AtBeginDocument{\color{...}}!
+%% Body prose is pure black (#000000) on pure white (#FFFFFF) paper; accent & deep navy
+%% govern headings, title block, left accent rules, and dual-color hyperlinks.
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-layout-classic}[2026/12/26 v1.0.0 Acadpaper Classic Skin]
+\ProvidesPackage{acadpaper-layout-classic}[2026/12/29 v1.1.0 Acadpaper Classic Skin]
 
 %% -------------------- Geometry & Spacing Parameters --------------------
 \def\acad@skin@marginlr{23.5mm}
@@ -38,7 +38,7 @@
 }
 
 %% -------------------- Header, Footer & Footnotes --------------------
-\newcommand{\acad@skin@headfont}{\linespread{1.0}\fontsize{8.6pt}{11pt}\selectfont\acad@cjk@hei\color{acadmuted}}
+\newcommand{\acad@skin@headfont}{\linespread{1.0}\fontsize{8.5pt}{11pt}\selectfont\color{acadmuted}}
 \ifdefstring{\acad@eff@ornament}{refined}{%
   \newcommand{\acad@skin@headrule}{%
     \nointerlineskip\vskip 2.5pt
@@ -76,7 +76,7 @@
       name       = {,、},
       number     = \chinese{section},
       indent     = \acad@indent@body,
-      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@honesz}{\acad@cl@honelead}\selectfont\acad@cjk@heibold\color{acaddeep},
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@honesz}{\acad@cl@honelead}\selectfont\acad@cjk@songbold\color{acaddeep}\ziju{0.04},
       aftername  = \hspace{0pt},
       beforeskip = 16pt plus 3pt minus 2pt,
       afterskip  = 5.5pt,
@@ -86,7 +86,7 @@
       name       = {（,）},
       number     = \chinese{subsection},
       indent     = \acad@indent@subsec,
-      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@htwosz}{\acad@cl@htwolead}\selectfont\acad@cjk@heibold\color{acadslate},
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@htwosz}{\acad@cl@htwolead}\selectfont\acad@cjk@songbold\color{acadslate},
       aftername  = \hspace{0.15em},
       beforeskip = 12pt plus 2pt minus 1.5pt,
       afterskip  = 4pt
@@ -95,7 +95,8 @@
       name       = {,.\hspace{0.35em}},
       number     = \arabic{subsubsection},
       indent     = \acad@indent@body,
-      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@hthreesz}{\acad@cl@hthreelead}\selectfont\acad@cjk@heibold\color{acadink},
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@hthreesz}{\acad@cl@hthreelead}\selectfont\acad@cjk@kai,
+      nameformat = \acad@cjk@songbold\color{acadslate},
       aftername  = \hspace{0pt},
       beforeskip = 8.5pt plus 2pt minus 1pt,
       afterskip  = 3pt
@@ -109,7 +110,7 @@
       name       = {\acad@str@appendixprefix\texorpdfstring{\thinspace}{ },：},
       number     = \Alph{section},
       indent     = \acad@indent@body,
-      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@apxhonesz}{\acad@cl@apxhonelead}\selectfont\acad@cjk@heibold\color{acaddeep},
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@apxhonesz}{\acad@cl@apxhonelead}\selectfont\acad@cjk@songbold\color{acaddeep}\ziju{0.04},
       aftername  = \hspace{0pt},
       beforeskip = 14pt plus 2.5pt minus 1.5pt,
       afterskip  = 5.5pt,
@@ -119,7 +120,7 @@
       name       = {（,）},
       number     = \chinese{subsection},
       indent     = \acad@indent@subsec,
-      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@apxhtwosz}{\acad@cl@apxhtwolead}\selectfont\acad@cjk@heibold\color{acadslate},
+      format     = \linespread{1.0}\raggedright\fontsize{\acad@cl@apxhtwosz}{\acad@cl@apxhtwolead}\selectfont\acad@cjk@songbold\color{acadslate},
       aftername  = \hspace{0.15em},
       beforeskip = 11pt plus 2pt minus 1pt,
       afterskip  = 3.5pt
@@ -142,8 +143,8 @@
   {\centering
     {\fontsize{18.2pt}{25.0pt}\selectfont\color{acaddeep}\acad@cjk@songbold\@title\par}%
     \acad@ifmetaempty{subtitle}{}{%
-      \vspace{5pt}%
-      {\fontsize{13.5pt}{18.8pt}\selectfont\color{acadslate}\acad@cjk@songbold\acad@meta@subtitle\par}%
+      \vspace{4.5pt}%
+      {\fontsize{12.8pt}{17.8pt}\selectfont\color{acadslate}\ziju{0.03}\acad@meta@subtitle\par}%
     }%
     \ifacad@anonymous
       \global\let\@thanks\@empty
@@ -192,7 +193,7 @@
     ]%
       \linespread{1.0}\fontsize{9.6pt}{14.6pt}\selectfont
       \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
-      {\acad@cjk@heibold\color{acaddeep}\acad@str@abstractspaced\acad@str@colon}\ignorespaces
+      {\acad@cjk@songbold\color{acaddeep}\acad@str@abstractspaced\acad@str@colon}\ignorespaces
   }%
   \newcommand{\acad@skin@abstract@end}{%
       \par
@@ -200,15 +201,15 @@
         \acad@ifhasclassfields{%
           \vspace{6pt}{\color{acadrule}\hrule height 0.40pt}\vspace{5.5pt}%
           {\linespread{1.0}\fontsize{9.0pt}{13.4pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-           \noindent\acad@render@classfields{\acad@cjk@heibold\color{acaddeep}}{\quad}\par}%
+           \noindent\acad@render@classfields{\acad@cjk@songbold\color{acaddeep}}{\quad}\par}%
         }{}%
       }{%
         \vspace{6pt}{\color{acadrule}\hrule height 0.40pt}\vspace{5.5pt}%
         {\linespread{1.0}\fontsize{9.0pt}{13.4pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-          \noindent{\acad@cjk@heibold\color{acaddeep}\acad@str@keywords\acad@str@colon}{\color{acadslate}\acad@meta@keywords}\par
+          \noindent{\acad@cjk@songbold\color{acaddeep}\acad@str@keywords\acad@str@colon}{\color{acadslate}\acad@meta@keywords}\par
           \acad@ifhasclassfields{%
             \vspace{3pt}%
-            \noindent\acad@render@classfields{\acad@cjk@heibold\color{acaddeep}}{\quad}\par
+            \noindent\acad@render@classfields{\acad@cjk@songbold\color{acaddeep}}{\quad}\par
           }{}%
         }%
       }%
@@ -236,7 +237,7 @@
     ]%
       \linespread{1.0}\fontsize{9.5pt}{14.5pt}\selectfont
       \setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}%
-      {\acad@cjk@heibold\color{acaddeep}\acad@str@abstractspaced\acad@str@colon}\ignorespaces
+      {\acad@cjk@songbold\color{acaddeep}\acad@str@abstractspaced\acad@str@colon}\ignorespaces
   }%
   \newcommand{\acad@skin@abstract@end}{%
       \par
@@ -244,15 +245,15 @@
         \acad@ifhasclassfields{%
           \vspace{5pt}%
           {\linespread{1.0}\fontsize{8.9pt}{13.2pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-           \noindent\acad@render@classfields{\acad@cjk@heibold\color{acaddeep}}{\quad}\par}%
+           \noindent\acad@render@classfields{\acad@cjk@songbold\color{acaddeep}}{\quad}\par}%
         }{}%
       }{%
         \vspace{5pt}%
         {\linespread{1.0}\fontsize{8.9pt}{13.2pt}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-          \noindent{\acad@cjk@heibold\color{acaddeep}\acad@str@keywords\acad@str@colon}{\color{acadslate}\acad@meta@keywords}\par
+          \noindent{\acad@cjk@songbold\color{acaddeep}\acad@str@keywords\acad@str@colon}{\color{acadslate}\acad@meta@keywords}\par
           \acad@ifhasclassfields{%
             \vspace{2.5pt}%
-            \noindent\acad@render@classfields{\acad@cjk@heibold\color{acaddeep}}{\quad}\par
+            \noindent\acad@render@classfields{\acad@cjk@songbold\color{acaddeep}}{\quad}\par
           }{}%
         }%
       }%
@@ -309,13 +310,13 @@
 %% -------------------- Theorems, Proof & Algorithm --------------------
 \newcommand{\acad@skin@defthmstyles}{%
   \newtheoremstyle{acad@style@asmp}{0pt}{0pt}{\acad@thm@bodyfont}{}%
-    {\acad@cjk@heibold\color{acadasmptitle}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+    {\acad@cjk@songbold\color{acadasmptitle}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \newtheoremstyle{acad@style@thm}{0pt}{0pt}{\acad@thm@bodyfont}{}%
-    {\acad@cjk@heibold\color{acaddeep}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+    {\acad@cjk@songbold\color{acaddeep}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \newtheoremstyle{acad@style@def}{0pt}{0pt}{\normalfont}{}%
-    {\acad@cjk@heibold\color{acaddeep}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+    {\acad@cjk@songbold\color{acaddeep}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
   \newtheoremstyle{acad@style@rem}{6pt}{6pt}{\normalfont}{\acad@indent@body}%
-    {\acad@cjk@heibold\color{acadslate}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
+    {\acad@cjk@songbold\color{acadslate}}{：}{0pt}{\thmname{##1}\thmnumber{\thinspace##2}\thmnote{（##3）}}%
 }
 
 \ifdefstring{\acad@eff@ornament}{refined}{%
@@ -410,11 +411,11 @@
     \par\pushQED{\qed}%
     \normalfont\topsep5.5\p@\@plus2\p@\relax
     \trivlist\setlength{\labelsep}{0pt}%
-    \item[\hspace*{\acad@indent@body}{\acad@cjk@heibold\color{acaddeep}##1\acad@str@colon}]\ignorespaces
+    \item[\hspace*{\acad@indent@body}{\acad@cjk@songbold\color{acaddeep}##1\acad@str@colon}]\ignorespaces
   }{\popQED\endtrivlist\@endpefalse}%
 }
 
-\newcommand{\acad@skin@algosteplbl}{\acad@cjk@heibold\color{acaddeep}\acad@str@step\thinspace\arabic*}
+\newcommand{\acad@skin@algosteplbl}{\acad@cjk@songbold\color{acaddeep}\acad@str@step\thinspace\arabic*}
 \ifdefstring{\acad@eff@ornament}{refined}{%
   \newcommand{\acad@skin@algo@begin}[1]{%
     \begin{tcolorbox}[
@@ -430,7 +431,7 @@
       colbacktitle=acadband,
       coltitle=acaddeep,
       colupper=acadink,
-      fonttitle=\linespread{1.0}\fontsize{9.7pt}{13.5pt}\selectfont\acad@cjk@heibold,
+      fonttitle=\linespread{1.0}\fontsize{9.7pt}{13.5pt}\selectfont\acad@cjk@songbold,
       title={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad #1},
       title after break={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad {\let\label\@gobble #1}\acad@str@continued},
       toptitle=5pt,
@@ -462,7 +463,7 @@
       colbacktitle=white,
       coltitle=acaddeep,
       colupper=acadink,
-      fonttitle=\linespread{1.0}\fontsize{9.7pt}{13.5pt}\selectfont\acad@cjk@heibold,
+      fonttitle=\linespread{1.0}\fontsize{9.7pt}{13.5pt}\selectfont\acad@cjk@songbold,
       title={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad #1},
       title after break={\acad@str@algorithm\hspace{0.22em}\theacadalg\quad {\let\label\@gobble #1}\acad@str@continued},
       toptitle=4.8pt,
@@ -483,12 +484,12 @@
 \newcommand{\acad@skin@algo@end}{\end{tcolorbox}}
 
 %% -------------------- Captions & Notes --------------------
-\newcommand{\acad@skin@notelblfont}{\acad@cjk@heibold\color{acadnote}}
+\newcommand{\acad@skin@notelblfont}{\acad@cjk@songbold}
 \newcommand{\acad@skin@notecolor}{acadnote}
 \newcommand{\acad@skin@panelfont}{\acad@cjk@songbold\color{acaddeep}}
 \newcommand{\acad@skin@setupcaptions}{%
-  \DeclareCaptionLabelFormat{acadclcaplbl}{\acad@cjk@heibold\color{acaddeep}##1\hspace{0.22em}##2}%
-  \DeclareCaptionTextFormat{acadclcaptxt}{\acad@cjk@heibold\color{acaddeep}##1}%
+  \DeclareCaptionLabelFormat{acadclcaplbl}{\acad@cjk@songbold\color{acaddeep}##1\hspace{0.22em}##2}%
+  \DeclareCaptionTextFormat{acadclcaptxt}{\acad@cjk@songbold\color{acaddeep}##1}%
   \captionsetup[table]{
     labelformat=acadclcaplbl,
     textformat=acadclcaptxt,
@@ -512,11 +513,11 @@
 \newcommand{\acad@skin@bicap@render}[2]{%
   \par\ifdefstring{\@captype}{figure}{\vspace{1.5pt}}{\vspace{-1.0pt}}%
   {\centering\linespread{1.0}\fontsize{9.2pt}{12.6pt}\selectfont
-   {\sffamily\bfseries\color{acaddeep}#1}\quad #2\par}%
+   {\bfseries\color{acaddeep}#1}\quad #2\par}%
   \ifdefstring{\@captype}{figure}{\vspace{2.5pt}}{\vspace{4.0pt}}%
 }
 \newcommand{\acad@skin@subcap@setup}{%
-  \captionsetup[sub]{font={footnotesize,stretch=1.0},labelformat=parens,labelfont={sf,bf,color=acaddeep},textfont={rm},textformat=simple,skip=5pt}%
+  \captionsetup[sub]{font={footnotesize,stretch=1.0},labelformat=parens,labelfont={bf,color=acaddeep},textfont={rm},textformat=simple,skip=5pt}%
 }
 \ifdefstring{\acad@eff@ornament}{refined}{%
   \newcommand{\acad@skin@callout@begin}[1]{%
@@ -539,7 +540,7 @@
     ]%
     \linespread{1.0}\fontsize{9.5pt}{14.2pt}\selectfont
     \setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}%
-    \ifblank{#1}{}{\noindent{\acad@cjk@heibold\color{acaddeep}#1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
+    \ifblank{#1}{}{\noindent{\acad@cjk@songbold\color{acaddeep}#1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
   }%
 }{%
   \newcommand{\acad@skin@callout@begin}[1]{%
@@ -562,7 +563,7 @@
     ]%
     \linespread{1.0}\fontsize{9.5pt}{14.2pt}\selectfont
     \setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}%
-    \ifblank{#1}{}{\noindent{\acad@cjk@heibold\color{acaddeep}#1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
+    \ifblank{#1}{}{\noindent{\acad@cjk@songbold\color{acaddeep}#1}\par\nopagebreak\vspace{1.5pt}\nopagebreak}\noindent\ignorespaces
   }%
 }
 \newcommand{\acad@skin@callout@end}{\end{tcolorbox}}

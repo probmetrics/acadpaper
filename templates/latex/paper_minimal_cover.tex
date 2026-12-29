@@ -1,5 +1,5 @@
 % !TeX program = xelatex
-% acadpaper v1.0.0 — 极简独立封面工作论文起步模板（XeLaTeX + Biber）
+% acadpaper v1.1.0 — 极简独立封面工作论文起步模板（XeLaTeX + Biber）
 \documentclass[11pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
 \usepackage[
   layout=minimal,
@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-本模板演示 \texttt{layout=minimal} 极简工作论文版式：首页为独立无框封面（隐藏页眉与页脚，顶部额外留白 20\,mm，含居中“摘\enspace 要”标题，主摘要结束后自动清页进入正文第 2 页），正文采用与其他版式统一的 159\,mm 版心与 1.39 行距，假设、定理与证明采用严格对齐正文的 2\,em 缩进排印，算法采用纯黑三线可分页框体，全稿无需改动正文即可一键切换至 \texttt{oxford}、\texttt{moss}、\texttt{swiss} 或 \texttt{classic} 版式。
+本模板演示 \texttt{layout=minimal} 极简工作论文版式：首页为独立无框封面（隐藏页眉与页码、保留首页题注，顶部额外留白 20\,mm，含居中“摘\enspace 要”标题，单页封面计入页序，主摘要结束后自动清页进入正文第 2 页），正文采用与其他版式统一的 159\,mm 版心与 1.39 行距，假设、定理与证明采用严格对齐正文的 2\,em 缩进排印，算法采用纯黑三线可分页框体，全稿无需改动正文即可切换至其余五套版式（\texttt{academy}、\texttt{oxford}、\texttt{moss}、\texttt{swiss}、\texttt{classic}）。
 \end{abstract}
 
 \section{引言}
@@ -86,7 +86,7 @@ $W(\pi^{*}) - W(\hat{\pi}_n) = O_p(\sqrt{V(\Pi)/n})$。
 \printbibliography
 
 \begin{acadenabstract}[JEL Classification]{Wide-Margin Working Paper Layout: A Minimal Standalone Demonstration}{Working Paper; Minimal Typography; Reproducible LaTeX}{C14, C88}
-This standalone template demonstrates the \texttt{layout=minimal} working-paper style of \texttt{acadpaper}, featuring an unframed standalone cover page with centered abstract title, a 159\,mm text width and 1.39 line spacing aligned with the other layouts, 2\,em indented unboxed Kaiti theorem blocks, and zero-overhead switching across all five layout skins.
+This standalone template demonstrates the \texttt{layout=minimal} working-paper style of \texttt{acadpaper}, featuring an unframed standalone cover page with centered abstract title, a 159\,mm text width and 1.39 line spacing aligned with the other layouts, 2\,em indented unboxed Kaiti theorem blocks, and zero-overhead switching across all six layout skins.
 \end{acadenabstract}
 
 \acadappendix

@@ -3,7 +3,8 @@
 %% Copyright (c) 2026 acadpaper contributors (MIT License)
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper}[2026/12/26 v1.0.0 Academic Paper Package for Economics, Management & Social Sciences]
+\ProvidesPackage{acadpaper}[2026/12/29 v1.1.0 Academic Paper Package for Economics, Management & Social Sciences]
+\newcommand{\acad@version}{1.1.0}
 
 \RequirePackage{iftex}
 \RequirePackage{etoolbox}
@@ -25,13 +26,13 @@
     \fi
   \else
     \PackageError{acadpaper}{Unsupported TeX engine}%
-      {acadpaper v1.0.0 supports XeLaTeX and pdfLaTeX (PDF mode) only.}
+      {acadpaper v\acad@version\space supports XeLaTeX and pdfLaTeX (PDF mode) only.}
   \fi
 \fi
 
 \@ifclassloaded{ctexart}{}{%
-  \PackageError{acadpaper}{Unsupported document class for v1.0.0}%
-    {acadpaper v1.0.0 requires \string\documentclass[...]{ctexart}. Pure English article mode is planned for a future release.}%
+  \PackageError{acadpaper}{Unsupported document class for v\acad@version}%
+    {acadpaper v\acad@version\space requires \string\documentclass[...]{ctexart}. Pure English article mode is planned for a future release.}%
 }
 
 % Record pre-loaded package ownership BEFORE acadpaper loads anything.
@@ -70,6 +71,8 @@
         \prop_get:NnN \g__acad_raw_prop {#1} \l_tmpb_tl
         \str_if_eq:VVF \l_tmpa_tl \l_tmpb_tl
           {
+            \str_if_eq:nnT {#1} {anonymous}
+              { \prop_gput:Nnn \g__acad_raw_prop {anonymous} {true} }
             \PackageError{acadpaper}
               {Conflicting~duplicate~option~'#1':~'\l_tmpb_tl'~vs~'\l_tmpa_tl'}
               {Specify~option~'#1'~at~most~once~with~a~consistent~value.}
@@ -91,6 +94,11 @@
         {false} { \__acad_store_key:nn {#1} {false} }
       }
       {
+        \str_if_eq:nnT {#1} {anonymous}
+          {
+            \prop_gput:Nnn \g__acad_exp_prop {anonymous} {1}
+            \prop_gput:Nnn \g__acad_raw_prop {anonymous} {true}
+          }
         \PackageError{acadpaper}
           {Invalid~boolean~value~'\l_tmpa_tl'~for~option~'#1'}
           {Use~'#1=true'~or~'#1=false'.}
@@ -160,11 +168,11 @@
   \fi
 }
 
-% Raw options with v1.0.0 defaults
+% Raw options with v1.1.0 defaults
 \edef\acad@opt@lang{\acad@getraw{lang}{zh}}
 \acad@checkenum{lang}{\acad@opt@lang}{zh,en}
 \ifdefstring{\acad@opt@lang}{en}{%
-  \PackageError{acadpaper}{Option 'lang=en' is not implemented in acadpaper v1.0.0}%
+  \PackageError{acadpaper}{Option 'lang=en' is not implemented in acadpaper v\acad@version}%
     {Use lang=zh (default). Pure English article mode is planned for a future release.}%
 }{}
 
@@ -282,7 +290,7 @@
   }{}%
 }{}
 
-% M2: all 5 layouts x 9 effective variants are active (minimal/refined already merged above).
+% All 6 layouts x 11 effective variants are active (minimal/refined already merged above).
 
 % Resolve auto palette, linkmode, runninghead, sectionrule
 \ifdefstring{\acad@opt@palette}{auto}{%
@@ -297,7 +305,7 @@
 }
 
 \ifdefstring{\acad@opt@linkmode}{auto}{%
-  \ifboolexpr{test {\ifdefstring{\acad@opt@layout}{classic}} or test {\ifdefstring{\acad@opt@layout}{academy}}}{%
+  \ifboolexpr{test {\ifdefstring{\acad@opt@layout}{classic}} or test {\ifdefstring{\acad@opt@layout}{academy}} or test {\ifdefstring{\acad@opt@layout}{swiss}}}{%
     \def\acad@eff@linkmode{dual}%
   }{%
     \def\acad@eff@linkmode{mono}%
@@ -346,6 +354,30 @@
 \RequirePackage{acadpaper-components}
 \RequirePackage{acadpaper-bib}
 
+% Anonymous PDF metadata scrubber: blocks pdfusetitle author backfill and clears managed
+% fields (pdfauthor, pdfcreator, pdfsubject) before hyperref emits /Info, while preserving
+% safe pdftitle when requested and leaving public documents completely untouched.
+\newif\ifacad@anon@finishpatched
+\newcommand{\acad@anon@scrub@pdfmeta}{%
+  \ifacad@anonymous
+    \@ifpackageloaded{hyperref}{%
+      \global\let\Hy@author\@undefined
+      \gdef\Hy@UseMaketitleInfos{\Hy@UseMaketitleString{title}}%
+      \hypersetup{pdfauthor={},pdfcreator={},pdfsubject={}}%
+      \ifacad@anon@finishpatched\else
+        \ifdef{\PDF@FinishDoc}{%
+          \pretocmd{\PDF@FinishDoc}{%
+            \global\let\Hy@author\@undefined
+            \global\let\@pdfauthor\@empty
+            \global\let\@pdfcreator\@empty
+            \global\let\@pdfsubject\@empty
+          }{\global\acad@anon@finishpatchedtrue}{}%
+        }{}%
+      \fi
+    }{}%
+  \fi
+}
+
 % Load hyperref late (after footmisc, amsthm, natbib/biblatex, palette, fonts) without option clash.
 % Under lyx=true, LyX emits biblatex/refstyle AFTER the user preamble, so defer loading hyperref
 % to begindocument/before so hyperref always comes AFTER LyX-injected bibliography packages!
@@ -360,9 +392,7 @@
     bookmarksopen     = true,
     pdfstartview      = FitH
   }%
-  \ifacad@anonymous
-    \hypersetup{pdfauthor={},pdfcreator={},pdfsubject={}}%
-  \fi
+  \acad@anon@scrub@pdfmeta
 }
 \ifacad@lyx
   \ifacad@pre@geometry
@@ -376,9 +406,10 @@
   \acad@setup@hyperref
 \fi
 \ifacad@anonymous
-  \AddToHook{begindocument/after}{%
-    \hypersetup{pdfauthor={},pdfcreator={},pdfsubject={}}%
-  }%
+  % Run AFTER entire user preamble (including post-acadpaper \hypersetup & deferred LyX hyperref)
+  % and again at begindocument/end (valid LaTeX2e hook; begindocument/after does NOT exist!).
+  \AddToHook{begindocument/before}{\acad@anon@scrub@pdfmeta}%
+  \AddToHook{begindocument/end}{\acad@anon@scrub@pdfmeta}%
 \fi
 
 \ifacad@lyx
@@ -389,7 +420,7 @@
 \AddToHook{begindocument/before}{%
   \acad@bib@verify@sfive
   \typeout{========================================================================}%
-  \typeout{ACAD-CONFIG-SUMMARY: v=1.0.0 eng=\acad@engine\space cls=ctexart lyx=\acad@opt@lyx}%
+  \typeout{ACAD-CONFIG-SUMMARY: v=\acad@version\space eng=\acad@engine\space cls=ctexart lyx=\acad@opt@lyx}%
   \typeout{ACAD-CONFIG-LAYOUT: req=\acad@opt@layout/\acad@opt@ornament\space eff=\acad@opt@layout/\acad@eff@ornament\space pal=\acad@eff@palette\space lm=\acad@eff@linkmode}%
   \typeout{ACAD-CONFIG-FLAGS: rh=\ifacad@runninghead true\else false\fi\space sr=\ifacad@sectionrule true\else false\fi\space pb=\acad@opt@pagebreak\space apx=\acad@opt@appendixnum\space anon=\ifacad@anonymous true\else false\fi\space ls=\ifacad@landscape true\else false\fi\space cs=\acad@opt@corrsymbol\space tf=\acad@opt@thmfont}%
   \typeout{ACAD-CONFIG-CJK: req=\acad@opt@cjkfont\space cls=\acad@class@fontset\space prov=\acad@cjk@provider\space kai=\acad@opt@kaifont(\acad@kai@provider)}%

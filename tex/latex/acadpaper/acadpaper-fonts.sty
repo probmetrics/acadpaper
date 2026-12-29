@@ -4,7 +4,7 @@
 %%           Math (mathfont + cal), plus M0-verified circled footnotes.
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-fonts}[2026/12/26 v1.0.0 Acadpaper Fonts]
+\ProvidesPackage{acadpaper-fonts}[2026/12/29 v1.1.0 Acadpaper Fonts]
 
 \def\acad@cjk@provider{unknown}
 \def\acad@kai@provider{auto}
@@ -16,13 +16,128 @@
 \newif\ifacad@pdf@winbold
 \newif\ifacad@xe@kai@isfile
 
+%% -------------------- Shared orthogonal KaiTi helpers (available for both class-owned & fontset=none!) --------------------
+\ifacad@xe
+  % Orthogonal KaiTi track resolver for XeLaTeX (kaifont=auto|kaiti|stkaiti|adobe|fandol|yinshui)
+  % Sets \acad@xe@kai@face (primary face), \acad@xe@kai@it@sys (safe for system-named main font),
+  % \acad@xe@kai@it@file (safe for file-named main font), and \acad@kai@provider.
+  \newcommand{\acad@xe@set@kai}[2]{%
+    % #1 = face name or filename, #2 = 1 if filename (.ttf/.otf) else 0
+    \edef\acad@xe@kai@face{#1}%
+    \edef\acad@kai@provider{#1}%
+    \ifnum#2=1\relax
+      \acad@xe@kai@isfiletrue
+      \edef\acad@xe@kai@it@sys{[#1]}%
+      \edef\acad@xe@kai@it@file{#1}%
+    \else
+      \acad@xe@kai@isfilefalse
+      \edef\acad@xe@kai@it@sys{#1}%
+      \edef\acad@xe@kai@it@file{#1}%
+    \fi
+  }
+  \newcommand{\acad@xe@resolve@kaiface}[2]{%
+    % #1 = default face from active cjkfont, #2 = 1 if default is filename else 0
+    \ifdefstring{\acad@opt@kaifont}{auto}{%
+      \acad@xe@set@kai{#1}{#2}%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{kaiti}{%
+      \IfFontExistsTF{simkai.ttf}{\acad@xe@set@kai{simkai.ttf}{1}}{%
+        \IfFontExistsTF{KaiTi}{\acad@xe@set@kai{KaiTi}{0}}{%
+          \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
+            \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
+              \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
+                \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
+                  \PackageError{acadpaper}{Requested 'kaifont=kaiti', but no traditional KaiTi font (simkai.ttf / KaiTi / STKaiti / Kaiti SC / Adobe Kaiti Std / FandolKai) was found}%
+                    {Install a traditional KaiTi font or use kaifont=auto / yinshui.}%
+                }%
+              }%
+            }%
+          }%
+        }%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{stkaiti}{%
+      \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
+        \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
+          \PackageError{acadpaper}{Requested 'kaifont=stkaiti', but STKaiti / Kaiti SC was not found}%
+            {Install STKaiti or switch to kaifont=kaiti / auto.}%
+        }%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{adobe}{%
+      \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
+        \IfFontExistsTF{AdobeKaitiStd-Regular.otf}{\acad@xe@set@kai{AdobeKaitiStd-Regular.otf}{1}}{%
+          \PackageError{acadpaper}{Requested 'kaifont=adobe', but Adobe Kaiti Std was not found}%
+            {Install Adobe Kaiti Std or switch to kaifont=kaiti / auto.}%
+        }%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{fandol}{%
+      \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
+        \PackageError{acadpaper}{Requested 'kaifont=fandol', but FandolKai-Regular.otf was not found}%
+          {Install fandol fonts or switch to kaifont=kaiti / auto.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{yinshui}{%
+      \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\acad@xe@set@kai{YinshuiWenKai-Regular.ttf}{1}}{%
+        \PackageError{acadpaper}{Requested 'kaifont=yinshui', but YinshuiWenKai-Regular.ttf was not found}%
+          {Install Yinshui fonts or switch to kaifont=kaiti / auto.}%
+      }%
+    }{%
+      \acad@xe@set@kai{#1}{#2}%
+    }}}}}}%
+  }
+  % Apply explicit kaifont override on top of ctexset-backed or class-owned XeLaTeX fontsets
+  \newcommand{\acad@xe@apply@ctexkai@override}{%
+    \ifdefstring{\acad@opt@kaifont}{auto}{}{%
+      \acad@xe@resolve@kaiface{KaiTi}{0}%
+      \newCJKfontfamily\acad@cjk@kai@ovfam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
+      \renewcommand{\acad@cjk@kai}{\acad@cjk@kai@ovfam\mdseries}%
+      \renewcommand{\kaishu}{\acad@cjk@kai@ovfam}%
+    }%
+  }
+\else
+  % Orthogonal pdfLaTeX kaifont override (runs on shipout/firstpage AFTER ctex-zhmap-windows.tex!)
+  % Note: \IfFileExists searches TEXINPUTS (not TTFONTS), so probe zhwinfonts.tex / ctex-fontset-yinshui.def.
+  \newcommand{\acad@pdf@apply@kaifont}{%
+    \ifdefstring{\acad@opt@kaifont}{auto}{}{%
+    \ifdefstring{\acad@opt@kaifont}{kaiti}{%
+      \IfFileExists{zhwinfonts.tex}{%
+        \def\acad@kai@provider{simkai.ttf}%
+        \AddToHook{shipout/firstpage}{%
+          \pdfmapline{=unikai@Unicode@ <simkai.ttf}%
+          \pdfmapline{=unikaisl@Unicode@ <simkai.ttf}%
+        }%
+      }{%
+        \PackageError{acadpaper}{Requested 'kaifont=kaiti' under pdfLaTeX, but zhwinfonts.tex was not found}%
+          {Install zhmetrics/zhwinfonts on Windows or switch to XeLaTeX.}%
+      }%
+    }{%
+    \ifdefstring{\acad@opt@kaifont}{yinshui}{%
+      \IfFileExists{ctex-fontset-yinshui.def}{%
+        \def\acad@kai@provider{YinshuiWenKai-Regular.ttf}%
+        \AddToHook{shipout/firstpage}{%
+          \pdfmapline{=unikai@Unicode@ <YinshuiWenKai-Regular.ttf}%
+          \pdfmapline{=unikaisl@Unicode@ <YinshuiWenKai-Regular.ttf}%
+        }%
+      }{%
+        \PackageError{acadpaper}{Requested 'kaifont=yinshui' under pdfLaTeX, but ctex-fontset-yinshui.def was not found}%
+          {Install Yinshui fonts/ctex-fontset-yinshui.def or use kaifont=auto / kaiti.}%
+      }%
+    }{%
+      \PackageError{acadpaper}{Option 'kaifont=\acad@opt@kaifont' is only supported under XeLaTeX}%
+        {Under pdfLaTeX, use kaifont=auto, kaifont=kaiti (simkai.ttf), or kaifont=yinshui; switch to XeLaTeX for stkaiti / adobe / fandol.}%
+    }}}%
+  }
+\fi
+
 %% -------------------- Track 1: CJK Font Ownership & Dual-Engine Resolution --------------------
 \ifnum\acad@cjk@classowned=1\relax
-  % Document class already loaded a fontset; respect single-owner contract.
+  % Document class already loaded a fontset; respect single-owner contract (compare expanded names via \ifdefequal!).
   \ifdefstring{\acad@opt@cjkfont}{auto}{%
     \edef\acad@cjk@provider{class:\acad@class@fontset}%
   }{%
-    \ifdefstring{\acad@opt@cjkfont}{\acad@class@fontset}{%
+    \ifdefequal{\acad@opt@cjkfont}{\acad@class@fontset}{%
       \edef\acad@cjk@provider{class:\acad@class@fontset}%
     }{%
       \PackageError{acadpaper}%
@@ -30,12 +145,18 @@
         {Pass 'fontset=none' to \string\documentclass[UTF8,fontset=none]{ctexart} to let acadpaper manage cjkfont, or set cjkfont=auto.}%
     }%
   }%
+  \edef\acad@kai@provider{class:\acad@class@fontset}%
   \newcommand{\acad@cjk@song}{\songti\rmfamily\mdseries}
   \newcommand{\acad@cjk@songbold}{\songti\rmfamily\bfseries}
   \newcommand{\acad@cjk@hei}{\heiti\sffamily\mdseries}
   \newcommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}
   \newcommand{\acad@cjk@kai}{\kaishu\mdseries}
   \newcommand{\acad@cjk@fang}{\fangsong\mdseries}
+  \ifacad@xe
+    \acad@xe@apply@ctexkai@override
+  \else
+    \acad@pdf@apply@kaifont
+  \fi
 \else
   % Class passed fontset=none: acadpaper owns CJK font configuration.
   \ifacad@xe
@@ -55,85 +176,18 @@
       }{}%
     }{}
 
-    % Prefer official upstream CTeX fontset=yinshui when present in TeX Live (only when kaifont=auto)
+    % Prefer official upstream CTeX fontset=yinshui when present in TeX Live (check both ctex pkg & ctexart class!)
     \def\acad@yinshui@xe@official{0}
-    \@ifpackagelater{ctex}{2025/06/01}{%
+    \def\acad@ctex@has@yinshui@ver{0}
+    \@ifpackagelater{ctex}{2025/06/01}{\def\acad@ctex@has@yinshui@ver{1}}{}
+    \@ifclasslater{ctexart}{2025/06/01}{\def\acad@ctex@has@yinshui@ver{1}}{}
+    \ifnum\acad@ctex@has@yinshui@ver=1\relax
       \IfFileExists{ctex-fontset-yinshui.def}{%
         \ifnum\acad@yinshui@xe@ready=1\relax
           \def\acad@yinshui@xe@official{1}%
         \fi
       }{}%
-    }{}%
-
-    % Orthogonal KaiTi track resolver for XeLaTeX (kaifont=auto|kaiti|stkaiti|adobe|fandol|yinshui)
-    % Sets \acad@xe@kai@face (primary face), \acad@xe@kai@it@sys (safe for system-named main font),
-    % \acad@xe@kai@it@file (safe for file-named main font), and \acad@kai@provider.
-    \newcommand{\acad@xe@set@kai}[2]{%
-      % #1 = face name or filename, #2 = 1 if filename (.ttf/.otf) else 0
-      \edef\acad@xe@kai@face{#1}%
-      \edef\acad@kai@provider{#1}%
-      \ifnum#2=1\relax
-        \acad@xe@kai@isfiletrue
-        \edef\acad@xe@kai@it@sys{[#1]}%
-        \edef\acad@xe@kai@it@file{#1}%
-      \else
-        \acad@xe@kai@isfilefalse
-        \edef\acad@xe@kai@it@sys{#1}%
-        \edef\acad@xe@kai@it@file{#1}%
-      \fi
-    }
-    \newcommand{\acad@xe@resolve@kaiface}[2]{%
-      % #1 = default face from active cjkfont, #2 = 1 if default is filename else 0
-      \ifdefstring{\acad@opt@kaifont}{auto}{%
-        \acad@xe@set@kai{#1}{#2}%
-      }{%
-      \ifdefstring{\acad@opt@kaifont}{kaiti}{%
-        \IfFontExistsTF{simkai.ttf}{\acad@xe@set@kai{simkai.ttf}{1}}{%
-          \IfFontExistsTF{KaiTi}{\acad@xe@set@kai{KaiTi}{0}}{%
-            \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
-              \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
-                \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
-                  \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
-                    \PackageError{acadpaper}{Requested 'kaifont=kaiti', but no traditional KaiTi font (simkai.ttf / KaiTi / STKaiti / Kaiti SC / Adobe Kaiti Std / FandolKai) was found}%
-                      {Install a traditional KaiTi font or use kaifont=auto / yinshui.}%
-                  }%
-                }%
-              }%
-            }%
-          }%
-        }%
-      }{%
-      \ifdefstring{\acad@opt@kaifont}{stkaiti}{%
-        \IfFontExistsTF{STKaiti}{\acad@xe@set@kai{STKaiti}{0}}{%
-          \IfFontExistsTF{Kaiti SC}{\acad@xe@set@kai{Kaiti SC}{0}}{%
-            \PackageError{acadpaper}{Requested 'kaifont=stkaiti', but STKaiti / Kaiti SC was not found}%
-              {Install STKaiti or switch to kaifont=kaiti / auto.}%
-          }%
-        }%
-      }{%
-      \ifdefstring{\acad@opt@kaifont}{adobe}{%
-        \IfFontExistsTF{Adobe Kaiti Std}{\acad@xe@set@kai{Adobe Kaiti Std}{0}}{%
-          \IfFontExistsTF{AdobeKaitiStd-Regular.otf}{\acad@xe@set@kai{AdobeKaitiStd-Regular.otf}{1}}{%
-            \PackageError{acadpaper}{Requested 'kaifont=adobe', but Adobe Kaiti Std was not found}%
-              {Install Adobe Kaiti Std or switch to kaifont=kaiti / auto.}%
-          }%
-        }%
-      }{%
-      \ifdefstring{\acad@opt@kaifont}{fandol}{%
-        \IfFontExistsTF{FandolKai-Regular.otf}{\acad@xe@set@kai{FandolKai-Regular.otf}{1}}{%
-          \PackageError{acadpaper}{Requested 'kaifont=fandol', but FandolKai-Regular.otf was not found}%
-            {Install fandol fonts or switch to kaifont=kaiti / auto.}%
-        }%
-      }{%
-      \ifdefstring{\acad@opt@kaifont}{yinshui}{%
-        \IfFontExistsTF{YinshuiWenKai-Regular.ttf}{\acad@xe@set@kai{YinshuiWenKai-Regular.ttf}{1}}{%
-          \PackageError{acadpaper}{Requested 'kaifont=yinshui', but YinshuiWenKai-Regular.ttf was not found}%
-            {Install Yinshui fonts or switch to kaifont=kaiti / auto.}%
-        }%
-      }{%
-        \acad@xe@set@kai{#1}{#2}%
-      }}}}}}%
-    }
+    \fi
 
     \newcommand{\acad@xe@bind@ctexroles}{%
       \providecommand{\acad@cjk@song}{\songti\rmfamily\mdseries}%
@@ -142,16 +196,6 @@
       \providecommand{\acad@cjk@heibold}{\heiti\sffamily\bfseries}%
       \providecommand{\acad@cjk@kai}{\kaishu\mdseries}%
       \providecommand{\acad@cjk@fang}{\fangsong\mdseries}%
-    }
-
-    % Apply explicit kaifont override on top of ctexset-backed fontsets (yinshui-xe-official / mac)
-    \newcommand{\acad@xe@apply@ctexkai@override}{%
-      \ifdefstring{\acad@opt@kaifont}{auto}{}{%
-        \acad@xe@resolve@kaiface{KaiTi}{0}%
-        \newCJKfontfamily\acad@cjk@kai@ovfam{\acad@xe@kai@face}[AutoFakeBold=1.65]%
-        \renewcommand{\acad@cjk@kai}{\acad@cjk@kai@ovfam\mdseries}%
-        \renewcommand{\kaishu}{\acad@cjk@kai@ovfam}%
-      }%
     }
 
     \newcommand{\acad@xe@load@yinshui@official}{%
@@ -587,36 +631,7 @@
     \newcommand{\acad@cjk@kai}{\kaishu\mdseries}
     \newcommand{\acad@cjk@fang}{\fangsong\mdseries}
 
-    % Orthogonal pdfLaTeX kaifont override (runs on shipout/firstpage AFTER ctex-zhmap-windows.tex!)
-    % Note: \IfFileExists searches TEXINPUTS (not TTFONTS), so probe zhwinfonts.tex / ctex-fontset-yinshui.def.
-    \ifdefstring{\acad@opt@kaifont}{auto}{}{%
-    \ifdefstring{\acad@opt@kaifont}{kaiti}{%
-      \IfFileExists{zhwinfonts.tex}{%
-        \def\acad@kai@provider{simkai.ttf}%
-        \AddToHook{shipout/firstpage}{%
-          \pdfmapline{=unikai@Unicode@ <simkai.ttf}%
-          \pdfmapline{=unikaisl@Unicode@ <simkai.ttf}%
-        }%
-      }{%
-        \PackageError{acadpaper}{Requested 'kaifont=kaiti' under pdfLaTeX, but zhwinfonts.tex was not found}%
-          {Install zhmetrics/zhwinfonts on Windows or switch to XeLaTeX.}%
-      }%
-    }{%
-    \ifdefstring{\acad@opt@kaifont}{yinshui}{%
-      \IfFileExists{ctex-fontset-yinshui.def}{%
-        \def\acad@kai@provider{YinshuiWenKai-Regular.ttf}%
-        \AddToHook{shipout/firstpage}{%
-          \pdfmapline{=unikai@Unicode@ <YinshuiWenKai-Regular.ttf}%
-          \pdfmapline{=unikaisl@Unicode@ <YinshuiWenKai-Regular.ttf}%
-        }%
-      }{%
-        \PackageError{acadpaper}{Requested 'kaifont=yinshui' under pdfLaTeX, but ctex-fontset-yinshui.def was not found}%
-          {Install Yinshui fonts/ctex-fontset-yinshui.def or use kaifont=auto / kaiti.}%
-      }%
-    }{%
-      \PackageError{acadpaper}{Option 'kaifont=\acad@opt@kaifont' is only supported under XeLaTeX}%
-        {Under pdfLaTeX, use kaifont=auto, kaifont=kaiti (simkai.ttf), or kaifont=yinshui; switch to XeLaTeX for stkaiti / adobe / fandol.}%
-    }}}
+    \acad@pdf@apply@kaifont
   \fi
 \fi
 

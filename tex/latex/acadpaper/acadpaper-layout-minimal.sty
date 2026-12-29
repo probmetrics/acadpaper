@@ -3,7 +3,7 @@
 %% Pure parameter & typography hook declarations ONLY (zero \RequirePackage, zero counters).
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-layout-minimal}[2026/12/26 v1.0.0 Acadpaper Minimal Skin]
+\ProvidesPackage{acadpaper-layout-minimal}[2026/12/29 v1.1.0 Acadpaper Minimal Skin]
 
 %% -------------------- Geometry & Spacing Parameters (159mm width, 1.39 rhythm aligned with oxford/moss) --------------------
 \def\acad@skin@marginlr{25.5mm}
@@ -113,8 +113,8 @@
 
 \newcommand{\acad@skin@minimal@closecover}{%
   \ifacad@coverclosed\else
-    \acad@inminimalcoverfalse
-    \acad@coverclosedtrue
+    \global\acad@inminimalcoverfalse
+    \global\acad@coverclosedtrue
     \vfill
     \clearpage
     \ifacad@runninghead
@@ -129,8 +129,9 @@
   % All cover pages use empty page style; physical page counter stays continuous (short cover -> body starts page 2).
   \pagestyle{empty}%
   \thispagestyle{empty}%
-  \acad@inminimalcovertrue
-  \acad@coverclosedfalse
+  \global\acad@inminimalcovertrue
+  \global\acad@coverclosedfalse
+  \global\acad@minimal@pendingclosefalse
   \begingroup
   \linespread{1.0}\selectfont
   \acad@in@titlefntrue
@@ -194,7 +195,7 @@
   \par\endgroup
   \ifacad@inminimalcover
     \acad@skin@minimal@rendermeta
-    \acad@skin@minimal@closecover
+    \global\acad@minimal@pendingclosetrue
   \else
     \par\addvspace{10pt}%
   \fi

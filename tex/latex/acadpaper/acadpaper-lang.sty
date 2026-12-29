@@ -2,7 +2,7 @@
 %% acadpaper-lang.sty — Localization tokens (v1.0 zh + bilingual abstract)
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-lang}[2026/12/26 v1.0.0 Acadpaper Localization]
+\ProvidesPackage{acadpaper-lang}[2026/12/29 v1.1.0 Acadpaper Localization]
 
 % Chinese primary localization tokens
 \newcommand{\acad@str@abstract}{摘要}
@@ -59,12 +59,12 @@
 \newcommand{\acad@apply@zh@names}{%
   \def\figurename{\acad@str@figure}%
   \def\tablename{\acad@str@table}%
-  \def\refname{\acad@str@bibtitle}%
+  \ifdefstring{\acad@opt@bib}{none}{}{\def\refname{\acad@str@bibtitle}}%
   \def\proofname{\acad@str@proof}%
   \def\today{\the\year 年\the\month 月\the\day 日}%
 }
 \AddToHook{begindocument/before}{\acad@apply@zh@names}
 % Defend Chinese localization tokens if babel or polyglossia hooks overwrite them at \begin{document}
-\AddToHook{begindocument/after}{\acad@apply@zh@names}
+\AddToHook{begindocument/end}{\acad@apply@zh@names}
 
 \endinput

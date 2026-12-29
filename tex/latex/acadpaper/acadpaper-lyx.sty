@@ -2,7 +2,7 @@
 %% acadpaper-lyx.sty — Non-intrusive LyX 2.3/2.4 bridge
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper-lyx}[2026/12/26 v1.0.0 Acadpaper LyX Bridge]
+\ProvidesPackage{acadpaper-lyx}[2026/12/29 v1.1.0 Acadpaper LyX Bridge]
 
 % Localize standard & extended LyX AMS theorem module names cleanly without re-declaring environments.
 \newcommand{\acad@lyx@apply@thmnames}{%
@@ -24,7 +24,7 @@
   \def\proofname{\acad@str@proof}%
 }
 \AddToHook{begindocument/before}{\acad@lyx@apply@thmnames}
-\AddToHook{begindocument/after}{\acad@lyx@apply@thmnames}
+\AddToHook{begindocument/end}{\acad@lyx@apply@thmnames}
 
 % Bind local AMS theorem style to ALREADY-DECLARED LyX environments via \AddToHook{env/<name>/begin},
 % isolating internal AMS style-name dependency (\th@plain / \th@definition / \th@remark) per environment!
