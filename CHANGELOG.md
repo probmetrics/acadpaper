@@ -2,6 +2,22 @@
 
 All notable changes to `acadpaper` are documented in this file.
 
+## [1.1.1] - 2026-12-30
+
+Maintenance release focused on documentation accuracy, release-bundle onboarding guides, plain-Chinese readability, and preview gallery consistency (no changes to package typesetting or layout geometry).
+
+### Fixed
+- **Release-bundle LyX module instructions (`scripts/build_release.py`)**: split `optional-module/INSTALL_MODULE.md` by bundle so `acadpaper-lyx-pdflatex-v1.1.1.zip` no longer points to the XeLaTeX-only `paper_enhanced_xelatex.lyx`, added the `Help -> About LyX` user-directory check and `Document -> Settings -> Modules` activation step, replaced internal export code `pdf2` with `PDF (pdflatex)`, and added Overleaf 3-step, Windows-only, and 15-`.sty` portability notes to `START_HERE.md`.
+- **Documentation-to-code parity fixes**:
+  - Corrected `docs/lyx-guide.md` float-alignment behavior (follows float paragraph alignment rather than forced centering), layout-specific default note colors (rather than a single `#3D3D3D`), repository vs. zip paths for `empirical_reg_sample.tex`, and the complete LyX extended-theorem KaiTi/Songti list (`condition`/`claim` in KaiTi; `notation`/`question` in Songti).
+  - Fixed copy-paste traps in `docs/fonts.md` (Section 3 snippets) and `docs/user-guide.md` (Section 0 examples 4–5 and Section 7.2) so every preamble snippet keeps `bib=biblatex,bibstyle=gb7714-2015ay` and `\addbibresource{refs.bib}` intact.
+  - Added direct GitHub Releases download links (warning against `Code -> Download ZIP`), PowerShell-safe 4-line manual compile commands in `README.md` / `README_en.md`, `pdflatex` compile commands, `acadenhancedtable` quick-selector & minimal-mode guidance, and two beginner troubleshooting rows (`File 'acadpaper.sty' not found` and `Undefined control sequence \addbibresource`) in `docs/user-guide.md`.
+  - Tightened layout and option precision in `README.md`, `README_en.md`, `docs/layouts.md`, and `docs/fonts.md`: `swiss/minimal` theorem title bar (tinted only in `refined`), `moss` 30% dark-green / 70% light-gray top rule, `oxford/refined` English abstract rule widths (`0.90 / 0.85 pt`), `anonymous` fail-closed value-error scope, and pdfLaTeX `kaifont` document-wide mapping description.
+
+### Changed
+- **Plain-Chinese documentation rewrite & gallery parity**: rewrote `README.md`, `docs/user-guide.md`, `docs/layouts.md`, `docs/lyx-guide.md`, `docs/fonts.md`, bundled `START_HERE.md` / `INSTALL_MODULE.md`, and `examples/disciplines/empirical_workflow.tex` into plain, direct Chinese without promotional phrasing, design/engineering jargon, or coined color names; refreshed gallery preview headers (`01`–`06`, `08`–`10`) and updated `05` / `08` to `gb7714-2015ay` citations for prose–figure parity.
+- **Single-source version bump to `1.1.1`**: updated all 15 `.sty` `\ProvidesPackage` headers (`2026/12/30 v1.1.1`), starter template headers, `tests/run_audit_regression.py` dynamic version parity check, and all 5 release archives (`*-v1.1.1.zip`).
+
 ## [1.1.0] - 2026-12-29
 
 ### Security & Blind-Review Fixes

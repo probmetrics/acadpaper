@@ -27,8 +27,8 @@
 
 请前往 **[GitHub Releases 页面](https://github.com/probmetrics/acadpaper/releases/latest)** 下载对应压缩包并解压（不要点击仓库主页的 `Code → Download ZIP`），仓库源文件路径如下：
 
-- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.1.0.zip`，根目录包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx`、`refs.bib` 与全部 15 个 `.sty` 文件，默认导出 `PDF (XeTeX)`）
-- **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.1.0.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
+- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.1.1.zip`，根目录包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx`、`refs.bib` 与全部 15 个 `.sty` 文件，默认导出 `PDF (XeTeX)`）
+- **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.1.1.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
 
 > **文件格式与目录提示**：基础模板统一以 LyX 2.3 的文件格式版本号 `\lyxformat 544` 发布，LyX 2.3 与 2.4 均可直接打开。在 LyX 2.4 中直接保存后，文件格式会升级为 `\lyxformat 620`；需要发回给 LyX 2.3 合作者编辑时，点击 **`文件 → 导出 → LyX 2.3.x`** 即可。另外，参考文献库 `refs.bib` 属于单篇稿件文件，需与当前 `.lyx` 放在同一目录（不随 TDS 全局安装）；如果未做 TDS 全局安装，将 `.lyx` 移到其他文件夹时，也请把同目录的 15 个 `acadpaper*.sty` 文件一并复制过去。
 
@@ -77,7 +77,7 @@
    - 点击菜单 **`工具 → 重新配置`（Tools → Reconfigure）**，待弹窗提示完成后**完全退出并重新启动 LyX**。
 3. **在文档中启用模块**：
    - 打开 `.lyx` 文档，进入 **`文档 → 设置 → 模块`（Document → Settings → Modules）**，在可用列表中选中 **`Acadpaper Enhanced Components`**，点击 **`添加`（Add）** 并 **`确定`**。
-   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。在 `acadpaper-lyx-xelatex-v1.1.0.zip` 独立压缩包中，`paper_enhanced_xelatex.lyx` 已直接位于压缩包根目录（与 `refs.bib` 和全部 15 个 `.sty` 在同一目录）；装好 `optional-module/acadpaper.module` 并重新配置后，直接在该目录打开并导出即可，无需移动文件（不要将其移入 `optional-module/` 子目录）。
+   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。在 `acadpaper-lyx-xelatex-v1.1.1.zip` 独立压缩包中，`paper_enhanced_xelatex.lyx` 已直接位于压缩包根目录（与 `refs.bib` 和全部 15 个 `.sty` 在同一目录）；装好 `optional-module/acadpaper.module` 并重新配置后，直接在该目录打开并导出即可，无需移动文件（不要将其移入 `optional-module/` 子目录）。
 
 ---
 

@@ -82,16 +82,16 @@
 
 | 使用方式 | 推荐下载 | 适用平台与用法 |
 |---|---|---|
-| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.0.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex`（或 `paper_minimal_cover.tex`）编译，根目录附 `START_HERE.md`，无需安装宏包 |
-| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.1.0.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
-| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.0.zip` | Windows / macOS / Linux；根目录同时包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx` 与 `refs.bib`，基础模板解压后即可直接导出 |
-| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.0.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
-| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.1.0.zip` | 按标准 TeX 目录结构（TDS）解压到个人宏包目录 `TEXMFHOME`（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径；若该文件夹尚不存在，请手动新建），保留 `tex/latex/acadpaper/` 后运行 `mktexlsr`；内附 `START_HERE.md` 与 `doc/latex/acadpaper/lyx/acadpaper.module`（不含起步 `.tex`/`.lyx` 模板） |
+| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.1.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex`（或 `paper_minimal_cover.tex`）编译，根目录附 `START_HERE.md`，无需安装宏包 |
+| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.1.1.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
+| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.1.zip` | Windows / macOS / Linux；根目录同时包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx` 与 `refs.bib`，基础模板解压后即可直接导出 |
+| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.1.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
+| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.1.1.zip` | 按标准 TeX 目录结构（TDS）解压到个人宏包目录 `TEXMFHOME`（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径；若该文件夹尚不存在，请手动新建），保留 `tex/latex/acadpaper/` 后运行 `mktexlsr`；内附 `START_HERE.md` 与 `doc/latex/acadpaper/lyx/acadpaper.module`（不含起步 `.tex`/`.lyx` 模板） |
 
 > 提示：前四份独立模板包将 15 个 `acadpaper*.sty` 文件与模板放在同一目录；如果日后把 `.tex` 移到其他文件夹，请将这 15 个 `.sty` 文件一并复制过去，或改用 TDS 全局安装。
 
 ### 1.3 Overleaf 三步使用方法
-1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.1.0.zip`。
+1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.1.1.zip`。
 2. 点击左上角 **Menu**，将 **Compiler** 切换为 **`XeLaTeX`**（不要使用 pdfLaTeX）。
 3. 点击 **Recompile** 即可生成 PDF。Overleaf 内置 `latexmk` 会自动调用 Biber 处理国标 `biblatex` 参考文献；若云端未预装饮水字体，`cjkfont=auto` 会发出提示警告并自动改用内置开源 Fandol 字体，不影响正常编译。
 

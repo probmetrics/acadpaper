@@ -35,5 +35,5 @@
   `python scripts/build_release.py --dist dist/<run-id> --verify`
 
 ## 5. Current Status & Next Steps (2026-12-30)
-- **Published**: tag `v1.0.0` (`edbb4cd`, never move/rewrite); `v1.1.0` revision (blind metadata/bookmark/fail-closed fixes, single-source `1.1.0`, unified pure-black `#000000` body & Songti/KaiTi hierarchy across all 6 layouts, Basel Dusk-Indigo `swiss` redesign, real TikZ figures, `gb7714-2015ay` gallery refresh, synced local `TEXMFHOME` & LyX 2.3/2.4) passed all verification suites (`57/57` audit, `47/47` M2, `21/21` isolated 5-archive release, `95/95` public hygiene).
-- **Next**: await explicit user instruction before pushing `main` or creating/publishing the `v1.1.0` GitHub tag/release.
+- **Published**: tag `v1.0.0` (`edbb4cd`, never move/rewrite); tag `v1.1.0` (`df80939`, never move/rewrite, remote CI green); maintenance release `v1.1.1` (plain-Chinese documentation rewrite, code-to-docs parity & onboarding fixes, per-bundle `INSTALL_MODULE.md` / `START_HERE.md` fixes, gallery header parity refresh, single-source version `1.1.1` across 15 `.sty` files and 5 release zips, synced local `TEXMFHOME` & LyX 2.3/2.4).
+- **Next**: continue normal maintenance on `main` as requested; never move or rewrite published tags (`v1.0.0`, `v1.1.0`, `v1.1.1`).

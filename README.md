@@ -19,15 +19,15 @@
 
 | 使用环境 | 推荐下载压缩包（解压后可直接编译，无需安装宏包） | 适用平台与仓库源模板 |
 |---|---|---|
-| 纯 LaTeX + XeLaTeX（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.0.zip` | Windows / macOS / Linux / **Overleaf** · [`paper_xelatex.tex`](templates/latex/paper_xelatex.tex)（另含 [`paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex)） |
-| 纯 LaTeX + pdfLaTeX | `acadpaper-latex-pdflatex-v1.1.0.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）· [`paper_pdflatex.tex`](templates/latex/paper_pdflatex.tex) |
-| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.0.zip` | Windows / macOS / Linux · 根目录同时包含 [`paper_xelatex.lyx`](templates/lyx/paper_xelatex.lyx)、[`paper_enhanced_xelatex.lyx`](templates/lyx/paper_enhanced_xelatex.lyx) 与 `refs.bib` |
-| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.0.zip` | **仅限 Windows 本机** · [`paper_pdflatex.lyx`](templates/lyx/paper_pdflatex.lyx) |
-| 多篇论文长期复用（全局 TDS 安装） | `acadpaper-tds-v1.1.0.zip` | 按标准 TeX 目录结构（TDS）解压至个人宏包目录 `TEXMFHOME`（保留 `tex/latex/acadpaper/`；内附 `doc/latex/acadpaper/lyx/acadpaper.module`） |
+| 纯 LaTeX + XeLaTeX（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.1.zip` | Windows / macOS / Linux / **Overleaf** · [`paper_xelatex.tex`](templates/latex/paper_xelatex.tex)（另含 [`paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex)） |
+| 纯 LaTeX + pdfLaTeX | `acadpaper-latex-pdflatex-v1.1.1.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）· [`paper_pdflatex.tex`](templates/latex/paper_pdflatex.tex) |
+| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.1.zip` | Windows / macOS / Linux · 根目录同时包含 [`paper_xelatex.lyx`](templates/lyx/paper_xelatex.lyx)、[`paper_enhanced_xelatex.lyx`](templates/lyx/paper_enhanced_xelatex.lyx) 与 `refs.bib` |
+| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.1.zip` | **仅限 Windows 本机** · [`paper_pdflatex.lyx`](templates/lyx/paper_pdflatex.lyx) |
+| 多篇论文长期复用（全局 TDS 安装） | `acadpaper-tds-v1.1.1.zip` | 按标准 TeX 目录结构（TDS）解压至个人宏包目录 `TEXMFHOME`（保留 `tex/latex/acadpaper/`；内附 `doc/latex/acadpaper/lyx/acadpaper.module`） |
 
-> 提示：前四份独立模板包把 15 个 `acadpaper*.sty` 文件与模板放在同一目录；如果日后将 `.tex` 或 `.lyx` 移到其他文件夹，请把这 15 个 `.sty` 文件一并复制过去，或改用 `acadpaper-tds-v1.1.0.zip` 一次安装到全局目录。
+> 提示：前四份独立模板包把 15 个 `acadpaper*.sty` 文件与模板放在同一目录；如果日后将 `.tex` 或 `.lyx` 移到其他文件夹，请把这 15 个 `.sty` 文件一并复制过去，或改用 `acadpaper-tds-v1.1.1.zip` 一次安装到全局目录。
 
-**Overleaf 三步使用方法**：上传 `acadpaper-latex-xelatex-v1.1.0.zip` 新建项目 → 点击左上角 **Menu** 将 **Compiler** 改为 **`XeLaTeX`** → 点击 **Recompile**（Overleaf 会自动运行 Biber 处理参考文献）。官方饮水字体随 TeX Live 2026 提供；在 TeX Live 2022–2025 或 Overleaf 上，默认 `cjkfont=auto` 会发出提示警告并自动改用开源 Fandol 字体（Windows 下的 pdfLaTeX 自动改用中易字体），可正常生成 PDF。
+**Overleaf 三步使用方法**：上传 `acadpaper-latex-xelatex-v1.1.1.zip` 新建项目 → 点击左上角 **Menu** 将 **Compiler** 改为 **`XeLaTeX`** → 点击 **Recompile**（Overleaf 会自动运行 Biber 处理参考文献）。官方饮水字体随 TeX Live 2026 提供；在 TeX Live 2022–2025 或 Overleaf 上，默认 `cjkfont=auto` 会发出提示警告并自动改用开源 Fandol 字体（Windows 下的 pdfLaTeX 自动改用中易字体），可正常生成 PDF。
 
 **本机编译命令**（基础模板默认使用国标 `biblatex` 与 `gb7714-2015ay` 文献样式，完整说明见 [LaTeX 使用指南第 1 节](docs/user-guide.md#1-环境要求安装方式overleaf-与编译命令)）：
 ```bash
@@ -130,17 +130,17 @@ xelatex paper_xelatex.tex
 
 | 操作系统与发行版 | 编译引擎与编辑工具 | 字体配置 | 验证状态 | 说明 |
 |---|---|---|---|---|
-| Windows 11 + TeX Live 2024（LaTeX2e 2023-11-01p1，CTeX 2.5.10） | XeLaTeX（`ctexart`） | 直接加载 6 个饮水字体文件 | **本机已实测通过（`v1.1.0`）** | 全部 11 种版式组合、57 项回归测试（含双盲元数据与书签清理、章节标题与图表标题内命令安全展开、表格字号与纯黑正文检查）、扩展西文与数学字体、5 种通讯作者符号、21 条圈码脚注，以及 5 份发行压缩包的独立解压编译测试全部通过。 |
+| Windows 11 + TeX Live 2024（LaTeX2e 2023-11-01p1，CTeX 2.5.10） | XeLaTeX（`ctexart`） | 直接加载 6 个饮水字体文件 | **本机已实测通过（`v1.1.1`）** | 全部 11 种版式组合、57 项回归测试（含双盲元数据与书签清理、章节标题与图表标题内命令安全展开、表格字号与纯黑正文检查）、扩展西文与数学字体、5 种通讯作者符号、21 条圈码脚注，以及 5 份发行压缩包的独立解压编译测试全部通过。 |
 | Windows 11 + TeX Live 2024 | XeLaTeX（`ctexart`） | Fandol（`cjkfont=fandol`） | **编译与 PDF 文本提取通过（Poppler 缺编码包）** | 编译正常，PDF 文本提取经 PyMuPDF 验证完整（本机 Windows 版 Poppler 缺少 `Adobe-GB1` 编码包）。 |
-| Windows 11 + TeX Live 2024 | pdfLaTeX（`ctexart`） | 本机自配饮水字库适配 / `windows` | **本机已实测通过（`v1.1.0`）** | 本机适配提供真实粗宋体；TeX Live 自带的 `zhmetrics` 与 `windows` 字体集将粗宋体映射为黑体（需要真实粗宋体时建议使用 XeLaTeX）。 |
+| Windows 11 + TeX Live 2024 | pdfLaTeX（`ctexart`） | 本机自配饮水字库适配 / `windows` | **本机已实测通过（`v1.1.1`）** | 本机适配提供真实粗宋体；TeX Live 自带的 `zhmetrics` 与 `windows` 字体集将粗宋体映射为黑体（需要真实粗宋体时建议使用 XeLaTeX）。 |
 | Windows 11 + TeX Live 2024 | pdfLaTeX（`ctexart`） | `cjkfont=fandol` | **按预期报错拒绝** | pdfLaTeX 直接生成 PDF 不支持 Fandol，宏包输出明确报错与替代建议。 |
-| Windows 11 + LyX 2.4.4 | XeLaTeX（`PDF (XeTeX)`）与 pdfLaTeX（`PDF (pdflatex)`） | 同上 | **本机已实测通过（`v1.1.0`）** | 全部 11 种版式 × 双引擎（22 份导出，切换版式未改动任何正文内容）、压缩包根目录直接编译增强模板及全部 10 项组件（含 `Acad Blind Redact` 书签保护）全部通过。 |
-| Windows 11 + LyX 2.3.5.2 | XeLaTeX（`PDF (XeTeX)`）与 pdfLaTeX（`PDF (pdflatex)`） | 同上 | **本机已实测通过（`v1.1.0`）** | 在独立新建的用户目录中实测独立发行包、增强模块、另存重新导出与双盲书签保护，均无警告通过。 |
+| Windows 11 + LyX 2.4.4 | XeLaTeX（`PDF (XeTeX)`）与 pdfLaTeX（`PDF (pdflatex)`） | 同上 | **本机已实测通过（`v1.1.1`）** | 全部 11 种版式 × 双引擎（22 份导出，切换版式未改动任何正文内容）、压缩包根目录直接编译增强模板及全部 10 项组件（含 `Acad Blind Redact` 书签保护）全部通过。 |
+| Windows 11 + LyX 2.3.5.2 | XeLaTeX（`PDF (XeTeX)`）与 pdfLaTeX（`PDF (pdflatex)`） | 同上 | **本机已实测通过（`v1.1.1`）** | 在独立新建的用户目录中实测独立发行包、增强模块、另存重新导出与双盲书签保护，均无警告通过。 |
 | Windows 11 + TeX Live 2024（本机授权字体） | XeLaTeX 与 pdfLaTeX | 饮水 / `songhei` / `adobe`（XeLaTeX）+ `MinionPro`（+ `MyriadPro`） | **本机已实测通过** | 确认未发生默认字体替代，且 `cjkfont=songhei` 与 `windows` 在两种引擎下均不使用合成伪粗体；任何商业字体文件均不随仓库或压缩包分发。 |
-| Ubuntu Linux / Windows Server + TeX Live 2026（GitHub Actions CI） | XeLaTeX / pdfLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **`v1.1.0` 已通过** | 远端 CI 已在 Ubuntu 与 Windows Server 的 TeX Live 2026 环境中完成仓库检查、全部 11 种版式组合、起步模板及双盲元数据与书签自动检查，全部通过。 |
+| Ubuntu Linux / Windows Server + TeX Live 2026（GitHub Actions CI） | XeLaTeX / pdfLaTeX（`ctexart`） | 官方 `yinshui`（`cjkfont=yinshui` / `auto`） | **`v1.1.0` 已通过 / `v1.1.1` 随推送自动验证** | 远端 CI 已在 Ubuntu 与 Windows Server 的 TeX Live 2026 环境中验证仓库检查、全部 11 种版式组合、起步模板及双盲元数据与书签自动检查；`v1.1.1` 保持宏包排版逻辑不变，仅更新版本号、文档与发行包说明。 |
 | macOS / Overleaf | 任意 | 任意 | **未实测** | 尚未在 macOS 本机与 Overleaf 平台做完整编译测试。 |
 | 读者独立盲测与实体纸张打印 | — | — | **未实测** | 当前视觉检查基于本机高分辨率屏幕查看与 `palette=mono` 纯灰度渲染，尚未请未参与开发的读者通读审验，也未做实体纸张打印核对。 |
-| 纯英文 `article` 模式（`lang=en`） | 任意 | — | **后续版本规划** | `v1.1.0` 仍明确报错拒绝 `lang=en` 及非 `ctexart` 文档类。 |
+| 纯英文 `article` 模式（`lang=en`） | 任意 | — | **后续版本规划** | `v1.1.x` 仍明确报错拒绝 `lang=en` 及非 `ctexart` 文档类。 |
 
 ---
 

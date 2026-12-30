@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tier 1 fast audit regression suite for acadpaper v1.1.0.
+"""Tier 1 fast audit regression suite for acadpaper v1.1.x.
 
 Directly verifies every confirmed P0/P1 implementation defect (A1-A3, U1-U2, T1-T7)
 with paired negative counterexamples and positive controls across XeLaTeX & pdfLaTeX.
@@ -172,7 +172,11 @@ def check_u1_version(run_dir: Path) -> dict[str, Any]:
         m = re.search(r"\\ProvidesPackage\{[^}]+\}\[\d{4}/\d{2}/\d{2}\s+v([^\s\]]+)", sf.read_text(encoding="utf-8"))
         vers[sf.name] = m.group(1) if m else "MISSING"
     entry_ver = vers.get("acadpaper.sty", "MISSING")
-    all_match = (len(sty_files) == 15) and (entry_ver == "1.1.0") and all(v == entry_ver for v in vers.values())
+    entry_src = (STY_DIR / "acadpaper.sty").read_text(encoding="utf-8")
+    m_cmd = re.search(r"\\newcommand\{\\acad@version\}\{([^}]+)\}", entry_src)
+    cmd_ver = m_cmd.group(1) if m_cmd else "MISSING"
+    semver_ok = bool(re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", entry_ver))
+    all_match = (len(sty_files) == 15) and semver_ok and (cmd_ver == entry_ver) and all(v == entry_ver for v in vers.values())
     tex = (
         "\\documentclass[11pt,UTF8,fontset=none]{ctexart}\n"
         "\\usepackage[bib=none]{acadpaper}\n"
@@ -755,7 +759,7 @@ def check_u5_empirical_and_cover(run_dir: Path) -> list[dict[str, Any]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Tier 1 fast audit regression suite (v1.1.0).")
+    parser = argparse.ArgumentParser(description="Tier 1 fast audit regression suite (v1.1.x).")
     parser.add_argument("--run-id", default=dt.datetime.now().strftime("audit_reg_%Y%m%d_%H%M%S"))
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args(argv)

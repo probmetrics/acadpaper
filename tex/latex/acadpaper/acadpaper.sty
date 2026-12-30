@@ -3,8 +3,8 @@
 %% Copyright (c) 2026 acadpaper contributors (MIT License)
 %% ============================================================================
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{acadpaper}[2026/12/29 v1.1.0 Academic Paper Package for Economics, Management & Social Sciences]
-\newcommand{\acad@version}{1.1.0}
+\ProvidesPackage{acadpaper}[2026/12/30 v1.1.1 Academic Paper Package for Economics, Management & Social Sciences]
+\newcommand{\acad@version}{1.1.1}
 
 \RequirePackage{iftex}
 \RequirePackage{etoolbox}
@@ -168,7 +168,7 @@
   \fi
 }
 
-% Raw options with v1.1.0 defaults
+% Raw options with v1.1+ defaults
 \edef\acad@opt@lang{\acad@getraw{lang}{zh}}
 \acad@checkenum{lang}{\acad@opt@lang}{zh,en}
 \ifdefstring{\acad@opt@lang}{en}{%
