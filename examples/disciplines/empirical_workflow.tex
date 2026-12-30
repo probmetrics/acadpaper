@@ -7,25 +7,25 @@
 \usepackage{subcaption}
 
 \acadsetup{
-  shorttitle  = {经管社科实证论文全链路排版示范},
-  subtitle    = {双盲评审、外置多面板回归表、窄表齐边与横排宽表},
+  shorttitle  = {经管与社科实证论文排版示范},
+  subtitle    = {双盲评审、外部回归表导入、窄表表注与横向宽表},
   affiliation = {示例经济与管理学院},
-  authornote  = {本示例演示 acadpaper v1.1.0 面向经管与社科实证研究的排版工作流（兼容 Stata esttab / R modelsummary 外部回归表片段与 AcadPub Suite 姊妹包 acadfig-stata 图形）；导言区设为 anonymous=true 可隐藏模板管理的身份信息，送审前仍需核对 PDF 正文、书签与属性。},
-  keywords    = {实证回归表；多面板；双盲评审；横排宽表；AcadPub Suite},
+  authornote  = {本示例演示 acadpaper v1.1.0 适用于经管与社科实证论文的排版流程（兼容 Stata esttab、R modelsummary 外部回归表片段与 AcadPub Suite 配套工具 acadfig-stata 图形）；导言区设为 anonymous=true 可隐藏模板管理的身份信息，送审前仍需核对 PDF 正文、书签与文档属性。},
+  keywords    = {实证回归表；多面板；双盲评审；横向宽表；AcadPub Suite},
   jel         = {C14, C88, H50}
 }
 
 \begin{document}
-\title{经管与社科实证论文的全链路排版示范：\\从外置回归表与出版级图形到双盲投稿}
+\title{经管与社科实证论文排版示范：\\外部回归表、多面板实证图与双盲投稿}
 \author{示例作者甲\thanks{通讯作者。}\and 示例作者乙}
 \date{2026年12月}
 \maketitle
 
 \begin{abstract}
-本示例演示 \texttt{acadpaper} 面向经济学、管理学与社会科学实证稿件的核心组件：双盲评审切换（含 PDF 受管元数据清理、书签安全替换与正文 \verb|\acadblind|）、外部回归表片段直接导入（\verb|\input| 衔接 \texttt{esttab} / \texttt{modelsummary} 与 \texttt{siunitx} 小数点/显著性星号对齐及 \verb|\acadpanel| 多面板行）、窄表同宽自动齐边表注（\texttt{acadtablebox}）、皮肤联动双语图表题与多面板子图（亦支持直接嵌入 \texttt{acadfig-stata} 导出的矢量 PDF/高分 PNG 图形）、克制要点框（\texttt{acadcallout}）、横排稳健性宽表（\texttt{acadlandscape}）以及支持盲审自动隐藏的文末标准声明（\texttt{acadstatement}）。
+本示例演示 \texttt{acadpaper} 适用于经济学、管理学与社会科学实证稿件的常用组件：双盲评审切换（含宏包写入的 PDF 文档属性清理、书签安全替换与正文 \verb|\acadblind|）、外部回归表片段直接导入（\verb|\input| 衔接 \texttt{esttab} 与 \texttt{modelsummary}，配合 \texttt{siunitx} 小数点与星号对齐及 \verb|\acadpanel| 多面板行）、与窄表同宽的表注（\texttt{acadtablebox}）、随版式联动的双语图表标题与多面板子图（支持直接嵌入 \texttt{acadfig-stata} 导出的矢量 PDF 或高分辨率 PNG 图形）、要点框（\texttt{acadcallout}）、横向稳健性宽表（\texttt{acadlandscape}），以及可随双盲模式自动隐藏的文末声明（\texttt{acadstatement}）。
 \end{abstract}
 
-\section{基准回归与外置实证表导入}
+\section{基准回归与外部实证表导入}
 在延续\acadblind[【匿名文献，2025】]{作者前期方法研究（2025）}的基础上，本节通过 \texttt{\string\input} 直接导入实证统计脚本（如 Stata \texttt{esttab} 或 R \texttt{modelsummary}）生成的外部三线回归表片段（\path{../tables/empirical_reg_sample.tex}），避免手工抄录误差。\acadref{表}{tab:emp_main} 展示分面板估计结果。
 
 \begin{table}[!htbp]
@@ -46,11 +46,11 @@
 \end{acadcallout}
 
 \section{窄表同宽表注与多面板实证图}
-当描述性统计表列数较少时，使用 \texttt{acadtablebox} 可将表注宽度自动锁定为表身实际宽度（见\acadref{表}{tab:emp_narrow}）；\acadref{图}{fig:emp_sub} 基于\acadref{表}{tab:emp_main}的合成回归估计值以双面板子图呈现各组点估计与近似区间，演示 \texttt{subcaption} 与 \verb|\acadbien| 的皮肤协同（实际写作时也可直接替换为 \texttt{acadfig-stata} 导出的矢量 PDF/高分 PNG 图）。
+当描述性统计表列数较少时，使用 \texttt{acadtablebox} 可使表注自动与表格实际宽度对齐（见\acadref{表}{tab:emp_narrow}）；\acadref{图}{fig:emp_sub} 基于\acadref{表}{tab:emp_main}的合成回归估计值以双面板子图呈现各组点估计与近似区间，演示 \texttt{subcaption} 与 \verb|\acadbien| 的配合效果（实际写作时也可直接替换为 \texttt{acadfig-stata} 导出的矢量 PDF 或高分辨率 PNG 图）。
 
 \begin{table}[!htbp]
   \centering
-  \caption{核心变量描述性统计（窄表齐边表注）}
+  \caption{核心变量描述性统计（窄表同宽表注）}
   \acadbien{Summary Statistics of Core Variables}
   \label{tab:emp_narrow}
   \begin{acadtablebox}
@@ -63,7 +63,7 @@
       协变量 $X_{i1}$   & 0.498 & 0.289 \\
       \bottomrule
     \end{tabular}
-    \acadtablenote{数据来源：匿名合成模拟面板（$N = 6{,}000$）。表注宽度自动锁定为上方三线表实际宽度。}
+    \acadtablenote{数据来源：匿名合成模拟面板（$N = 6{,}000$）。表注宽度自动与上方三线表实际宽度对齐。}
   \end{acadtablebox}
 \end{table}
 
@@ -174,15 +174,15 @@
 \end{table}
 \end{acadlandscape}
 
-\section{结论与合规声明}
-本文展示了经济学、管理学与社会科学实证论文在单入口宏包下的端到端可复现排版流程。
+\section{结论与文末声明}
+本文展示了经济学、管理学与社会科学实证论文在单入口宏包下的完整排版流程。
 
 \begin{acadstatement}[blindhide]{致谢与资助声明}
 感谢匿名评审人与讨论会学者的宝贵建议。本项研究获匿名合成基金项目支持。
 \end{acadstatement}
 
 \begin{acadstatement}{数据与代码可获取性}
-本示例采用合成数值，随开源仓库提供排版源码与外置回归表片段（\texttt{examples/tables/empirical\_reg\_sample.tex}）。
+本示例采用合成数值，随开源仓库提供排版源码与外部回归表片段（\texttt{examples/tables/empirical\_reg\_sample.tex}）。
 \end{acadstatement}
 
 \begin{acadstatement}{利益冲突声明}
@@ -193,8 +193,8 @@
   \item Smith, A., and M. Rivera (2021), Reproducible Decision Rules under Resource Constraints, \textit{Journal of Applied Quantitative Methods}, 48(3), 215--248.
 \end{acadbiblist}
 
-\begin{acadenabstract}[JEL Classification]{End-to-End Empirical Workflow for Economics, Management, and Social Sciences}{Empirical Tables; Double-Blind Review; Landscape Tables; Reproducible Workflow}{C14, C88, H50}
-This end-to-end empirical example demonstrates double-blind submission toggles, externally imported multi-panel regression tables with decimal alignment, width-locked narrow table notes, skin-aligned bilingual captions and multi-panel figures, restrained callout boxes, landscape robustness tables with upright page numbers, and compliance back-matter statements.
+\begin{acadenabstract}[JEL Classification]{Empirical Paper Workflow for Economics, Management, and Social Sciences}{Empirical Tables; Double-Blind Review; Landscape Tables; Reproducible Workflow}{C14, C88, H50}
+This empirical example demonstrates double-blind submission toggles, externally imported multi-panel regression tables with decimal alignment, width-matched narrow table notes, layout-coordinated bilingual captions and multi-panel figures, callout boxes, landscape robustness tables with upright page numbers, and back-matter statements.
 \end{acadenabstract}
 
 \acadappendix

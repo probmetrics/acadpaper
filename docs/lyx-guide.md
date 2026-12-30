@@ -1,11 +1,13 @@
 # LyX 使用指南
 
+[首页](../README.md) · [LaTeX 使用指南](user-guide.md) · [版式与参数说明](layouts.md) · [字体配置说明](fonts.md)
+
 `acadpaper` 同时兼容 **LyX 2.3 与 LyX 2.4**，提供两种使用方式：
 
 1. **免装模块的基础模板（推荐初次使用）**：解压对应压缩包后双击 `.lyx` 文件即可导出 PDF。无需安装任何 LyX 模块，文中也不含原始 TeX 代码框（ERT，即 Evil Red Text），即可完成绝大多数常规学术论文内容（标题、摘要、三级标题、公式、原生定理、三线表、引文与附录）。
 2. **可选增强模块（`acadpaper.module`）**：一次安装后，即可在 LyX 界面中通过菜单插入 **10 项投稿与实证组件**。具体涵盖算法框、结构化英文摘要、表注与图注、浅底表头表格环境与双语图表标题，以及双盲行内匿名替换、适用于 LyX 2.3/2.4 的横向宽表页面、文末声明和要点框。
 
-> **跨版本实测说明**：全部基础模板与可选增强模块（`acadpaper.module`）的导出与另存后重新导出，都在 **Windows 11 + LyX 2.4.4** 与 **Windows 11 + LyX 2.3.5.2** 隔离环境中通过，未产生警告。
+> **跨版本实测说明**：全部基础模板与可选增强模块（`acadpaper.module`）的导出与另存后重新导出，都在 **Windows 11 + LyX 2.4.4** 与 **Windows 11 + LyX 2.3.5.2** 独立新建的用户目录中测试通过，未产生警告。
 
 ---
 
@@ -23,18 +25,18 @@
 
 ## 1. 基础模板：免装模块快速上手
 
-下载并解压对应压缩包即可打开使用（仓库源文件路径如下）：
+请前往 **[GitHub Releases 页面](https://github.com/probmetrics/acadpaper/releases/latest)** 下载对应压缩包并解压（不要点击仓库主页的 `Code → Download ZIP`），仓库源文件路径如下：
 
-- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.1.0.zip`，含包根 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx`、`refs.bib` 与全部 15 个 `.sty`，默认导出 `PDF (XeTeX)`）
+- **XeLaTeX（全平台首选）**：[`templates/lyx/paper_xelatex.lyx`](../templates/lyx/paper_xelatex.lyx)（压缩包 `acadpaper-lyx-xelatex-v1.1.0.zip`，根目录包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx`、`refs.bib` 与全部 15 个 `.sty` 文件，默认导出 `PDF (XeTeX)`）
 - **pdfLaTeX（仅限 Windows 本机）**：[`templates/lyx/paper_pdflatex.lyx`](../templates/lyx/paper_pdflatex.lyx)（压缩包 `acadpaper-lyx-pdflatex-v1.1.0.zip`，默认导出 `PDF (pdflatex)`；macOS 与 Linux 请选 XeLaTeX 版）
 
-> **LyX 2.3 / 2.4 文件格式兼容说明**：基础模板统一以 `\lyxformat 544` 发布，LyX 2.3 与 2.4 均可直接打开。若在 LyX 2.4 中直接保存，文件会升级为 `\lyxformat 620`；需要发回给 LyX 2.3 合作者编辑时，点击 **`文件 → 导出 → LyX 2.3.x`** 即可。另外，项目文献库 `refs.bib` 属于单篇稿件文件，需与当前 `.lyx` 放在同一目录，不随 TDS 全局安装。
+> **文件格式与目录提示**：基础模板统一以 LyX 2.3 的文件格式版本号 `\lyxformat 544` 发布，LyX 2.3 与 2.4 均可直接打开。在 LyX 2.4 中直接保存后，文件格式会升级为 `\lyxformat 620`；需要发回给 LyX 2.3 合作者编辑时，点击 **`文件 → 导出 → LyX 2.3.x`** 即可。另外，参考文献库 `refs.bib` 属于单篇稿件文件，需与当前 `.lyx` 放在同一目录（不随 TDS 全局安装）；如果未做 TDS 全局安装，将 `.lyx` 移到其他文件夹时，也请把同目录的 15 个 `acadpaper*.sty` 文件一并复制过去。
 
 ### 1.1 切换十一种版式组合与论文元数据（无需改动正文）
 打开 LyX 菜单 **`文档 → 设置 → LaTeX 导言区`（Document → Settings → LaTeX Preamble）**，只需修改 `layout=...`、`ornament=...` 或 `\acadsetup{...}` 中的字段：
 
 ```latex
-% 示例：切换为瑞士风格修饰版（开启双盲审稿加 anonymous=true；传统宋黑楷改 cjkfont=songhei；单独切传统楷体加 kaifont=kaiti；本机 Adobe 中文字体改 cjkfont=adobe）
+% 示例：切换为瑞士风格修饰版（开启双盲审稿加 anonymous=true；传统“宋体+黑体+楷体”改 cjkfont=songhei；单独改用传统楷体加 kaifont=kaiti；本机 Adobe 中文字体改 cjkfont=adobe）
 \usepackage[lyx,layout=swiss,ornament=refined,cjkfont=auto,font=libertinus]{acadpaper}
 
 \acadsetup{
@@ -51,12 +53,12 @@
 
 正文中的标题、作者与脚注、摘要、三级标题、公式、原生定理、白底三线表、参考文献及菜单 **`文档 → 开始附录`（Document → Start Appendix Here）** 均无需修改。
 
-### 1.2 基础模板预设约定（新建空白文档时请照此核对）
+### 1.2 基础模板的关键设置（新建空白文档时请照此核对）
 - **文档类与字体设置**：文档类选 `ctex-article`，自定义类选项填 `UTF8,fontset=none`，基本字号 `11pt`，纸张 `A4`，行距保持 **`单一（Single）`**（正文行距由 `acadpaper` 统一设置，不要在 LyX 内改选 1.5 倍行距）。在 **`文档 → 设置 → 字体`** 中，XeLaTeX 需勾选 **`使用非 TeX 字体`（Use non-TeX fonts）** 并将默认输出格式设为 `PDF (XeTeX)`；pdfLaTeX 保持**取消勾选**并设为 `PDF (pdflatex)`。
 - **数学选项（避免宏包冲突）**：在 **`文档 → 设置 → 数学选项`（Math Options）** 中，将 **`amsmath`、`amssymb`、`mathtools`、`esint`** 四项均设为 **`不加载`（Do not load）**，统一交由 `acadpaper` 按顺序加载。这样可以避免 LyX 提前加载 `amssymb` 或 `esint`，导致与 `unicode-math`、`newtxmath` 发生符号重定义冲突。
 - **语言与引号设置**：保持全文语言为 **`简体中文`**，不要在正文中通过“文字样式 → 语言”把英文词句局部切换为 `English`。局部切换语言会触发 LyX 自动加载 `babel` 或 `polyglossia`，干扰中英文间距和中文标题名称；英文词句直接在中文语言下输入即可。引号样式在模板中已预设为中文弯引号（`cjk`）。
 - **页边距与 PDF 属性**：在 **`页边距`（Page Margins）** 中**保持勾选 `默认边距`（Default Margins）**，使 LyX 不额外输出 `\usepackage{geometry}`；在 **`PDF 属性`（PDF Properties）** 中取消勾选 **`使用 Hyperref 支持`（Use Hyperref Support）**，交由 `acadpaper` 在文献宏包之后统一加载以避免选项冲突。
-- **定理与假说模块**：基础模板启用内置 **`AMS 定理（按类型编号）`** 与 **`AMS 扩展定理（按类型编号）`**（也兼容共享编号或按节编号版本），15 种定理类环境及证明（共 16 项，含 `公理`、`条件`、`猜想`、`断言`、`事实`、`记号`、`问题` 等）都已中文化并适配当前版式。遵循 `ctexart` 与 `amsthm` 习惯，假设、定理、命题、引理、推论、公理、猜想与事实的正文默认排印**楷体**（可用 `thmfont=song` 改为宋体，或用 `kaifont=kaiti` 单独切换为传统中易楷体），**定义（`Definition`）、例、注记与证明（`Proof`）**保持正文宋体。此外，在 `lyx=true` 下 `acadpaper` 已内置 `hypothesis`（别名 `hyp`）假说环境，管理学与社会科学作者只需插入简短的 TeX 代码框（ERT）`\begin{hypothesis}...\end{hypothesis}`，无需手写 `\newtheorem`。
+- **定理与假说模块**：基础模板启用内置 **`AMS 定理（按类型编号）`** 与 **`AMS 扩展定理（按类型编号）`**（也兼容共享编号或按节编号版本），15 种定理类环境及证明（共 16 项，含 `公理`、`条件`、`猜想`、`断言`、`事实`、`记号`、`问题` 等）都已中文化并适配当前版式。遵循 `ctexart` 与 `amsthm` 习惯，**假设、定理、命题、引理、推论、公理、条件、猜想、断言与事实**的正文默认排印**楷体**（可用 `thmfont=song` 改为宋体，或用 `kaifont=kaiti` 单独切换为传统中易楷体），**定义（`Definition`）、例、注记、记号、问题与证明（`Proof`）**保持正文宋体。此外，在 `lyx=true` 下 `acadpaper` 已内置 `hypothesis`（别名 `hyp`）假说环境，管理学与社会科学作者只需点击 **`插入 → TeX 代码`**（快捷键 `Ctrl+L`）填入 `\begin{hypothesis}...\end{hypothesis}`，无需手写 `\newtheorem`。
 - **参考文献（预设国标作者—年份）**：基础模板已在 **`文档 → 设置 → 参考文献`** 中预设 **`Biblatex` + 样式 `gb7714-2015ay` + 处理器 `biber`**（选项 `maxcitenames=2,mincitenames=1`），中文两位作者自动排为“陈致远和周文博”，英文三位作者自动排为“Miller et al.”，且无 `[1]` 序号。若习惯使用 `Natbib` 或手动编写文献，可在同一菜单自由切换，同时不要在导言区手动写入与菜单设置冲突的 `bib=`。
 
 ---
@@ -68,14 +70,14 @@
 1. **找到 LyX 用户目录下的 `layouts/` 文件夹**：
    - 在 LyX 菜单点击 **`帮助 → 关于 LyX`（Help → About LyX）**，查看其中的 **`用户目录`（User directory）** 路径：
      - **Windows**：通常为 `C:\Users\<用户名>\AppData\Roaming\LyX2.4\layouts\`（LyX 2.3 为 `...\LyX2.3\layouts\`）
-     - **macOS**：通常为 `~/Library/Application Support/LyX-2.4/layouts/`
+     - **macOS**：通常为 `~/Library/Application Support/LyX-2.4/layouts/`（LyX 2.3 为 `LyX-2.3`）
      - **Linux**：通常为 `~/.lyx/layouts/`
    - 将 [`templates/lyx/modules/acadpaper.module`](../templates/lyx/modules/acadpaper.module)（LyX 发行压缩包的 `optional-module/` 目录内也附有该文件）复制到上述 `layouts/` 目录中。
 2. **重新配置并重启 LyX**：
    - 点击菜单 **`工具 → 重新配置`（Tools → Reconfigure）**，待弹窗提示完成后**完全退出并重新启动 LyX**。
 3. **在文档中启用模块**：
    - 打开 `.lyx` 文档，进入 **`文档 → 设置 → 模块`（Document → Settings → Modules）**，在可用列表中选中 **`Acadpaper Enhanced Components`**，点击 **`添加`（Add）** 并 **`确定`**。
-   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。在 `acadpaper-lyx-xelatex-v1.1.0.zip` 独立压缩包中，`paper_enhanced_xelatex.lyx` 已直接位于压缩包根目录（与 `refs.bib` 和全部 15 个 `.sty` 同级）；装好 `optional-module/acadpaper.module` 并重新配置后即可原地打开导出，无需移动文件（请勿将其移入 `optional-module/` 子目录）。
+   - 也可直接打开包含全部 10 项组件的示例模板 [`templates/lyx/paper_enhanced_xelatex.lyx`](../templates/lyx/paper_enhanced_xelatex.lyx) 对照查看。在 `acadpaper-lyx-xelatex-v1.1.0.zip` 独立压缩包中，`paper_enhanced_xelatex.lyx` 已直接位于压缩包根目录（与 `refs.bib` 和全部 15 个 `.sty` 在同一目录）；装好 `optional-module/acadpaper.module` 并重新配置后，直接在该目录打开并导出即可，无需移动文件（不要将其移入 `optional-module/` 子目录）。
 
 ---
 
@@ -126,7 +128,7 @@
    - 光标留在声明框内部，点击 **`插入 → Blind Flag`**，在红框内输入精确字样 **`blindhide`**（拼错会直接报错以防致谢泄露）。
    - 再插入第二个 `Acad Statement`（如 `数据与代码可获取性`），**不加** `Blind Flag`，使其在双盲审稿版本中正常显示。
 3. **审稿版与定稿版切换**：
-   - 打开 **`文档 → 设置 → LaTeX 导言区`**，在 `\usepackage[...]{acadpaper}` 中加上 `,anonymous=true`，导出即为双盲审稿 PDF（自动隐藏作者、单位、`\thanks`、`authornote`、受管 PDF 属性、行内及书签中的自引与 `blindhide` 声明；送审前仍建议通读 PDF 正文、书签与文档属性）。录用定稿时改为 `anonymous=false` 或删去该项即可。
+   - 打开 **`文档 → 设置 → LaTeX 导言区`**，在 `\usepackage[...]{acadpaper}` 中加上 `,anonymous=true`，导出即为双盲审稿 PDF（自动隐藏作者、单位、`\thanks`、`authornote`、宏包写入的 PDF 文档属性、行内及书签中的自引文字与 `blindhide` 声明；送审前仍建议通读 PDF 正文、书签与文档属性）。录用定稿时改为 `anonymous=false` 或删去该项即可。
 
 ---
 
@@ -161,9 +163,9 @@
 ```
 
 > **使用边界说明**：
-> - **不要用 `Acad Enhanced Table` 包裹普通表格**：`Acad Enhanced Table`（编辑区显示 `Acad Enhanced Table Scope`）**只用于包裹写了 `\acadrowhead`、`\acadmidrule` 与 `\acadbottomrule` 的修饰版浅底表头表格**（如 `examples/tables/empirical_reg_sample.tex`）。普通 LyX 原生三线表以及未写 `\acadrowhead` 的外部 `esttab`、`modelsummary` 表格，直接放入 `浮动体：表` 内即可，不要套用 `Acad Enhanced Table`。
+> - **不要用 `Acad Enhanced Table` 包裹普通表格**：`Acad Enhanced Table`（编辑区显示 `Acad Enhanced Table Scope`）**只用于包裹写了 `\acadrowhead`、`\acadmidrule` 与 `\acadbottomrule` 的修饰版浅底表头表格**（在仓库中位于 `examples/tables/empirical_reg_sample.tex`，在 LyX 发行压缩包中位于 `optional-module/empirical_reg_sample.tex`）。普通 LyX 原生三线表以及未写 `\acadrowhead` 的外部 `esttab`、`modelsummary` 表格，直接放入 `浮动体：表` 内即可，不要套用 `Acad Enhanced Table`。
 > - **无需 ERT 的范围与例外**：模块的 10 项组件中，有 9 项可在 LyX 中完全通过点选完成；浅底表头表格在通过外部 `.tex` 子文档（Input）导入时同样不需要 ERT。仅当作者需要在 LyX 界面内手工编写浅底表头表格时（因 LyX 原生 Booktabs 表格无法在 `\toprule` 之前插入 `\acadtablecolor`），才需将 `tabularx` 代码写入 `Acad Enhanced Table` 内的 ERT 框（可参照示例模板表 2）。
-> - **自动居中与深灰色注记**：所有表格（含窄表）与单幅插图均自动居中，且 `Acad Table Note` 与 `Acad Figure Note` 会自动按上方图表实际宽度对齐，不超出图表左右边界。注记默认采用深灰色 `#3D3D3D`；若期刊要求纯黑，可在导言区加 `\acadSetNoteColor{black}`；如需手动指定多图注记宽度，可在注记前加 `\acadnotewidth{0.9\linewidth}`。
+> - **图表对齐与深灰色注记**：表格（含窄表）与单幅插图的居中或左右对齐，由浮动体内部的段落对齐方式决定；`Acad Table Note` 与 `Acad Figure Note` 会自动测量上方图表的实际宽度与水平位置，并与图表左右边界对齐，不超出图表宽度。注记默认采用深灰色（`oxford` 与 `moss` 为 `#3D3D3D`，`minimal` 为 `#3B3B3B`，全局默认 `academy` 以及 `classic`、`swiss` 随色板使用配套深灰色）；若期刊要求纯黑，可在导言区加 `\acadSetNoteColor{black}`；如需手动指定多图注记宽度，可在注记前加 `\acadnotewidth{0.9\linewidth}`。
 
 ---
 
@@ -230,4 +232,4 @@ LyX 2.3 未内置独立的横向页面模块。`acadpaper.module` 的 **`Acad La
 | 导出 PDF 报 `Option clash for package geometry / hyperref` | 取消勾选了 `默认边距`，或勾选了 LyX 的超链接支持 | 在 `文档 → 设置 → 页边距` 中**保持勾选 `默认边距`**，在 `PDF 属性` 中取消勾选 `使用 Hyperref 支持` |
 | 导出时提示文献处理器错误或引文为空 | `Biblatex` 模板下未安装或未选用 `biber` | 在 `文档 → 设置 → 参考文献` 中确认“处理器”设为 **`biber`**（或改回 `Natbib` + `bibtex`），且导言区不要手动写入与菜单冲突的 `bib=` |
 | 外部 `esttab` 表格导入后 `S` 列或 `\sym` 报错 | 导言区未加载 `siunitx`、缺少 `\sym` 定义，或非数字单元格未加 `{...}` | 在导言区加入 `\usepackage{siunitx}` 与 `\providecommand{\sym}[1]{#1}`，并将 `S` 列中的表头与中文单元格用花括号括起 |
-| 本机已装正版 `MinionPro` 或 Adobe 中文字体，或想用传统宋黑楷 | 无需单独模板 | 直接在 `paper_xelatex.lyx` 导言区改 `cjkfont=songhei`（传统宋黑楷，双引擎通用）、`cjkfont=adobe`（XeLaTeX Adobe 宋黑楷仿）、`kaifont=kaiti`（仅切传统中易楷体）或 `font=minion` 即可（仓库与压缩包不含任何商业字体文件） |
+| 本机已装正版 `MinionPro` 或 Adobe 中文字体，或想使用传统“宋体+黑体+楷体” | 无需单独模板 | 直接在 `paper_xelatex.lyx` 导言区改写选项即可：`cjkfont=songhei`（传统“宋体+黑体+楷体”，XeLaTeX 与 pdfLaTeX 通用）、`cjkfont=adobe`（XeLaTeX 下的 Adobe 宋体、黑体、楷体与仿宋）、`kaifont=kaiti`（仅将楷体切换为传统中易楷体）或 `font=minion`（仓库与压缩包不含任何商业字体文件） |

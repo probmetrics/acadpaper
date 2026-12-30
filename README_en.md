@@ -7,7 +7,7 @@
 All package options are passed through a single preamble call. Within the same engine (XeLaTeX or pdfLaTeX) and editor (plain LaTeX or LyX 2.3/2.4), authors can switch among **6 layouts (11 valid variants)**, **10 sRGB palettes**, and **independent CJK, Latin, and math font settings** without editing body text, equations, tables, citations, or appendices.
 
 > [!NOTE]
-> **Version Defaults & Blind-Review Scope**: The published [`v1.0.0`](https://github.com/probmetrics/acadpaper/releases/tag/v1.0.0) tag defaulted to `layout=oxford`; starting with `v1.1.0`, the global default is `layout=academy` (`palette=cobalt`, dual links), `layout=swiss` is redesigned with a Basel dusk-indigo & smoked-plum dual-link system, and all 6 layouts share pure-black `#000000` body prose and a lighter Songti/KaiTi heading hierarchy. Setting `anonymous=true` suppresses template-managed author metadata, redacts `\acadblind` in both prose and PDF bookmarks, and scrubs managed PDF `/Info` metadata (even under `pdfusetitle` or late `\hypersetup`), but cannot inspect external figures, custom macros, or unredacted prose—always inspect the final PDF body, bookmarks, and document properties before submission.
+> **Version Defaults & Blind-Review Scope**: The published [`v1.0.0`](https://github.com/probmetrics/acadpaper/releases/tag/v1.0.0) tag defaulted to `layout=oxford`; starting with [`v1.1.0`](https://github.com/probmetrics/acadpaper/releases/latest), the global default is `layout=academy` (`palette=cobalt`, dual links), `layout=swiss` uses a deep slate-indigo and muted-plum dual-link palette, and all 6 layouts share pure-black `#000000` body prose and a lighter Songti/KaiTi heading hierarchy. Setting `anonymous=true` suppresses template-managed author metadata, redacts `\acadblind` in both prose and PDF bookmarks, and scrubs managed PDF `/Info` metadata (even under `pdfusetitle` or late `\hypersetup`), but cannot inspect external figures, custom macros, or unredacted prose—always inspect the final PDF body, bookmarks, and document properties before submission.
 
 ---
 
@@ -15,7 +15,7 @@ All package options are passed through a single preamble call. Within the same e
 
 ### 1. Starter Templates and Release Archives
 
-Each release archive includes a tailored `START_HERE.md` with exact file lists and build commands:
+Download the matching bundle from the **[GitHub Releases page](https://github.com/probmetrics/acadpaper/releases/latest)** *(do **not** use the repository's `Code → Download ZIP` button, which does not place the 15 `.sty` files alongside the starter templates)*. Each release archive includes a tailored `START_HERE.md` with exact file lists and build commands:
 
 | Editor | Engine | Standalone Archive *(unpack and compile)* | Platform Scope and Starter Template |
 |---|---|---|---|
@@ -30,7 +30,11 @@ Each release archive includes a tailored `START_HERE.md` with exact file lists a
 **Local build command** *(starter templates default to GB/T 7714-2015 `biblatex` + Biber; replace `biber` with `bibtex` if using `bib=natbib`)*:
 ```bash
 latexmk -xelatex paper_xelatex.tex
-# or: xelatex paper_xelatex.tex && biber paper_xelatex && xelatex paper_xelatex.tex && xelatex paper_xelatex.tex
+# or step by step:
+xelatex paper_xelatex.tex
+biber paper_xelatex
+xelatex paper_xelatex.tex
+xelatex paper_xelatex.tex
 ```
 
 ### 2. Minimal LaTeX Example
@@ -85,12 +89,12 @@ The two highlights below are rendered under **XeLaTeX + Yinshui + Libertinus** (
 
 - **Single Preamble Call**: Load `\usepackage[layout=..., ornament=..., palette=..., cjkfont=..., font=..., ...]{acadpaper}`. Option order does not matter, and changing layouts leaves the document body unchanged.
 - **6 Layouts, 11 Valid Variants (All Pure-Black `#000000` Body Prose)**:
-  - `academy` *(global default: `minimal`, plus `refined`)*: Centered-serif academic layout pairing the `oxford` geometry, 32 mm anchor rule, and pure-black body prose with the `cobalt` palette and dual cobalt/Morandi-violet links, plus ice-blue/lavender micro-tints and tinted table headers in refined mode.
+  - `academy` *(global default: `minimal`, plus `refined`)*: Centered-serif academic layout pairing the `oxford` geometry, 32 mm rule below the title, and pure-black body prose with the `cobalt` palette and dual cobalt/muted-violet links, plus light blue/lavender tints and tinted table headers in refined mode.
   - `oxford` *(`minimal` / `refined`)*: Centered serif layout with pure black headings and body, a 32 mm deep-red rule below the title, no section underlines, and no side rules on the abstract.
   - `minimal` *(working-paper layout)*: Frameless standalone cover page with a centered Chinese abstract heading, 159 mm text width and 1.39 line spacing, no running headers by default, and 2 em indented unboxed theorems (Kaiti) and proofs (Songti).
-  - `moss` *(`minimal` / `refined`)*: Left-aligned header under a 30%/70% two-segment dark-green top rule, 2 em indented level-1 section headings, and subtle green-gray tints plus accented section underlines in refined mode.
-  - `swiss` *(`minimal` / `refined`)*: Basel dusk-indigo and smoked-plum dual-link system (`indigo` + `linkmode=dual`) using the same lighter Songti/KaiTi heading hierarchy as `academy`/`oxford`, aligning level-1 section numbers to the 2 em first-line text indent with an indigo micro-bar (`▌`) hung outside the left edge (excluded from headers and PDF bookmarks), asymmetric accent/hairline rules, silk-tinted table headers, and full-width theorem title bands with vertical pipe separators (`|`).
-  - `classic` *(`minimal` / `refined`)*: Navy-and-plum dual-link layout with unified pure-black `#000000` body prose (`v1.1.0+`) and refined Songti/KaiTi heading and caption typography; `refined` adds light tinted blocks and section underlines, while `minimal` uses a white background with thin left accent bars only.
+  - `moss` *(`minimal` / `refined`)*: Left-aligned header under a 30% dark-green / 70% light-gray two-segment top rule, 2 em indented level-1 section headings, and light green-gray tints plus accented section underlines in refined mode.
+  - `swiss` *(`minimal` / `refined`)*: Deep slate-indigo and muted-plum dual-link palette (`indigo` + `linkmode=dual`) using the same lighter Songti/KaiTi heading hierarchy as `academy`/`oxford`, aligning level-1 section numbers to the 2 em first-line text indent with an indigo bar (`▌`) outside the left edge (excluded from headers and PDF bookmarks), asymmetric accent/hairline rules, light-tinted table headers, and full-width theorem title bars (tinted in refined mode) with vertical pipe separators (`|`).
+  - `classic` *(`minimal` / `refined`)*: Navy-and-plum dual-link layout with unified pure-black `#000000` body prose (`v1.1.0+`) and Songti/KaiTi heading and caption typography; `refined` adds light tinted blocks and section underlines, while `minimal` uses a white background with thin left accent bars only.
 - **Independent Font Configuration**: Set `cjkfont`, `kaifont`, `textfont`, `sansfont`, and `mathfont` separately or combine them freely. Open-source `cjkfont=auto` (Yinshui first, falling back to Fandol under XeLaTeX or `windows` under pdfLaTeX) and `font=libertinus` compile immediately; `cjkfont=songhei` offers one-line cross-platform traditional Songti/Heiti/Kaiti with zero fake-bold, `kaifont=kaiti` switches only the KaiTi track on both engines, and locally licensed `cjkfont=adobe`, `MinionPro`, and `MyriadPro` are supported without bundling proprietary font files. Assumptions, theorems, and propositions default to KaiTi (`thmfont=kai|song`), while definitions, remarks, and proofs stay in Songti.
 - **XeLaTeX, pdfLaTeX, and LyX 2.3 / 2.4 Support**: One set of 15 `.sty` files supports both **XeLaTeX** and **pdfLaTeX (PDF mode)**. Starter templates are provided for plain LaTeX and native module-free, zero-ERT **LyX** (`\lyxformat 544`), preconfigured with GB/T 7714-2015 author-year `biblatex` + Biber and `\citep`/`\citet`. An optional 10-component visual module ([`acadpaper.module`](templates/lyx/modules/acadpaper.module)) is included for graphical insertion in LyX.
 - **Separate Line-Spacing Controls and Layout Safeguards**: Isolates line spacing across Chinese body text (`1.38–1.39×`), multi-line display math and matrices (`1.06×` without altering preceding paragraph spacing or `\intertext`), baseline-aligned circled footnotes (`1.45–1.46×`), and academic tables (`table`/`table*`/`longtable` `9.4pt` default with tabular numerals)—**no need to load `zhlineskip` or `setspace`**.
@@ -121,7 +125,7 @@ Only configurations actually tested locally or in CI are marked **Verified**. Un
 | Windows 11 + LyX 2.4.4 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.1.0`)** | All 11 variants × 2 engines (22 exports, body hash byte-identical to master), in-place root enhanced template, and all 10 `acadpaper.module` components (incl. bookmark-safe `Acad Blind Redact`) verified. |
 | Windows 11 + LyX 2.3.5.2 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.1.0`)** | Isolated `-userdir` checks of standalone archives, `-E lyx` round-trip, `Format 66` `acadpaper.module`, and blind-bookmark redaction passed with zero stderr warnings. |
 | Windows 11 + TeX Live 2024 (Local Licensed) | XeLaTeX & pdfLaTeX | Yinshui / `songhei` / `adobe` (XeLaTeX) + `MinionPro` (+ `MyriadPro`) | **Verified Locally (PASS)** | Verified with no font substitution and zero fake-bold under `songhei`/`windows` on both engines; proprietary fonts are never bundled in this repository or release archives. |
-| Ubuntu Linux / Windows Server + TeX Live 2026 (GitHub Actions CI) | XeLaTeX / pdfLaTeX (`ctexart`) | Official `yinshui` (`cjkfont=yinshui` / `auto`) | **`v1.0.0` CI PASS / `v1.1.0` Pending Push** | Remote CI verified all 9 `v1.0.0` variants and starter templates; `.github/workflows/ci.yml` now covers all 11 variants plus blind-metadata/bookmark and core regression smoke checks (pending push). |
+| Ubuntu Linux / Windows Server + TeX Live 2026 (GitHub Actions CI) | XeLaTeX / pdfLaTeX (`ctexart`) | Official `yinshui` (`cjkfont=yinshui` / `auto`) | **`v1.1.0` CI PASS** | Remote CI verified repository hygiene, all 11 layout variants, starter templates, and blind-metadata/bookmark regression checks on both Ubuntu and Windows Server (TeX Live 2026). |
 | macOS / Overleaf | Any | Any | **Unverified** | No native macOS or Overleaf end-to-end compile test has been run yet. |
 | External Uninvolved-Reader Blind Test & Physical Printout | — | — | **Unverified** | Current visual QA relies on high-DPI screen inspection and zero-chromatic `palette=mono` grayscale rendering; no external uninvolved-reader test or physical print proof has been run. |
 | Pure English `article` (`lang=en`) | Any | — | **Planned Future Release** | `v1.1.0` explicitly rejects `lang=en` and non-`ctexart` classes. |

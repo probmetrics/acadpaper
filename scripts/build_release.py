@@ -163,15 +163,15 @@ def _start_here_content(bundle_key: str, version: str) -> str:
     if bundle_key == "tds":
         return f"""# acadpaper v{version} — TDS 全局安装包
 
-本压缩包采用标准 TeX Directory Structure（TDS），适合把 `acadpaper` 安装到个人 `TEXMFHOME` 中，供本机所有 LaTeX 与 LyX 项目复用。
+本压缩包采用标准 TeX 目录结构（TeX Directory Structure，TDS），适合把 `acadpaper` 安装到个人宏包目录 `TEXMFHOME` 中，供本机所有 LaTeX 与 LyX 项目复用。本包仅包含宏包文件、文档与可选 LyX 模块，不含起步 `.tex`/`.lyx` 模板（起步模板请从 Releases 页面下载对应独立模板包，或从仓库 `templates/` 目录获取）。
 
 ## 安装步骤
 
-1. 查询个人 `TEXMFHOME` 目录：
+1. 查询个人 `TEXMFHOME` 目录路径（若该目录尚不存在，请先手动新建）：
    ```bash
    kpsewhich -var-value=TEXMFHOME
    ```
-2. 将本压缩包直接解压到上述 `TEXMFHOME` 根目录，确认形成 `TEXMFHOME/tex/latex/acadpaper/acadpaper.sty` 等 15 个 `.sty` 文件。
+2. 将本压缩包直接解压到上述 `TEXMFHOME` 根目录，确认解压后存在 `TEXMFHOME/tex/latex/acadpaper/acadpaper.sty` 等 15 个 `.sty` 文件。
 3. 刷新文件名数据库：
    ```bash
    mktexlsr
@@ -187,23 +187,29 @@ def _start_here_content(bundle_key: str, version: str) -> str:
 - 版式与色板：[layouts.md](doc/latex/acadpaper/layouts.md)
 - 字体配置：[fonts.md](doc/latex/acadpaper/fonts.md)
 - LyX 指南：[lyx-guide.md](doc/latex/acadpaper/lyx-guide.md)（可选增强模块见 [acadpaper.module](doc/latex/acadpaper/lyx/acadpaper.module)）
-- 完整仓库与图鉴：{GITHUB_BASE}/tree/v{version}
+- 完整仓库与版式预览：{GITHUB_BASE}/tree/v{version}
 """
     if bundle_key == "latex_xelatex":
-        return f"""# acadpaper v{version} — XeLaTeX 独立起手包
+        return f"""# acadpaper v{version} — XeLaTeX 独立模板包
 
-本压缩包已内置全部 15 个 `.sty` 宏包文件与起步模板，解压到任意空目录即可直接编译，无需先安装到系统 `TEXMFHOME`。
+本压缩包已内置全部 15 个 `.sty` 宏包文件与起步模板，解压到任意空目录即可直接编译，无需先安装到系统 `TEXMFHOME`。若日后将 `.tex` 文件移到其他文件夹，请把同目录的 15 个 `acadpaper*.sty` 文件一并复制过去（或改用 TDS 全局安装包）。
 
 ## 包内文件
 
 - `paper_xelatex.tex`：主论文起步模板（默认 `layout=academy, ornament=minimal, palette=cobalt`，`biblatex + gb7714-2015ay`）
 - `paper_minimal_cover.tex`：独立封面页工作论文模板（`layout=minimal, coverabstract=true`）
-- `refs.bib`：合成示例文献库
+- `refs.bib`：示例参考文献库
 - `examples/empirical_reg_sample.tex`：外部导入回归表片段示例
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - 文档：[README.md](README.md) · [user-guide.md](user-guide.md) · [LICENSE](LICENSE)
 
-## 编译命令
+## Overleaf 三步用法
+
+1. 上传本压缩包新建项目（New Project → Upload Project）。
+2. 点击左上角 **Menu**，将 **Compiler** 改为 **`XeLaTeX`**。
+3. 点击 **Recompile** 即可生成 PDF（若云端未预装饮水字体，默认 `cjkfont=auto` 会自动改用开源 Fandol 字体并正常编译）。
+
+## 本机编译命令
 
 ```bash
 latexmk -xelatex paper_xelatex.tex
@@ -214,17 +220,17 @@ xelatex paper_xelatex.tex
 xelatex paper_xelatex.tex
 ```
 
-更多版式图鉴与字体说明见在线文档：{GITHUB_BASE}/tree/v{version}
+更多版式预览与字体说明见在线文档：{GITHUB_BASE}/tree/v{version}
 """
     if bundle_key == "latex_pdflatex":
-        return f"""# acadpaper v{version} — pdfLaTeX 独立起手包
+        return f"""# acadpaper v{version} — pdfLaTeX 独立模板包
 
-本压缩包已内置全部 15 个 `.sty` 宏包文件与 pdfLaTeX 起步模板，解压到任意空目录即可直接编译。
+本压缩包已内置全部 15 个 `.sty` 宏包文件与 pdfLaTeX 起步模板，解压到任意空目录即可直接编译。**本包仅限 Windows 本机使用**（macOS、Linux 与 Overleaf 请改用 `acadpaper-latex-xelatex-v{version}.zip`）。若日后将 `.tex` 文件移到其他文件夹，请把同目录的 15 个 `acadpaper*.sty` 文件一并复制过去（或改用 TDS 全局安装包）。
 
 ## 包内文件
 
 - `paper_pdflatex.tex`：pdfLaTeX 主论文起步模板（默认 `layout=academy, ornament=minimal, palette=cobalt`，`biblatex + gb7714-2015ay`）
-- `refs.bib`：合成示例文献库
+- `refs.bib`：示例参考文献库
 - `examples/empirical_reg_sample.tex`：外部导入回归表片段示例
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - 文档：[README.md](README.md) · [user-guide.md](user-guide.md) · [LICENSE](LICENSE)
@@ -240,53 +246,72 @@ pdflatex paper_pdflatex.tex
 pdflatex paper_pdflatex.tex
 ```
 
-更多版式图鉴与字体说明见在线文档：{GITHUB_BASE}/tree/v{version}
+更多版式预览与字体说明见在线文档：{GITHUB_BASE}/tree/v{version}
 """
     if bundle_key == "lyx_xelatex":
-        return f"""# acadpaper v{version} — LyX (XeLaTeX) 独立起手包
+        return f"""# acadpaper v{version} — LyX (XeLaTeX) 独立模板包
 
-本压缩包已内置全部 15 个 `.sty` 宏包文件与同级 `refs.bib`，解压到任意空目录即可使用 LyX 2.3 / 2.4 打开并导出 PDF。
+本压缩包已内置全部 15 个 `.sty` 宏包文件及同一目录下的 `refs.bib`，解压到任意空目录即可使用 LyX 2.3 / 2.4 打开并导出 PDF。若日后将 `.lyx` 文件移到其他文件夹，请将 `refs.bib` 与这 15 个 `acadpaper*.sty` 文件一并复制过去（或改用 TDS 全局安装包）。
 
 ## 包内文件
 
-- `paper_xelatex.lyx`：零自定义模块基础模板（`\\lyxformat 544`，LyX 2.3 / 2.4 通用，解压即用）
-- `paper_enhanced_xelatex.lyx`：增强模块模板（置于包根与 `refs.bib` 同级；需先按 [INSTALL_MODULE.md](optional-module/INSTALL_MODULE.md) 安装 `acadpaper.module`）
-- `refs.bib`：合成示例文献库
+- `paper_xelatex.lyx`：免装模块的基础模板（`\\lyxformat 544`，LyX 2.3 / 2.4 通用，解压后即可打开导出）
+- `paper_enhanced_xelatex.lyx`：增强模块模板（位于压缩包根目录，与 `refs.bib` 在同一目录下；需先按 [INSTALL_MODULE.md](optional-module/INSTALL_MODULE.md) 安装 `acadpaper.module`）
+- `refs.bib`：示例参考文献库
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - `optional-module/`：可选 `acadpaper.module`、安装说明与外部回归表片段
 - 完整 LyX 指南：[lyx-guide.md](lyx-guide.md) · [LICENSE](LICENSE)
 
-更多版式图鉴与在线文档：{GITHUB_BASE}/tree/v{version}
+更多版式预览与在线文档：{GITHUB_BASE}/tree/v{version}
 """
-    return f"""# acadpaper v{version} — LyX (pdfLaTeX) 独立起手包
+    return f"""# acadpaper v{version} — LyX (pdfLaTeX) 独立模板包
 
-本压缩包已内置全部 15 个 `.sty` 宏包文件与同级 `refs.bib`，适用于 Windows 本机 LyX 2.3 / 2.4 + pdfLaTeX 工作流。
+本压缩包已内置全部 15 个 `.sty` 宏包文件及同一目录下的 `refs.bib`，**仅适用于 Windows 本机**的 LyX 2.3 / 2.4 + pdfLaTeX 环境（macOS 与 Linux 请改用 `acadpaper-lyx-xelatex-v{version}.zip`）。若日后将 `.lyx` 文件移到其他文件夹，请将 `refs.bib` 与这 15 个 `acadpaper*.sty` 文件一并复制过去（或改用 TDS 全局安装包）。
 
 ## 包内文件
 
-- `paper_pdflatex.lyx`：零自定义模块基础模板（`\\lyxformat 544`，解压即可直接导出 `pdf2`）
-- `refs.bib`：合成示例文献库
+- `paper_pdflatex.lyx`：免装模块的基础模板（`\\lyxformat 544`，解压后即可直接导出 `PDF (pdflatex)`）
+- `refs.bib`：示例参考文献库
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - `optional-module/`：可选 `acadpaper.module`、安装说明与外部回归表片段
 - 完整 LyX 指南：[lyx-guide.md](lyx-guide.md) · [LICENSE](LICENSE)
 
-更多版式图鉴与在线文档：{GITHUB_BASE}/tree/v{version}
+更多版式预览与在线文档：{GITHUB_BASE}/tree/v{version}
 """
 
 
-def _install_module_md(version: str) -> str:
+def _install_module_md(bundle_key: str, version: str) -> str:
+    if bundle_key == "lyx_xelatex":
+        intro = (
+            "`paper_xelatex.lyx` 为免装模块的基础模板，无需本步骤即可直接导出。\n"
+            "仅当需要通过图形界面菜单插入双盲匿名替换、要点框、双语图表标题、文末声明等增强组件"
+            "（或打开压缩包根目录中的 `paper_enhanced_xelatex.lyx`）时，按以下步骤安装 `acadpaper.module`："
+        )
+        step3 = (
+            "3. **在文档中启用模块**：\n"
+            "   - **查看示范文档**：直接打开位于**压缩包根目录**（与 `refs.bib` 及 15 个 `.sty` 在同一目录）的 `paper_enhanced_xelatex.lyx` 即可导出，不要把它移入 `optional-module/` 目录。\n"
+            "   - **在自己的文档中启用**：打开 `.lyx` 文件，进入 **文档 → 设置 → 模块（Document → Settings → Modules）**，选中 **`Acadpaper Enhanced Components`**，点击 **添加（Add）** 并 **确定**。"
+        )
+    else:
+        intro = (
+            "`paper_pdflatex.lyx` 为免装模块的基础模板，无需本步骤即可直接导出。\n"
+            "仅当需要通过图形界面菜单插入双盲匿名替换、要点框、双语图表标题、文末声明等增强组件时，按以下步骤安装 `acadpaper.module`："
+        )
+        step3 = (
+            "3. **在文档中启用模块**：打开 `paper_pdflatex.lyx`（或您自己的 `.lyx` 文档），进入 **文档 → 设置 → 模块（Document → Settings → Modules）**，"
+            "选中 **`Acadpaper Enhanced Components`**，点击 **添加（Add）** 并 **确定**，之后即可通过 **插入 → 自定义插入件** 调用增强组件。"
+        )
     return f"""# 安装可选 LyX 增强模块（acadpaper v{version}）
 
-`paper_xelatex.lyx` / `paper_pdflatex.lyx` 为零模块起步模板，无需本步骤即可直接编译。
-仅当需要图形化菜单插入盲审遮蔽、要点框、双语图表题、文末声明等增强组件（或打开包根目录中的 `paper_enhanced_xelatex.lyx`）时，按以下步骤安装 `acadpaper.module`：
+{intro}
 
-1. 将本目录中的 `acadpaper.module` 复制到 LyX 用户目录的 `layouts/` 子目录：
+1. 在 LyX 菜单点击 **帮助 → 关于 LyX（Help → About LyX）** 确认“用户目录”路径，然后将本目录中的 `acadpaper.module` 复制到该目录下的 `layouts/` 子目录：
    - Windows LyX 2.4：`%APPDATA%\\LyX2.4\\layouts\\`
    - Windows LyX 2.3：`%APPDATA%\\LyX2.3\\layouts\\`
-   - macOS：`~/Library/Application Support/LyX-2.4/layouts/`
+   - macOS：`~/Library/Application Support/LyX-2.4/layouts/`（LyX 2.3 为 `LyX-2.3`）
    - Linux：`~/.lyx/layouts/`
-2. 在 LyX 图形界面执行 **工具 → 重新配置（Tools → Reconfigure）** 并重启 LyX。
-3. 直接打开位于**包根目录**（与 `refs.bib` 和 15 个 `.sty` 同级）的 `paper_enhanced_xelatex.lyx` 即可编译，请勿把该 `.lyx` 移入 `optional-module/` 目录。
+2. 在 LyX 图形界面执行 **工具 → 重新配置（Tools → Reconfigure）**，等待完成后完全关闭并重启 LyX。
+{step3}
 
 详见上级目录中的 [lyx-guide.md](../lyx-guide.md)。
 """
@@ -381,7 +406,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
         ]
         extras = [
             ("START_HERE.md", _start_here_content(f"lyx_{eng}", ver)),
-            ("optional-module/INSTALL_MODULE.md", _install_module_md(ver)),
+            ("optional-module/INSTALL_MODULE.md", _install_module_md(f"lyx_{eng}", ver)),
         ]
         _write_bundle_with_docs(zpath, static, mds, extras, ver)
         archives[f"lyx_{eng}"] = zpath
