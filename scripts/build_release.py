@@ -43,13 +43,17 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STY_DIR = REPO_ROOT / "tex" / "latex" / "acadpaper"
 TESTS_DIR = REPO_ROOT / "tests"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+MANUALS_BUILD_DIR = REPO_ROOT / "_build" / "manuals"
 LYX24_EXE = Path(r"C:\Program Files\LyX 2.4\bin\LyX.exe")
 LYX23_EXE = Path(r"C:\Program Files (x86)\LyX 2.3\bin\LyX.exe")
 GITHUB_BASE = "https://github.com/probmetrics/acadpaper"
 
-if str(TESTS_DIR) not in sys.path:
-    sys.path.insert(0, str(TESTS_DIR))
+for _p in (TESTS_DIR, SCRIPTS_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
+import build_manuals
 import check_repo_hygiene
 import run_m1
 import run_matrix
@@ -107,6 +111,55 @@ def _add_file(zf: zipfile.ZipFile, src: Path, arcname: str) -> None:
     if not src.is_file():
         raise FileNotFoundError(f"Required release input missing: {src}")
     zf.write(src, arcname=arcname)
+
+
+def _ensure_quick_reference_pdf(version: str) -> Path:
+    """Ensure _build/manuals/acadpaper-quick-reference.pdf exists and matches current version."""
+    pdf_path = MANUALS_BUILD_DIR / "acadpaper-quick-reference.pdf"
+    manifest_path = MANUALS_BUILD_DIR / "manual_manifest.json"
+    if pdf_path.is_file() and manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            q = manifest.get("outputs", {}).get("quick", {})
+            if (
+                manifest.get("version") == version
+                and manifest.get("ok") is True
+                and q.get("pages") == 2
+                and q.get("sha256") == _sha256(pdf_path)
+            ):
+                return pdf_path
+        except Exception:
+            pass
+    manifest = build_manuals.build_quick(MANUALS_BUILD_DIR)
+    if not manifest.get("ok"):
+        raise RuntimeError(f"Failed to build/verify acadpaper-quick-reference.pdf: {manifest.get('outputs', {}).get('quick', {}).get('issues')}")
+    return pdf_path
+
+
+def _ensure_visual_guide_pdf(version: str) -> Path | None:
+    """Ensure _build/manuals/acadpaper-visual-guide.pdf matches current version when source exists."""
+    guide_tex = REPO_ROOT / "manuals" / "acadpaper-visual-guide.tex"
+    if not guide_tex.is_file():
+        return None
+    pdf_path = MANUALS_BUILD_DIR / "acadpaper-visual-guide.pdf"
+    manifest_path = MANUALS_BUILD_DIR / "manual_manifest.json"
+    if pdf_path.is_file() and manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            g = manifest.get("outputs", {}).get("guide", {})
+            if (
+                manifest.get("version") == version
+                and g.get("ok") is True
+                and g.get("pages") == 16
+                and g.get("sha256") == _sha256(pdf_path)
+            ):
+                return pdf_path
+        except Exception:
+            pass
+    manifest = build_manuals.build_guide(MANUALS_BUILD_DIR)
+    if not manifest.get("ok"):
+        raise RuntimeError(f"Failed to build/verify acadpaper-visual-guide.pdf: {manifest.get('outputs', {}).get('guide', {}).get('issues')}")
+    return pdf_path
 
 
 def _rewrite_bundle_markdown(
@@ -183,6 +236,7 @@ def _start_here_content(bundle_key: str, version: str) -> str:
 
 ## 包内文档与可选 LyX 模块
 
+- A4 双面速查卡（LaTeX + LyX，可直接正反打印）：[acadpaper-quick-reference.pdf](doc/latex/acadpaper/acadpaper-quick-reference.pdf)
 - 使用说明：[user-guide.md](doc/latex/acadpaper/user-guide.md)
 - 版式与色板：[layouts.md](doc/latex/acadpaper/layouts.md)
 - 字体配置：[fonts.md](doc/latex/acadpaper/fonts.md)
@@ -201,6 +255,7 @@ def _start_here_content(bundle_key: str, version: str) -> str:
 - `refs.bib`：示例参考文献库
 - `examples/empirical_reg_sample.tex`：外部导入回归表片段示例
 - `acadpaper*.sty`（15 个）：宏包运行文件
+- A4 双面速查卡：[acadpaper-quick-reference.pdf](acadpaper-quick-reference.pdf)
 - 文档：[README.md](README.md) · [user-guide.md](user-guide.md) · [LICENSE](LICENSE)
 
 ## Overleaf 三步用法
@@ -233,6 +288,7 @@ xelatex paper_xelatex.tex
 - `refs.bib`：示例参考文献库
 - `examples/empirical_reg_sample.tex`：外部导入回归表片段示例
 - `acadpaper*.sty`（15 个）：宏包运行文件
+- A4 双面速查卡：[acadpaper-quick-reference.pdf](acadpaper-quick-reference.pdf)
 - 文档：[README.md](README.md) · [user-guide.md](user-guide.md) · [LICENSE](LICENSE)
 
 ## 编译命令
@@ -260,6 +316,7 @@ pdflatex paper_pdflatex.tex
 - `refs.bib`：示例参考文献库
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - `optional-module/`：可选 `acadpaper.module`、安装说明与外部回归表片段
+- A4 双面速查卡（第 2 页专供 LyX 与排错）：[acadpaper-quick-reference.pdf](acadpaper-quick-reference.pdf)
 - 完整 LyX 指南：[lyx-guide.md](lyx-guide.md) · [LICENSE](LICENSE)
 
 更多版式预览与在线文档：{GITHUB_BASE}/tree/v{version}
@@ -274,6 +331,7 @@ pdflatex paper_pdflatex.tex
 - `refs.bib`：示例参考文献库
 - `acadpaper*.sty`（15 个）：宏包运行文件
 - `optional-module/`：可选 `acadpaper.module`、安装说明与外部回归表片段
+- A4 双面速查卡（第 2 页专供 LyX 与排错）：[acadpaper-quick-reference.pdf](acadpaper-quick-reference.pdf)
 - 完整 LyX 指南：[lyx-guide.md](lyx-guide.md) · [LICENSE](LICENSE)
 
 更多版式预览与在线文档：{GITHUB_BASE}/tree/v{version}
@@ -341,6 +399,7 @@ def _write_bundle_with_docs(
 
 def build_archives(dist_dir: Path) -> dict[str, Path]:
     ver, _ = read_and_verify_version()
+    quick_pdf = _ensure_quick_reference_pdf(ver)
     dist_dir.mkdir(parents=True, exist_ok=True)
     sty_files = sorted(STY_DIR.glob("*.sty"))
 
@@ -351,6 +410,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
     tds_static = [(sf, f"tex/latex/acadpaper/{sf.name}") for sf in sty_files] + [
         (REPO_ROOT / "LICENSE", "doc/latex/acadpaper/LICENSE"),
         (REPO_ROOT / "templates" / "lyx" / "modules" / "acadpaper.module", "doc/latex/acadpaper/lyx/acadpaper.module"),
+        (quick_pdf, "doc/latex/acadpaper/acadpaper-quick-reference.pdf"),
     ]
     tds_mds = [
         (REPO_ROOT / "CHANGELOG.md", "doc/latex/acadpaper/CHANGELOG.md"),
@@ -372,6 +432,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
             (REPO_ROOT / "templates" / "latex" / "refs.bib", "refs.bib"),
             (REPO_ROOT / "examples" / "tables" / "empirical_reg_sample.tex", "examples/empirical_reg_sample.tex"),
             (REPO_ROOT / "LICENSE", "LICENSE"),
+            (quick_pdf, "acadpaper-quick-reference.pdf"),
         ] + [(sf, sf.name) for sf in sty_files]
         if eng == "xelatex":
             static.append((REPO_ROOT / "templates" / "latex" / "paper_minimal_cover.tex", "paper_minimal_cover.tex"))
@@ -395,6 +456,7 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
             (REPO_ROOT / "templates" / "lyx" / f"paper_{eng}.lyx", f"paper_{eng}.lyx"),
             (REPO_ROOT / "templates" / "lyx" / "refs.bib", "refs.bib"),
             (REPO_ROOT / "LICENSE", "LICENSE"),
+            (quick_pdf, "acadpaper-quick-reference.pdf"),
             (REPO_ROOT / "templates" / "lyx" / "modules" / "acadpaper.module", "optional-module/acadpaper.module"),
             (REPO_ROOT / "examples" / "tables" / "empirical_reg_sample.tex", "optional-module/empirical_reg_sample.tex"),
         ] + [(sf, sf.name) for sf in sty_files]
@@ -411,7 +473,14 @@ def build_archives(dist_dir: Path) -> dict[str, Path]:
         _write_bundle_with_docs(zpath, static, mds, extras, ver)
         archives[f"lyx_{eng}"] = zpath
 
-    lines = [f"{_sha256(p)}  {p.name}" for p in archives.values()]
+    guide_pdf = _ensure_visual_guide_pdf(ver)
+    extra_assets: list[Path] = []
+    if guide_pdf is not None:
+        dist_guide = dist_dir / f"acadpaper-visual-guide-v{ver}.pdf"
+        shutil.copy2(guide_pdf, dist_guide)
+        extra_assets.append(dist_guide)
+
+    lines = [f"{_sha256(p)}  {p.name}" for p in list(archives.values()) + extra_assets]
     (dist_dir / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return archives
 
@@ -527,8 +596,10 @@ def verify_archives(archives: dict[str, Path], dist_dir: Path) -> dict[str, Any]
         }
     ]
 
-    # 1. Hygiene & broken relative Markdown link checks on EVERY archive
+    # 1. Hygiene, quick-reference PDF presence, & broken relative Markdown link checks on EVERY archive
+    expected_quick_sha = _sha256(_ensure_quick_reference_pdf(ver))
     for key, zpath in archives.items():
+        expected_quick_arc = "doc/latex/acadpaper/acadpaper-quick-reference.pdf" if key == "tds" else "acadpaper-quick-reference.pdf"
         with zipfile.ZipFile(zpath, "r") as zf:
             names = zf.namelist()
             bad_names = [n for n in names if any(p in n.lower() for p in FORBIDDEN_ZIP_PATTERNS)]
@@ -538,13 +609,16 @@ def verify_archives(archives: dict[str, Path], dist_dir: Path) -> dict[str, Any]
                 extracted = [p for p in td_p.rglob("*") if p.is_file()]
                 hyg = check_repo_hygiene.check_paths(td_p, extracted)
                 broken_links = _check_bundle_markdown_links(td_p)
-        ok_hyg = (not bad_names) and hyg["ok"]
+                q_file = td_p / expected_quick_arc
+                quick_ok = q_file.is_file() and (_sha256(q_file) == expected_quick_sha)
+        ok_hyg = (not bad_names) and hyg["ok"] and quick_ok
         checks.append(
             {
                 "id": f"zip_hygiene_{key}",
                 "archive": zpath.name,
                 "sha256": _sha256(zpath),
                 "file_count": len(names),
+                "quick_reference_bundled": quick_ok,
                 "verdict": "PASS" if ok_hyg else "FAIL",
                 "bad_names": bad_names,
                 "hygiene_violations": hyg["content_violations"] + hyg["name_violations"],

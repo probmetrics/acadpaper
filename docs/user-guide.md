@@ -7,6 +7,19 @@
 - **六套版式对照与十套色板参数**：见 [版式与参数说明](layouts.md)。
 - **中文字体、西文字体与数学字体配置**：见 [字体配置说明](fonts.md)。
 
+### 按需要查阅
+
+| 想完成的事 | 从这里开始 |
+|---|---|
+| 装好环境、跑通第一份稿，并做 5 分钟上手练习 | [第 1 节：环境要求、安装与编译](#1-环境要求安装方式overleaf-与编译命令) |
+| 选版式、改色板、查 25 项选项或把旧稿迁入 `acadpaper` | [第 2 节：导言区 25 项选项与迁移影响](#2-导言区-25-项选项速查表) |
+| 排多作者角标、通讯作者星号、基金题注与 JEL / 中图分类号 | [第 3 节：题名、角标与元数据](#3-题名多作者单位角标作者题注与学术元数据acadsetup) |
+| 写定理/假说、跨页算法、交叉引用、英文摘要与附录 | [第 4 节：正文核心组件](#4-正文核心组件定理假说算法引用英文摘要与附录) |
+| 在国标 `biblatex`、`natbib` 与手动参考文献之间切换 | [第 5 节：参考文献四种模式](#5-参考文献四种模式说明) |
+| 接入 Stata `esttab` / R `modelsummary` 回归表与 `acadfig-stata` 多面板图 | [第 6 节：实证回归表与插图](#6-实证回归表statar-导出脚本longtable-与-acadfig-stata-插图) |
+| 切换双盲审稿版、排 90 度横向宽表或写要点框与文末声明 | [第 7 节：双盲评审、横向宽表与声明](#7-双盲评审横向宽表要点框与文末声明) |
+| 编译报错、成品版面异常，或投稿前逐项核对与查源码模块 | [第 8 节：报错排查与核对清单](#8-常见报错与排查速查表) · [第 9 节：速查与源码索引](#9-常用命令速查表) |
+
 ---
 
 ## 目录
@@ -77,21 +90,29 @@
 \usepackage[layout=academy,ornament=auto,cjkfont=auto,font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]{acadpaper}
 ```
 
+**先分清三层分工**（写选项或排错时先确认该项归哪一层管理）：
+
+| 层级 | 写法位置 | 管什么 | 注意事项 |
+|---|---|---|---|
+| **文档类层** | `\documentclass[...]{ctexart}` | 基本字号（`11pt`/`12pt`）、纸张、单双面、`UTF8`、`fontset=none` | 不可把 `11pt` 或 `a4paper` 写进 `\usepackage{acadpaper}`；漏写 `fontset=none` 会与 `cjkfont` 冲突 |
+| **宏包主层** | `\usepackage[...]{acadpaper}` 与 `\acadsetup{...}` | 6 套版式、10 套色板、中/西/数学字体、四类行距、页眉、脚注、双盲、文献模式与论文元数据 | 25 项选项书写顺序不限；**不要**再额外加载 `setspace`、`zhlineskip` 或手动覆盖 `geometry`/`hyperref` |
+| **外部扩展层** | 紧接其后的 `\usepackage{...}` | 按需加载 `siunitx`（小数点对齐）、`subcaption`（子图）、`longtable`（跨页长表）、`bicaption`（双语目录） | 不用就不加载，不增加编译耗时；均已与 `acadpaper` 自动协同 |
+
 ### 1.2 五份发行压缩包选择说明
 请前往 **[GitHub Releases 页面](https://github.com/probmetrics/acadpaper/releases/latest)** 下载对应压缩包（不要点击仓库主页的 `Code → Download ZIP`，否则编译时会提示找不到 `acadpaper.sty`）：
 
 | 使用方式 | 推荐下载 | 适用平台与用法 |
 |---|---|---|
-| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.1.1.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex`（或 `paper_minimal_cover.tex`）编译，根目录附 `START_HERE.md`，无需安装宏包 |
-| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.1.1.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
-| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.1.1.zip` | Windows / macOS / Linux；根目录同时包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx` 与 `refs.bib`，基础模板解压后即可直接导出 |
-| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.1.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
-| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.1.1.zip` | 按标准 TeX 目录结构（TDS）解压到个人宏包目录 `TEXMFHOME`（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径；若该文件夹尚不存在，请手动新建），保留 `tex/latex/acadpaper/` 后运行 `mktexlsr`；内附 `START_HERE.md` 与 `doc/latex/acadpaper/lyx/acadpaper.module`（不含起步 `.tex`/`.lyx` 模板） |
+| 纯 LaTeX + XeLaTeX，撰写单篇稿件（**全平台首选**） | `acadpaper-latex-xelatex-v1.2.0.zip` | Windows / macOS / Linux / **Overleaf**；解压后直接打开 `paper_xelatex.tex`（或 `paper_minimal_cover.tex`）编译，根目录附 `START_HERE.md`，无需安装宏包 |
+| 纯 LaTeX + pdfLaTeX，撰写单篇稿件 | `acadpaper-latex-pdflatex-v1.2.0.zip` | **仅限 Windows 本机**（macOS、Linux 与 Overleaf 请选 XeLaTeX 版）；解压后直接编译 `paper_pdflatex.tex` |
+| LyX 2.3 / 2.4 + XeLaTeX（**LyX 首选**） | `acadpaper-lyx-xelatex-v1.2.0.zip` | Windows / macOS / Linux；根目录同时包含 `paper_xelatex.lyx`、`paper_enhanced_xelatex.lyx` 与 `refs.bib`，基础模板解压后即可直接导出 |
+| LyX 2.3 / 2.4 + pdfLaTeX | `acadpaper-lyx-pdflatex-v1.2.0.zip` | **仅限 Windows 本机**；解压后打开 `paper_pdflatex.lyx` 导出 PDF |
+| 长期撰写多篇论文（全局一次安装） | `acadpaper-tds-v1.2.0.zip` | 按标准 TeX 目录结构（TDS）解压到个人宏包目录 `TEXMFHOME`（运行 `kpsewhich -var-value=TEXMFHOME` 查看路径；若该文件夹尚不存在，请手动新建），保留 `tex/latex/acadpaper/` 后运行 `mktexlsr`；内附 `START_HERE.md` 与 `doc/latex/acadpaper/lyx/acadpaper.module`（不含起步 `.tex`/`.lyx` 模板） |
 
 > 提示：前四份独立模板包将 15 个 `acadpaper*.sty` 文件与模板放在同一目录；如果日后把 `.tex` 移到其他文件夹，请将这 15 个 `.sty` 文件一并复制过去，或改用 TDS 全局安装。
 
 ### 1.3 Overleaf 三步使用方法
-1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.1.1.zip`。
+1. 在 Overleaf 首页点击 **New Project → Upload Project**，直接上传 `acadpaper-latex-xelatex-v1.2.0.zip`。
 2. 点击左上角 **Menu**，将 **Compiler** 切换为 **`XeLaTeX`**（不要使用 pdfLaTeX）。
 3. 点击 **Recompile** 即可生成 PDF。Overleaf 内置 `latexmk` 会自动调用 Biber 处理国标 `biblatex` 参考文献；若云端未预装饮水字体，`cjkfont=auto` 会发出提示警告并自动改用内置开源 Fandol 字体，不影响正常编译。
 
@@ -124,11 +145,29 @@
   - **TeXstudio**：在“选项 → 设置 → 构建”中将默认编译器设为 `XeLaTeX`，默认文献工具设为 `Biber`（改用 `bib=natbib` 时设为 `BibTeX`）。
   - **VS Code（LaTeX Workshop）**：模板首行已写入 `% !TEX program = xelatex`（pdfLaTeX 模板为 `pdflatex`）注释，在 LaTeX Workshop 中选择 `latexmk (xelatex)` 或 `xelatex -> biber -> xelatex * 2` 构建方案即可。
 
+### 1.5 五分钟上手练习
+首次跑通后，建议在 `paper_xelatex.tex` 的副本上花五分钟做以下四处小改动，直接核对预期结果：
+
+1. **切换版式与修饰程度**：把导言区 `layout=academy,ornament=auto` 改为 `layout=swiss,ornament=refined` 并重编。打开 PDF 核对：正文内容一字未改，但一级节标题左边界外侧出现了深蓝灰色短竖条 `▌`，摘要与回归表表头出现了浅灰蓝色底纹。
+2. **单独切换楷体**：在同一行追加 `kaifont=kaiti` 并重编。核对：正文、节标题与证明仍为原有宋体，但假设、定理、命题的正文楷体已切换为传统印刷中易楷体（`simkai`）。
+3. **测试双盲审稿**：再追加 `anonymous=true` 并重编。核对：首页作者、单位、通讯星号与基金题注均已隐藏；展开 PDF 书签栏与阅读器“文档属性”，确认作者与单位信息已清空。
+4. **核对正文、表格与图形数值一致**：把模板表格中的任意一个数值改大并重编。可以看到表内小数点对齐与表注对齐宽度会自动保持；同时请留意，**正文文字里的引用数字与手写 TikZ 图形坐标不会自动跟随表格变动，修改数据时须同步检查正文与插图**。练习完毕改回原选项即可。
+
 ---
 
 ## 2. 导言区 25 项选项速查表
 
 所有选项统一写在 `\usepackage[...]{acadpaper}` 中，**书写顺序不限**；若同一选项被重复传入不同值，宏包会直接报错提示。
+
+**如何看懂后文语法**（五种写法速认）：
+
+| 写法形态 | 写在哪里 | 怎么理解与使用 |
+|---|---|---|
+| `key=value`（如 `layout=swiss`、`anonymous=true`） | `\usepackage[...]{acadpaper}` 方括号内 | 布尔项为 `true` 时可简写为键名（如直接写 `anonymous`）；多个选项用英文逗号隔开 |
+| `字段 = {内容}`（如 `jel = {C14, C88}`） | 导言区 `\acadsetup{...}` 花括号内 | 留空或省略该行会自动隐藏对应输出，不留多余标点 |
+| `\命令[可选]{必填}`（如 `\acadblind[替代]{原文}`） | 正文对应位置 | 方括号参数可省略（取默认值）；花括号参数不可省略，不需要内容时传 `{}` |
+| `\begin{环境}[标记]{标题}...\end{环境}` | 正文独立段落或浮动体 | 如 `acadstatement[blindhide]{致谢}`、`acadalgorithm[alg:1]{标题}`；标记拼错会按保守原则报错 |
+| `\acadtablecolor` / `\acadrowhead` 等表格宏 | `acadenhancedtable` 内的 `tabularx` | 仅对浅底表头回归表使用；在默认 `ornament=minimal` 下自动退回纯白底三线表 |
 
 ### 2.1 版式、色板与版面结构
 | 选项 | 默认值 | 可选值 | 说明 |
@@ -166,6 +205,16 @@
 | `landscape` | `false` | `true`、`false`（可简写为 `landscape`） | 按需加载 `pdflscape`，启用 `acadlandscape` 90 度横向宽表与宽图环境 |
 | `lyx` | `false` | `true`、`false`（可简写为 `lyx`） | 供 LyX 模板启用原生定理与文献适配；纯 LaTeX 稿件保持默认 `false` |
 | `lang` | `zh` | `zh` | 中文与双语模式（纯英文 `lang=en` 留待后续版本） |
+
+### 2.4 切换版式、换引擎与迁移旧稿影响表
+在已有稿件上切换配置或迁入普通 `ctexart` 旧稿时，对照下表即可快速判断哪些内容不用动、哪些必须复核：
+
+| 迁移或切换情形 | 可以直接保留 | 需要重新确认 |
+|---|---|---|
+| 同引擎切换全部 6 套版式（11 种组合） | 正文文字、公式、定理、普通表、浅底表、引文与附录均无需改动 | 切到 `minimal` 且稿件无摘要时加 `coverabstract=false`；切到 `classic`/`swiss` 后核对长标题断行 |
+| XeLaTeX 切换至 pdfLaTeX（仅限 Windows） | 正文、公式、`biblatex`+Biber、`cjkfont=auto`/`songhei`/`windows`、`kaifont=kaiti` | 删除仅限 OpenType 的 `cjkfont=fandol`/`adobe`/`sourcehan`/`lxgw`；先清理旧 `.aux`/`.bcf` 辅助文件；标题粗宋体在自带字体集下会映射为黑体 |
+| 纯 LaTeX 模板切换至 LyX 模板 | 同套版式选项、`\acadsetup` 元数据与 `refs.bib` | 导言区加上 `lyx`，并删去与 LyX 菜单冲突的 `bib=`；改由 LyX 菜单设置参考文献与插入件 |
+| 普通 `ctexart` 旧稿接入 `acadpaper` | 正文章节、数学公式、原生三线表与参考文献条目 | 文档类补 `UTF8,fontset=none`；删除手动加载的 `geometry`、`hyperref`、`setspace`、`zhlineskip` 与重复 `\newtheorem` 声明；如用旧 `natbib`，导言区写 `bib=natbib` |
 
 ---
 
@@ -587,6 +636,23 @@ This study examines cross-departmental coordination mechanisms...
 
 ## 8. 常见报错与排查速查表
 
+### 8.1 按四步排查报错与查看本机环境
+遇到报错或排版异常时，先按执行顺序判断问题出在哪一步，再查下方速查表，比盲目改导言区快得多：
+
+1. **第 1 步（找不到宏包或模板文件）**：日志提示 `File 'acadpaper.sty' not found` 或缺 `refs.bib`。先确认未误点仓库 `Code → Download ZIP`，并检查 `.tex` 同目录是否有全部 15 个 `.sty` 文件（或已装至 `TEXMFHOME`）。
+2. **第 2 步（编辑器与编译顺序不对）**：编译未报宏包错，但引文变成粗体键名、页眉停在旧章节或参考文献为空。核对编辑器是否设为 `XeLaTeX` + `Biber`（而非 `pdfLaTeX` 或 `BibTeX`），并确认已完整编译多轮。
+3. **第 3 步（编译中断报错）**：直接查看 `.log` 里**第一条** `!` 开头报错（后续报错常由第一条连锁引起），按第 8.2 节逐条对照。
+4. **第 4 步（编出了 PDF，但版面、字体或双盲不对）**：先查导言区是否混入了 `setspace`/`zhlineskip`，再查是否发生字体替代，最后对照第 8.3 节逐项复核成品。
+
+可在终端运行以下三条检查命令，快速核对本机 TeX 版本与实际读入的宏包路径（`kpsewhich -all` 可发现是否同时存在新旧两份同名 `.sty`）：
+```bash
+xelatex --version
+kpsewhich -var-value=TEXMFHOME
+kpsewhich -all acadpaper.sty
+```
+
+### 8.2 常见报错与排查明细
+
 | 报错或异常现象 | 原因 | 解决方法 |
 |---|---|---|
 | `File 'acadpaper.sty' not found` | 误下载了仓库 `Code → Download ZIP`，或移动 `.tex` 文件时未一并复制 15 个 `.sty` 文件，或 TDS 解压后未刷新目录索引 | 从 Releases 下载独立模板包并在压缩包根目录编译；若移动 `.tex`，把 15 个 `acadpaper*.sty` 一并复制；若使用 TDS 安装，确认路径为 `TEXMFHOME/tex/latex/acadpaper/` 并运行 `mktexlsr` |
@@ -604,6 +670,15 @@ This study examines cross-departmental coordination mechanisms...
 | `Unknown acadstatement flag '...'` | 盲审隐藏标记拼写有误（如误写 `blind-hide`） | 改为精确拼写 `\begin{acadstatement}[blindhide]{...}` |
 | 脚注或公式行距被外部宏包破坏 | 额外手动加载了 `setspace` 或 `zhlineskip` | 删除 `setspace` 与 `zhlineskip`；`acadpaper` 已分别管理四类行距，如需微调请用 [版式与参数说明](layouts.md#四类行距独立控制与微调命令) 中的 `\acadSetBodySpread` 与 `\acadSetMathSpread` 等命令 |
 
+### 8.3 投稿与发给合作者前核对清单
+定稿投稿或将源文件发给合作者前，建议按以下六条快速过一遍：
+1. **清理模板占位字样**：全文搜索 `示例`、`某某`、`author@example`、`TODO` 等占位词，确保无残留。
+2. **核查双盲稿件**（若开启 `anonymous=true`）：从头翻看 PDF 正文与外部插图，展开 PDF 书签栏，并打开阅读器“文档属性”确认无作者、单位或自定义属性残留。
+3. **核查编译日志收敛**：搜索 `.log` 中的 `Overfull \hbox`、`Warning` 与 `undefined`，确认宽表、长标题与页眉未超界，且所有交叉引用与参考文献均无 `[?]`。
+4. **核查字体与灰度打印**：用阅读器属性或 `pdffonts main.pdf` 检查中英文字体是否完整嵌入且无发虚伪粗体；黑白打印投稿时可临时设 `palette=mono` 预览灰度效果。
+5. **核对正文与图表数值一致**：改过外部 `esttab`/`modelsummary` 回归表或模拟数据后，确认正文文字、摘要、要点框与插图中的数字已全部同步。
+6. **打包发给合作者**：若合作者电脑未做全局 TDS 安装，发送源码文件夹时请一并带上主 `.tex`、`refs.bib`、外部表格/图形子目录以及同版本的全部 15 个 `acadpaper*.sty` 文件。
+
 ---
 
 ## 9. 常用命令速查表
@@ -620,3 +695,17 @@ This study examines cross-departmental coordination mechanisms...
 | 缩放图与窄表环境 | `acadfigurebox` / `acadtablebox` / `\acadnotewidth{宽度}` / `\acadSetNoteColor{颜色}` | 获取 `\resizebox` 缩放后的宽度、独立窄表环境，以及注记宽度与颜色调整 |
 | 双盲、横向页与文末声明 | `\acadblind[替代文字]{原文}` / `acadnonblind` / `acadlandscape` / `acadstatement[blindhide]{标题}` / `acadcallout{标题}` | 行内与整段匿名替换、90 度横向宽表页面、文末声明与要点框 |
 | 版面微调 | `\acadSetBodySpread{1.5}` / `\acadtablesize{...}` / `\acadNumberFloatsBySection` / `\acadappendix` | 调整正文行距倍率、全局表格字号、正文图表按节编号与附录命令（防止重复调用） |
+
+### 进阶查阅：15 个 `.sty` 模块职责索引
+如需核查某项默认行为或做深度定制，可直接在 `tex/latex/acadpaper/` 下定位对应源码文件：
+
+| 想核查的行为 | 对应模块文件 |
+|---|---|
+| 入口选项解析、互斥检查、双盲异常保护与版本号 | `acadpaper.sty` |
+| 四类行距独立控制、圈码脚注、页眉位置判定、附录防重入 | `acadpaper-core.sty` |
+| 10 套 sRGB 色板定义、`linkmode` 与 `palette=mono` 灰度切换 | `acadpaper-palette.sty` |
+| 10 套 `cjkfont`、独立 `kaifont`、`thmfont` 与西文/数学字体 | `acadpaper-fonts.sty` |
+| `\acadsetup` 元数据、通讯作者符号 `corrsymbol` 与 PDF 属性清理 | `acadpaper-meta.sty` |
+| 四种参考文献模式、`gb7714-2015ay` 与 `pagebreak` 断页控制 | `acadpaper-bib.sty` |
+| 定理/算法/英文摘要、回归表与注记测宽、`\acadblind`、横向页与要点框 | `acadpaper-components.sty`、`acadpaper-lang.sty` |
+| LyX 原生定理与文献桥接 / 6 套版式几何与装饰细节 | `acadpaper-lyx.sty`、`acadpaper-layout-<版式名>.sty`（共 6 个） |

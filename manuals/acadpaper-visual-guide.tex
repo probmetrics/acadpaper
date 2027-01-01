@@ -1,0 +1,845 @@
+% !TeX program = xelatex
+% acadpaper A4 Visual Field Guide — Comfortable 10pt Reading Edition (16 pages, 8 duplex sheets).
+% Compiled via: python scripts/build_manuals.py --target guide --render-previews
+% Single-source invariants: version from acadpaper.sty via version.tex; every sample
+% thumbnail/crop embedded from real compiled templates/examples via anchors.tex.
+\documentclass[10pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[a4paper,left=15mm,right=15mm,top=13.5mm,bottom=13.5mm,headheight=13pt,headsep=3.8mm,footskip=6.2mm]{geometry}
+\input{parts/acadpaper-manual-layout.tex}
+\IfFileExists{version.tex}{\input{version.tex}}{}
+\IfFileExists{anchors.tex}{\input{anchors.tex}}{}
+
+\renewcommand{\ManualHeaderTitle}{图文使用手册（A4 阅读版）}
+\hypersetup{
+  pdftitle={acadpaper 图文使用手册},
+  pdfsubject={经济学、管理学与社会科学中文及双语学术论文 LaTeX 与 LyX 图文使用手册},
+  pdfauthor={acadpaper}
+}
+
+\linespread{1.24}
+\setlength{\parskip}{2.2pt}
+\setlist[itemize]{leftmargin=1.35em,itemsep=1.8pt,topsep=1.8pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=1.8pt,topsep=1.8pt,parsep=0pt}
+
+\begin{document}
+
+% ============================================================================
+% PAGE 1: COVER, 3-TIER DOCS & CLICKABLE DIRECTORY
+% ============================================================================
+\thispagestyle{fancy}
+\phantomsection\addcontentsline{toc}{section}{01\texorpdfstring{\enspace}{ }封面与目录}\label{sec:g-p01}
+\markboth{01 · 封面与目录}{01 · 封面与目录}
+
+\noindent\begin{minipage}[c]{0.60\linewidth}\vspace{0pt}
+  {\small\sffamily\bfseries\color{ManAction}ACADPUB SUITE\enspace /\enspace \MakeUppercase{acadpaper}\ \ManualVersion}\par\vspace{1.2mm}
+  {\fontsize{22pt}{26pt}\selectfont\sffamily\bfseries\color{ManInk}图文使用手册}\par\vspace{1.4mm}
+  {\fontsize{9.6pt}{14pt}\selectfont\color{ManMuted}面向经济学、管理学与社会科学中文及双语学术论文\\
+  最低 TeX Live 2022 · 支持 XeLaTeX、pdfLaTeX 与 LyX 2.3 / 2.4\par}\vspace{2.0mm}
+  {\fontsize{8.9pt}{13.0pt}\selectfont\color{ManInk}本手册每页讲清一个主题：书中全部示例页均由构建脚本直接编译仓库中的真实模板和示例生成，代码、说明与排版效果放在同一页里，方便随时对照查阅。}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\vspace{0pt}
+  \ManualMiniThumb{0.315}{thumb-academy}{academy（默认）}\hfill
+  \ManualMiniThumb{0.315}{thumb-swiss}{swiss / refined}\hfill
+  \ManualMiniThumb{0.315}{thumb-minimal}{minimal 封面}
+\end{minipage}\par\vspace{2.8mm}
+
+\noindent\begin{minipage}[t]{0.322\linewidth}\vspace{0pt}
+  \GuideTipBox{在线文档（docs/*.md）}{收录全部 25 项选项说明与完整可复制代码，适合写作时按关键字检索。}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.322\linewidth}\vspace{0pt}
+  \GuideTipBox{2 页双面速查卡（随包附送）}{一张 A4 纸正反打印，汇总导言区常用配置、LyX 组件与常见报错，方便放在手边查阅。}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.322\linewidth}\vspace{0pt}
+  \GuideTipBox{本 16 页图文手册（阅读版）}{代码、LyX 操作示意与真实编译效果排在同一页里，先看样式再改选项，并标明注意事项。}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideSubHead{按需要查阅（点击右侧页码可直接跳转到第 2–16 页）}
+\begin{GuideTable}[8.5pt]
+\setlength{\tabcolsep}{4.6pt}%
+\renewcommand{\arraystretch}{1.17}%
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}X l @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 您现在想做什么 & \sffamily\bfseries 对应页面内容与示例 & \sffamily\bfseries 页码 \\
+  \midrule
+  了解基本用法并花五分钟试排 & 文档类、宏包与外部宏包的分工 + 四步上手练习与改前改后对比 & \GuideGoPage{sec:g-p02}{快速上手} \\
+  查看六套版式样式与注意事项 & 第 3 页 2×2 大图展前 4 套，第 4 页展 \MC{moss}/\MC{swiss} 与版式选择建议表 & \GuideGoPage{sec:g-p03}{版式上} · \GuideGoPage{sec:g-p04}{下} \\
+  比较简约版、修饰版与十套色板 & 2×2 放大局部对比（含 \MC{palette=mono} 纯灰打印）+ 10 套 sRGB 色板实样 & \GuideGoPage{sec:g-p05}{修饰与色板} \\
+  设置饮水、传统宋体/黑体/楷体 & 2×2 放大字体对比 + 四项字体选项与换电脑/Overleaf 核对清单 & \GuideGoPage{sec:g-p06}{字体配置} \\
+  写好题名、多作者角标与圈码脚注 & 首页题名区与页底圈码脚注放大效果 + \MC{\textbackslash thanks}/\MC{authornote} 用法对照 & \GuideGoPage{sec:g-p07}{元数据与脚注} \\
+  排假设、定理、算法与英文摘要 & 楷体定理、宋体证明、跨页算法框与英文摘要同页对照 & \GuideGoPage{sec:g-p08}{理论与算法} \\
+  配国标文献、Biber 与附录编号 & 四种文献模式对比 + 国标文献列表、\MC{\textbackslash acadappendix} 与改用 \MC{natbib} 四步 & \GuideGoPage{sec:g-p09}{文献与附录} \\
+  导入 Stata / R 回归表与窄表表注 & 三种表格用法对照 + 外部多面板表、窄表表注效果与导出脚本示例 & \GuideGoPage{sec:g-p10}{实证回归表} \\
+  排多面板子图、双语题与横向宽表 & \MC{subcaption} 双面板实证图 + $90^\circ$ 横向七列稳健性宽表效果 & \GuideGoPage{sec:g-p11}{子图与横表} \\
+  切换双盲审稿版并核对隐藏范围 & 公开版与双盲版首页、文末声明并排对比 + 送审前人工核对清单 & \GuideGoPage{sec:g-p12}{双盲评审} \\
+  用 LyX 2.3/2.4 写作与查 10 组件 & 第 13 页看 5 项设置与 10 项组件表，第 14 页看浮动体图与导出效果 & \GuideGoPage{sec:g-p13}{LyX 配置} · \GuideGoPage{sec:g-p14}{效果} \\
+  排查常见报错、投稿核对与查源码 & 第 15 页四步排查与 10 错解法，第 16 页核对清单与 15 个模块说明 & \GuideGoPage{sec:g-p15}{报错排查} · \GuideGoPage{sec:g-p16}{核对} \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideSubHead{下载前先选压缩包：GitHub Releases 提供五份发行包（每包均附 2 页双面速查卡）}
+\begin{GuideTable}[8.2pt]
+\setlength{\tabcolsep}{4.0pt}%
+\renewcommand{\arraystretch}{1.20}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 压缩包名称 & \sffamily\bfseries 适用环境与用户 & \sffamily\bfseries 基本用法与注意事项 \\
+  \midrule
+  \MC{acadpaper-latex-xelatex-*.zip} & \textbf{推荐首选}：全平台 / Overleaf & 内置 15 个 \MC{.sty} 与双模板；解压到空目录跑 \MC{latexmk -xelatex} \\
+  \MC{acadpaper-latex-pdflatex-*.zip} & 仅限 Windows 本机 pdfLaTeX & 内置 15 个 \MC{.sty}；不支持 macOS、Linux 与 Overleaf \\
+  \MC{acadpaper-lyx-xelatex-*.zip} & 全平台 LyX 2.3 / 2.4 首选 & 根目录同含基础与增强模板；\MC{optional-module/} 附安装说明 \\
+  \MC{acadpaper-lyx-pdflatex-*.zip} & 仅限 Windows LyX + pdfLaTeX & 免装模块的基础模板，直接导出 \MC{PDF (pdflatex)} \\
+  \MC{acadpaper-tds-*.zip} & 多篇论文长期全局安装 & 解压至 \MC{TEXMFHOME} 并执行 \MC{mktexlsr}（不含起步模板） \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideNoteBox{阅读说明}{%
+  本手册用\textbf{\color{ManStruct}蓝色}区分结构标题、命令与代码，用\textbf{\color{ManAction}青色}标出操作建议，用\textbf{\color{ManWarn}灰紫色}标出容易出错的注意事项。全书所有页面示例均直接编译自 \ManualVersion\ 真实模板，未作人工修图。}
+
+% ============================================================================
+% PAGE 2: THREE-LAYER SETUP & 5-MINUTE HANDS-ON EXERCISE
+% ============================================================================
+\GuidePageBanner{02 · 快速上手}{先看各项设置写在哪里，再花五分钟试排}{写选项前先确认应放在文档类、宏包还是外部扩展中，再通过四步练习看到“只改导言区、不改正文”的效果。}{sec:g-p02}
+
+\noindent\begin{minipage}[t]{0.61\linewidth}\vspace{0pt}
+  \GuideSubHead{三层分工（选项不要写错位置）}
+  \begin{GuideTable}[8.4pt]
+  \setlength{\tabcolsep}{4.0pt}%
+  \begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 所在层级 & \sffamily\bfseries 代表语句 / 文件 & \sffamily\bfseries 负责范围与常见冲突 \\
+    \midrule
+    \textbf{1. 文档类层} & \MC{\textbackslash documentclass[...]} \MC{\{ctexart\}} & 仅放字号、纸张与 \MC{UTF8,fontset=none}；漏写 \MC{fontset=none} 会与字体选项冲突 \\
+    \textbf{2. 宏包主层} & \MC{\textbackslash usepackage[...]} \MC{\{acadpaper\}} & 统筹 25 项版式、色板、字体、文献与双盲；\textbf{勿再加载} \MC{setspace}、\MC{zhlineskip} 或重配 \MC{geometry}/\MC{hyperref} \\
+    \textbf{3. 外部扩展} & \MC{siunitx} / \MC{subcaption} / \MC{longtable} & 按需写在 \MC{acadpaper} 之后；LyX 菜单另由可选 \MC{acadpaper.module} 提供 \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{0pt}
+  \vspace{4.0mm}
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{ManRule}{white}{%
+    \resizebox{\dimexpr\linewidth-2\fboxrule\relax}{!}{%
+    \begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize\sffamily]
+      \fill[ManBg] (0,0) rectangle (68,46);
+      \node[anchor=west,text=ManInk,font=\footnotesize\bfseries] at (2.5,42.0) {导言区设置的三层结构};
+      \draw[ManAction!70!ManRule,fill=ManActionBg] (3,28.8) rectangle (65,38.4);
+      \node[anchor=west,text=ManAction,font=\scriptsize\bfseries] at (5,35.3) {第 3 层 · 外部扩展与 LyX 模块};
+      \node[anchor=west,text=ManMuted,font=\tiny] at (5,31.4) {siunitx / subcaption / longtable / acadpaper.module};
+      \draw[ManStruct,line width=0.75pt,fill=ManCard] (3,15.6) rectangle (65,27.0);
+      \node[anchor=west,text=ManStruct,font=\scriptsize\bfseries] at (5,23.6) {第 2 层 · acadpaper（15 个 .sty）};
+      \node[anchor=west,text=ManInk,font=\tiny] at (5,19.2) {6 版式 · 10 色板 · 10 字体 · 文献 · 双盲 · 表注};
+      \draw[ManRule,fill=white] (3,2.6) rectangle (65,13.8);
+      \node[anchor=west,text=ManInk,font=\scriptsize\bfseries] at (5,10.5) {第 1 层 · ctexart 文档类基础};
+      \node[anchor=west,text=ManMuted,font=\tiny] at (5,6.1) {11pt · a4paper · UTF8 · fontset=none · oneside};
+    \end{tikzpicture}}%
+  }
+\end{minipage}\par\vspace{1.2mm}
+
+\GuideSubHead{五分钟上手练习（复制 \MC{paper\_xelatex.tex} 副本，依次修改四处并运行 \MC{latexmk -xelatex}）}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.2pt}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.35\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 步骤 & \sffamily\bfseries 导言区修改内容 & \sffamily\bfseries 重编后能看到的明显变化 & \sffamily\bfseries 哪些内容不需要改动 \\
+  \midrule
+  \textbf{第 1 步} & 把 \MC{layout=academy,ornament=auto} 改为 \MC{layout=swiss,ornament=refined} & 首页标题切换为深蓝灰居中样式，一级节标题外侧出现短竖条，摘要与定理框出现浅色底纹，表 1 表头出现浅灰蓝底色。 & 正文段落、公式编号、表 1–3 数值、图表交叉引用与参考文献一字不改。 \\
+  \textbf{第 2 步} & 在选项中追加 \MC{kaifont=kaiti} & 第 1 页单位行与第 2 页假设、定理正文切换为传统中易楷体（\MC{simkai}），更接近常见印刷刊物习惯。 & 正文宋体、西文 Libertinus、数学公式以及定义与证明的宋体保持不变。 \\
+  \textbf{第 3 步} & 在选项中追加 \MC{anonymous=true} & 首页作者、单位和致谢脚注自动隐藏；打开 PDF“文件 → 属性”可见 Author 为空，书签栏中也不含作者名。 & 题名、摘要、全部章节、表图与参考文献条目完整保留。 \\
+  \textbf{第 4 步} & 改大表 1 某数值，并在引言补一条 \MC{\textbackslash footnote\{...\}} & 引言脚注自动顺延圈码编号，表 1 小数点与括号标准误仍对齐，页底脚注与首页题注保持左齐。 & 宏包自动维持正文 1.39 倍行距，不会把表格行高或公式撑松。 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideSubHead{真实编译前后对比（仅改第 1 步两项选项，正文一字不改）}
+\noindent\GuideCropCard[22mm 168mm 22mm 23mm]{0.488}{thumb-academy}{改前：\texttt{layout=academy, ornament=minimal}（默认居中钴蓝简约版）}\hfill
+\GuideCropCard[22mm 168mm 22mm 23mm]{0.488}{thumb-swiss}{改后：\texttt{layout=swiss, ornament=refined}（深蓝灰修饰版，不改正文）}\par\vspace{1.8mm}
+
+\GuideTipBox{独立模板包与 TDS 全局安装包怎么选？}{%
+  \textbf{单篇论文、Overleaf 或发给合作者}：直接下载对应引擎的独立包（同目录自带 15 个 \MC{acadpaper*.sty}），解压到空目录即可编译；以后挪动 \MC{.tex}/\MC{.lyx} 时，务必把这 15 个 \MC{.sty} 一并复制过去。\par
+  \textbf{本机多篇长期复用}：下载 \MC{acadpaper-tds-*.zip} 解压到 \MC{kpsewhich -var-value=TEXMFHOME} 返回的目录并执行一次 \MC{mktexlsr}，此后任意文件夹新建文稿均可直接调用 \MC{\textbackslash usepackage\{acadpaper\}}。}
+
+% ============================================================================
+% PAGE 3: SIX LAYOUTS PART 1 (2x2 LARGE SHOWCASE: ACADEMY, OXFORD, CLASSIC, MINIMAL)
+% ============================================================================
+\GuidePageBanner{03 · 六套版式（上）}{四套经典与工作论文版式首页示例}{用 2×2 大图展示真实编译首页（裁去四周部分白边以放大正文细节）；全部版式统一采用纯白纸底、纯黑正文与宋体、楷体层级。}{sec:g-p03}
+
+\begin{center}\vspace{-1.8mm}
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.425}{thumb-academy}{\textbf{1. academy（全局默认）}· \texttt{minimal / cobalt / dual}\\居中传统衬线、钴蓝题名与 32 mm 短横线，灰紫内链。}\hspace{4mm}%
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.425}{thumb-oxford}{\textbf{2. oxford（牛津书卷）}· \texttt{minimal / oxblood / mono}\\纯黑题名与正文，深红 32 mm 短横线点缀，无节下划线。}\par\vspace{2.4mm}
+
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.425}{thumb-classic}{\textbf{3. classic（传统经管期刊）}· \texttt{refined / navy / dual}\\国内经管期刊熟悉的藏青配色，修饰版带浅底与节下细线。}\hspace{4mm}%
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.425}{thumb-minimal}{\textbf{4. minimal（独立无框封面）}· \texttt{minimal / ocean / mono}\\摘要后自动换页，159 mm 版心、无页眉、2 em 无框定理。}
+\end{center}
+
+% ============================================================================
+% PAGE 4: SIX LAYOUTS PART 2 (MOSS, SWISS + FULL 6-LAYOUT SELECTION TABLE)
+% ============================================================================
+\GuidePageBanner{04 · 六套版式（下）}{两套现代版式首页示例与六套版式选择建议}{对比六套版式的默认修饰、链接配色与页边距差异，动笔前可先核对每种版式需要留意的细节。}{sec:g-p04}
+
+\begin{center}\vspace{-1.6mm}
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.435}{thumb-moss}{\textbf{5. moss（深绿左齐风格）}· \texttt{minimal / moss / mono}\\页顶左 30\% 深绿粗线 + 右 70\% 浅灰细线，标题左对齐。}\hspace{4mm}%
+\GuideCropCard[12mm 12mm 12mm 12mm]{0.435}{thumb-swiss}{\textbf{6. swiss（深蓝灰与暗紫红双色）}· \texttt{refined / indigo / dual}\\深蓝灰与暗紫红双色、一级节外侧短竖条、浅灰 \texttt{|} 分隔。}
+\end{center}\vspace{-1.0mm}
+
+\GuideSubHead{六套版式（十一种组合）选择建议与使用注意事项}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.0pt}%
+\begin{tabularx}{\linewidth}{@{} l l l >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 版式 \MC{layout} & \sffamily\bfseries 有效 \MC{ornament} & \sffamily\bfseries 默认色板/链接 & \sffamily\bfseries 典型适用场景 & \sffamily\bfseries 使用注意事项 \\
+  \midrule
+  \MC{academy}（\textbf{默认}） & \MC{minimal}（默）/\MC{refined} & \MC{cobalt}/\MC{dual} & 通用经管与社科工作论文、学位论文 & 题名过长时在 \MC{\textbackslash acadsetup} 填简短 \MC{shorttitle} 防页眉拥挤 \\
+  \MC{oxford} & \MC{minimal}（默）/\MC{refined} & \MC{oxblood}/\MC{mono} & 偏好纯黑严肃排版、仅以深红线点缀 & 英文摘要上下细线较紧凑，注意核对页尾留白 \\
+  \MC{classic} & \MC{refined}（默）/\MC{minimal} & \MC{navy}/\MC{dual} & 国内经管期刊投稿、传统居中风格 & 左右边距 23.5 mm，7 列以上宽表建议调字号或切横向页 \\
+  \MC{minimal} & 仅 \MC{minimal} & \MC{ocean}/\MC{mono} & 工作论文传阅、需要独立封面页 & \textbf{无摘要稿件须设 \MC{coverabstract=false}}，避免封面后空白 \\
+  \MC{moss} & \MC{minimal}（默）/\MC{refined} & \MC{moss}/\MC{mono} & 偏爱左对齐现代网格、清爽双段页顶线 & 左对齐长单位名建议手动加 \MC{\textbackslash\textbackslash} 换行 \\
+  \MC{swiss} & \MC{minimal}（默）/\MC{refined} & \MC{indigo}/\MC{dual} & 层级辨识度强、多面板表与理论模块分明 & 窄表或双语长表题注意核对 \MC{|} 分隔符后的折行 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideTipBox{切换版式与修饰程度只需改两项选项}{%
+  在 \MC{\textbackslash usepackage[layout=...,ornament=auto]\{acadpaper\}} 中，\MC{ornament=auto} 会自动采用各版式的推荐默认修饰（仅 \MC{classic} 默认 \MC{refined}，其余五套默认 \MC{minimal}）；需要强制统一风格时，直接写 \MC{ornament=minimal} 或 \MC{ornament=refined} 即可（\MC{minimal} 版式仅支持 \MC{minimal}）。}
+
+% ============================================================================
+% PAGE 5: MINIMAL VS REFINED (2x2 LARGE ZOOM), TEN PALETTES & MONO PRINT
+% ============================================================================
+\GuidePageBanner{05 · 修饰与色板}{简约版、修饰版与纯灰打印（2×2 放大对比）及十套色板}{用 2×2 局部放大图直接看清底纹与线色差异，下方列出十套 sRGB 色板实样与黑白打印说明。}{sec:g-p05}
+
+\GuideSubHead{同一组假设与定理在四种样式下的 2×2 放大对比}
+\noindent\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{academy-thm}{1. \texttt{academy / minimal}（纯白纸底、细横线清爽结构）}\hfill
+\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{academy-refined-thm}{2. \texttt{academy / refined}（淡紫假设底纹 + 浅蓝定理底纹）}\par\vspace{2.0mm}
+
+\noindent\GuideCropCard[23mm 193mm 23mm 24mm]{0.488}{thumb-swiss}{3. \texttt{swiss / refined}（深蓝灰与暗紫红双色 + 摘要浅底框）}\hfill
+\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{mono-thm}{4. \texttt{palette=mono}（纯灰度打印模式，不含彩色像素）}\par\vspace{2.0mm}
+
+\GuideSubHead{十套 sRGB 色板实样（直接取自 \MC{acadpaper-palette.sty}，支持黑白打印明度区分）}
+\noindent\begin{minipage}[t]{0.492\linewidth}\vspace{0pt}
+  \begin{GuideTable}[8.1pt]
+  \setlength{\tabcolsep}{3.4pt}%
+  \begin{tabularx}{\linewidth}{@{} l l >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 色板名 & \sffamily\bfseries 主/深/链/底 & \sffamily\bfseries 默认版式与风格 \\
+    \midrule
+    \MC{cobalt} & \ManualSwatchChip{3B4D9B}\,\ManualSwatchChip{24316B}\,\ManualSwatchChip{665178}\,\ManualSwatchChip{EEF2FA} & \MC{academy}（钴蓝+灰紫） \\
+    \MC{oxblood} & \ManualSwatchChip{6B1D2F}\,\ManualSwatchChip{4A1522}\,\ManualSwatchChip{4A3F55}\,\ManualSwatchChip{F3ECE9} & \MC{oxford}（牛津深红） \\
+    \MC{navy} & \ManualSwatchChip{1D4E89}\,\ManualSwatchChip{14253E}\,\ManualSwatchChip{5C486B}\,\ManualSwatchChip{F1F5F9} & \MC{classic}（经管藏青） \\
+    \MC{ocean} & \ManualSwatchChip{1D4B66}\,\ManualSwatchChip{143549}\,\ManualSwatchChip{4A4A68}\,\ManualSwatchChip{EEF2F5} & \MC{minimal}（沉静海蓝） \\
+    \MC{moss} & \ManualSwatchChip{2C4A35}\,\ManualSwatchChip{1E3325}\,\ManualSwatchChip{5B4B3A}\,\ManualSwatchChip{EDF1EE} & \MC{moss}（深绿苔墨） \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\linewidth}\vspace{0pt}
+  \begin{GuideTable}[8.1pt]
+  \setlength{\tabcolsep}{3.4pt}%
+  \begin{tabularx}{\linewidth}{@{} l l >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 色板名 & \sffamily\bfseries 主/深/链/底 & \sffamily\bfseries 默认版式与风格 \\
+    \midrule
+    \MC{indigo} & \ManualSwatchChip{42527A}\,\ManualSwatchChip{232C42}\,\ManualSwatchChip{784D5F}\,\ManualSwatchChip{EEF0F6} & \MC{swiss}（深蓝灰+暗紫红） \\
+    \MC{pine} & \ManualSwatchChip{286555}\,\ManualSwatchChip{21483F}\,\ManualSwatchChip{6B513A}\,\ManualSwatchChip{EAF1EC} & 任意切换（松绿+暖褐） \\
+    \MC{plum} & \ManualSwatchChip{795470}\,\ManualSwatchChip{55384E}\,\ManualSwatchChip{375F6A}\,\ManualSwatchChip{F1E9EE} & 任意切换（低饱和灰紫） \\
+    \MC{graphite} & \ManualSwatchChip{4C5962}\,\ManualSwatchChip{293039}\,\ManualSwatchChip{44464B}\,\ManualSwatchChip{EFF0F0} & 任意切换（冷调石墨灰） \\
+    \MC{mono} & \ManualSwatchChip{262626}\,\ManualSwatchChip{000000}\,\ManualSwatchChip{4D4D4D}\,\ManualSwatchChip{EFEFEF} & 黑白胶印（零彩色像素） \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\par\vspace{1.0mm}
+
+\GuideCodeStrip{常用色板与链接模式组合（直接写入 \textbackslash usepackage[...]\{acadpaper\}）}{%
+  \makebox[72mm][l]{layout=academy,palette=cobalt,linkmode=dual}\% 全局默认：钴蓝引文 + 灰紫内部跳转\\
+  \makebox[72mm][l]{layout=oxford,palette=oxblood,linkmode=black}\% 保留深红细线，仅将可点击链接改纯黑\\
+  \makebox[72mm][l]{layout=academy,ornament=refined,palette=mono}\% 纯灰度黑白打印版，不含彩色像素%
+}\par\vspace{1.2mm}
+
+\GuideTipBox{\MC{linkmode=} 与 \MC{palette=mono} 的分工}{%
+  \MC{linkmode=dual} 用双色区分文献引用与内部图表/公式跳转（\MC{academy}/\MC{classic}/\MC{swiss} 默认）；\MC{linkmode=mono} 统一单色（\MC{oxford}/\MC{minimal}/\MC{moss} 默认）；\MC{linkmode=black} 仅将链接文字改纯黑、保留版式彩线；只有 \MC{palette=mono} 会将全部宏包元素降为纯灰（外部自行插入的彩色图片仍需单独核对灰度可读性）。}
+
+% ============================================================================
+% PAGE 6: FONT CONFIGURATION (2x2 LARGE ZOOM + 4-AXIS MATRIX + RECIPES)
+% ============================================================================
+\GuidePageBanner{06 · 字体配置}{中文字体、独立楷体、定理字体与西文数学组合}{这四项字体选项相互独立；传统“宋体+黑体+楷体”在双引擎下均不使用发虚的伪粗体。}{sec:g-p06}
+
+\GuideSubHead{同一组假设与定理在四种字体设置下的 2×2 放大对比}
+\noindent\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{academy-thm}{1. 默认 \texttt{cjkfont=auto, font=libertinus}（开源饮水 + Libertinus）}\hfill
+\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{font-songhei-thm}{2. 传统 \texttt{cjkfont=songhei, font=stix2}（宋体/黑体/楷体 + STIX Two）}\par\vspace{1.8mm}
+
+\noindent\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{font-kaiti-thm}{3. 只换楷体 \texttt{cjkfont=auto, kaifont=kaiti}（仅定理与单位改用中易楷体）}\hfill
+\GuideCropCard[23mm 203mm 23mm 22mm]{0.488}{font-thmsong-thm}{4. 纯宋体定理 \texttt{cjkfont=auto, thmfont=song}（全部定理正文改宋体）}\par\vspace{1.8mm}
+
+\GuideSubHead{四项独立字体选项速查表（可自由组合，互不覆盖）}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.0pt}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.28\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 选项名称 & \sffamily\bfseries 常用取值 & \sffamily\bfseries 实际效果与双引擎说明 \\
+  \midrule
+  \MC{cjkfont=} & \MC{auto}（默）/ \MC{yinshui} / \MC{songhei} / \MC{adobe} / \MC{windows} / \MC{sourcehan} / \MC{lxgw} / \MC{fandol} & \MC{auto} 优先用开源饮水（含真实粗宋体），缺失时自动改用 Fandol；\MC{songhei} 在 Win/macOS 与双引擎下以黑体配宋体作粗，彻底规避伪粗体；\MC{adobe} 支持 XeLaTeX 系统族名探测 \\
+  \MC{kaifont=} & \MC{auto}（默）/ \MC{kaiti} / \MC{stkaiti} / \MC{adobe} / \MC{fandol} / \MC{yinshui} & 只替换作者单位与定理环境使用的楷体，不改动正文宋体、粗体标题或西文字体；双引擎均有效 \\
+  \MC{thmfont=} & \MC{kai}（默）/ \MC{song} & 假设、定理、命题、引理、推论、假说默认楷体，定义、例、注记、证明保持宋体；设 \MC{thmfont=song} 全部改宋体 \\
+  \MC{font=} & \MC{libertinus}（默）/ \MC{stix2} / \MC{newtx} / \MC{newpx} / \MC{ebgaramond} / \MC{minion} & 独立控制西文与数学字体（XeLaTeX 统一正体大写希腊字母）；\MC{minion} 仅限本机已购授权用户，仓库不含商业字体 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideCallout{换电脑、换引擎或上 Overleaf 时的三项字体核对}{%
+  1.\ \textbf{自动回退}：旧版 TeX Live 或 Overleaf 未预装饮水字体时，保持 \MC{cjkfont=auto} 即可自动切换开源 Fandol 并正常出稿，不要强写 \MC{cjkfont=yinshui}。\par
+  2.\ \textbf{pdfLaTeX 限制}：pdfLaTeX 不支持直接加载 \MC{cjkfont=fandol}（宏包会明确报错并给出替代值）；Windows 本机 pdfLaTeX 请改用 \MC{cjkfont=songhei} 或 \MC{windows}。\par
+  3.\ \textbf{嵌入核验}：运行 \MC{pdffonts paper.pdf}（或查看 PDF“文件 → 属性 → 字体”），确认全部字体 \MC{emb=yes} 且未退回陌生字体；放大看一级节标题与表头粗体汉字，笔画应无重影。}
+
+% ============================================================================
+% PAGE 7: TITLE, AUTHORS, AFFILIATIONS, FOOTNOTES & \acadsetup
+% ============================================================================
+\GuidePageBanner{07 · 元数据与脚注}{题名、多作者角标、圈码脚注与 \MC{\textbackslash acadsetup}}{元数据字段留空即自动隐藏对应行；首页题注、基金说明与正文圈码脚注统一沿同一左边界对齐。}{sec:g-p07}
+
+\noindent\begin{minipage}[t]{0.50\linewidth}\vspace{0pt}
+  \GuideCodeStrip{标准导言区元数据写法（直接替换文字）}{%
+    \textbackslash acadsetup\{\\
+    \ \ shorttitle  = \{页眉左侧简短标题\},\\
+    \ \ subtitle    = \{副标题，不需要可直接删行\},\\
+    \ \ affiliation = \{1. 第一学院；2. 第二研究院\},\\
+    \ \ authornote  = \{基金资助与致谢（双盲自动隐藏）\},\\
+    \ \ keywords    = \{关键词一；关键词二；关键词三\},\\
+    \ \ jel         = \{C14, C88\} \% 非经管可留空隐藏\\
+    \}\\
+    \textbackslash author\{甲\textbackslash acadaffilmark\{1\}\textbackslash thanks\{通讯。\}\textbackslash and 乙\textbackslash acadaffilmark\{2\}\}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+  \begin{GuideTable}[8.1pt]
+  \setlength{\tabcolsep}{3.5pt}%
+  \begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 命令或键名 & \sffamily\bfseries 作用与使用规则 \\
+    \midrule
+    \MC{\textbackslash thanks\{...\}} & 给作者打通讯星号并输出页底注（\textbf{勿再叠用 \MC{\textbackslash acadcorr}}） \\
+    \MC{\textbackslash acadcorr} & 仅在作者名后打通讯符号、无页底脚注时单用 \\
+    \MC{corrsymbol=} & \MC{star}（*）/ \MC{fullstar} / \MC{hexstar} / \MC{dagger}（†）/ \MC{sharp}（\#） \\
+    \MC{authornote=} & 首页底部无编号资助/致谢，\MC{anonymous=true} 自动隐藏 \\
+    \MC{\textbackslash acadthanks\{...\}} & 在正文中途追加首页同款无标号致谢脚注 \\
+    \MC{extrafields=} & 扩展非身份字段（如研究方向），\textbf{双盲模式不隐藏} \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideSubHead{局部放大对比：首页题名摘要区与页底两区脚注对齐效果}
+\begin{center}\vspace{-1.4mm}
+\GuideCropCard[23mm 174mm 23mm 26mm]{0.84}{thumb-academy}{首页上半区效果：主副标题、单位上标（\texttt{\textbackslash acadaffilmark}）、通讯星号、单位、日期、摘要、关键词与 JEL 分类号}\par\vspace{1.6mm}
+\GuideCropCard[23mm 21mm 23mm 250mm]{0.84}{thumb-academy}{首页底部脚注区效果：通讯作者注、无标号基金说明与正文圈码脚注左对齐，自动留出 4.5 pt 间距}
+\end{center}\vspace{-1.2mm}
+
+\GuideCallout{题注与脚注三条常见误用}{%
+  1.\ \textbf{双星号误用}：\MC{\textbackslash thanks\{...\}} 自身会在作者名旁输出星号，若前面又写了 \MC{\textbackslash acadcorr}，正文会叠出双星号。\par
+  2.\ \textbf{双盲泄露风险}：基金项目号、致谢机构或作者简介必须放进 \MC{authornote} 或 \MC{\textbackslash thanks}，不要写入 \MC{extrafields}。\par
+  3.\ \textbf{超 20 条脚注}：正文脚注 1–20 自动输出圈码编号，第 21 条起自动切为半角括号 \MC{(21)}，且 PDF 文本提取无乱码。}
+
+% ============================================================================
+% PAGE 8: THEOREMS, ALGORITHMS, CROSS-REFS & ENGLISH ABSTRACT
+% ============================================================================
+\GuidePageBanner{08 · 理论与算法}{理论环境、跨页算法、中文交叉引用与英文摘要}{假设、定理、命题、假说默认排楷体，定义、例、注记与证明保持宋体；算法框支持跨页续标与嵌套列表。}{sec:g-p08}
+
+\noindent\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \GuideCodeStrip{理论环境、引用与英文摘要写法}{%
+    \textbackslash begin\{assumption\}[条件均值独立]\textbackslash label\{asmp:1\}\\
+    \ \ 正文内容……\textbackslash end\{assumption\}\\
+    在\textbackslash acadref\{假设\}\{asmp:1\}与式\textbackslash eqref\{eq:1\}下：\\
+    \textbackslash begin\{acadalgorithm\}[alg:1]\{求解流程\}\\
+    \ \ \textbackslash item \textbackslash textbf\{步骤名\}：详细说明文字。\\
+    \textbackslash end\{acadalgorithm\}\\
+    \textbackslash begin\{acadenabstract\}[JEL Classification]\%\\
+    \ \ \{English Title\}\{Kw 1; Kw 2\}\{C14, C88\}\\
+    \ \ English abstract...\textbackslash end\{acadenabstract\}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}\vspace{0pt}
+  \begin{GuideTable}[8.1pt]
+  \setlength{\tabcolsep}{3.4pt}%
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 环境 / 命令 & \sffamily\bfseries 默认字体 & \sffamily\bfseries 编号与版式行为 \\
+    \midrule
+    \MC{assumption} / \MC{hypothesis} & 楷体（\MC{thmfont}） & 独立编号，支持 \MC{*} 无编号；修饰版带浅紫底 \\
+    \MC{theorem} / \MC{proposition} / \MC{lemma} / \MC{corollary} & 楷体（\MC{thmfont}） & 独立编号，修饰版带浅蓝底与左侧细线 \\
+    \MC{definition} / \MC{example} / \MC{remark} / \MC{proof} & 宋体正文 & 证明末自动附 \MC{\textbackslash qed}（末行为公式用 \MC{\textbackslash qedhere}） \\
+    \MC{acadalgorithm} & 宋体正文 & 三线可跨页框，续页自动补顶线与“（续）” \\
+    \MC{\textbackslash acadref\{表\}\{lab\}} / \MC{\textbackslash eqref} & 与正文同 & 整段可点击，XeLaTeX 后续汉字自动补微距 \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideSubHead{实际排版对照：理论推导（左）、跨页算法框与结构化英文摘要（右）}
+\noindent\GuideCropCard[23mm 155mm 23mm 21mm]{0.490}{academy-thm}{假设 1、定理 1（楷体）与证明（宋体）排版效果}\hfill
+\begin{minipage}[t]{0.490\linewidth}\vspace{0pt}
+  \GuideCropCard[23mm 53mm 23mm 192mm]{1.0}{academy-alg}{算法 1：可跨页多步算法框（支持标签引用与嵌套列表）}\par\vspace{1.8mm}
+  \GuideCropCard[23mm 69mm 23mm 162mm]{1.0}{academy-enabs}{文末结构化英文摘要（含自定义分类标签行）}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideTipBox{英文摘要隐藏分类行、多行公式行距与 \MC{\textbackslash eqref} 细节}{%
+  1.\ \MC{acadenabstract} 接收 1 个可选参数（默认 \MC{JEL Classification}）与 3 个必填花括号参数（英文题名、关键词、分类号）；若非经济学稿件无需分类行，须写为 \MC{\{英文题名\}\{关键词\}\{\}}，传入空花括号即自动隐藏整行，不要直接删去第 3 对花括号。\par
+  2.\ 多行公式（\MC{align}/\MC{gather}）已内置紧凑行距隔离，不会压扁前一段中文正文的行距；\MC{\textbackslash eqref\{...\}} 统一输出半角圆括号 \MC{(1)} 并支持在章节标题与书签中安全展开。}
+
+\GuideCodeStrip{常用理论变体写法：无编号定理、公式末证毕符与中文交叉引用}{%
+  \textbackslash begin\{theorem*\}[无编号结论] ... \textbackslash end\{theorem*\} \quad \% 加星号不参与全局编号\\
+  \textbackslash begin\{proof\} ... \textbackslash[\ a = b \textbackslash qedhere\ \textbackslash]\textbackslash end\{proof\} \quad \% 证明末行为公式时用 \textbackslash qedhere 避免空行\\
+  由\textbackslash acadref\{假设\}\{asmp:1\}、\textbackslash acadref\{表\}\{tab:1\}与式\textbackslash eqref\{eq:1\}可得： \% 中文与编号整段可点击%
+}\par
+
+% ============================================================================
+% PAGE 9: BIBLIOGRAPHY MODES, BIBER WORKFLOW & APPENDIX RESET
+% ============================================================================
+\GuidePageBanner{09 · 文献与附录}{参考文献四种模式、国标 Biber 流程与附录编号重置}{默认推荐 \MC{biblatex + gb7714-2015ay}，自动排印中英文混排著者—出版年制，保留双作者“和”并避免单条文献跨页断开。}{sec:g-p09}
+
+\GuideSubHead{四种参考文献模式对比（按稿件需要选其一，勿混用）}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.0pt}%
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.255\linewidth} >{\raggedright\arraybackslash}p{0.240\linewidth} >{\raggedright\arraybackslash}p{0.185\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 导言区配置 & \sffamily\bfseries 必须配套命令 & \sffamily\bfseries 编译顺序 & \sffamily\bfseries 特点与适用场景 \\
+  \midrule
+  \MC{bib=biblatex, bibstyle=gb7714-2015ay}（\textbf{推荐}） & \MC{\textbackslash addbibresource\{refs.bib\}} 与 \MC{\textbackslash printbibliography} & \MC{xelatex → biber → xelatex×2} & 符合 GB/T 7714-2015，保留双作者“和”而不截断为“等”，直接兼容 \MC{\textbackslash citep}/\MC{\textbackslash citet} \\
+  \MC{bib=natbib} & \MC{\textbackslash bibliographystyle\{...\}} 与 \MC{\textbackslash bibliography\{refs\}} & \MC{xelatex → bibtex → xelatex×2} & 适合沿用传统 \MC{.bst} 样式的旧稿或只跑 BibTeX 的合作者环境 \\
+  \MC{bib=manual} & \MC{\textbackslash begin\{acadbiblist\} \textbackslash item ...} & \MC{xelatex×2} & 适合仅需手排几条文献、不维护 \MC{.bib} 的短评或实证示例 \\
+  \MC{bib=none} & 无需任何文献命令 & \MC{xelatex×2} & 适合完全无文献的讲义、提纲或单节测试稿 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+\GuideSubHead{实际排版对照：GB/T 7714-2015 中英文混排文献列表（左）与附录公式重置（右）}
+\noindent\GuideCropCard[23mm 141mm 23mm 85mm]{0.530}{academy-bib}{国标著者—出版年文献列表（悬挂缩进 2 汉字，双作者完整列出）}\hfill
+\GuideCropCard[23mm 187mm 23mm 19mm]{0.450}{academy-app}{\texttt{\textbackslash acadappendix} 附录 A / B：公式重置为 (A1)/(B1) 且跳转与正文隔离}\par\vspace{1.8mm}
+
+\noindent\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{附录编号范围与进入命令}{%
+    \% 默认 eq 仅重置公式；appendixnum=all 同步重置表图：\\
+    \textbackslash usepackage[appendixnum=all,...]\{acadpaper\}\\
+    \% 正文末尾调用一次（自动换页，勿重复调用）：\\
+    \textbackslash acadappendix\\
+    \textbackslash section\{补充推导与稳健性结果\}%
+  }\par\vspace{1.8mm}
+  \GuideCodeStrip{切回传统 BibTeX（natbib）须同步改四处}{%
+    1.\ 导言区：bib=natbib（删去 bibstyle=...）\\
+    2.\ 导言区：删去 \textbackslash addbibresource\{refs.bib\}\\
+    3.\ 文末：\textbackslash bibliographystyle\{gbt7714-author-year\}\\
+    \ \ \ \ \textbackslash bibliography\{refs\}\\
+    4.\ 编译顺序：改跑 xelatex → bibtex → xelatex（×2）%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCallout{参考文献与附录三条常见误用}{%
+    1.\ \textbf{漏写 \MC{bib=biblatex}}：精简导言区时若误删 \MC{bib=}，默认会回落到 \MC{natbib}，导致 \MC{\textbackslash addbibresource} 报未定义。\par
+    2.\ \textbf{引文显示粗体键名}：多为编辑器误调了 \MC{bibtex} 而非 \MC{biber}，或跑完 \MC{biber} 后少编了后两遍 XeLaTeX。\par
+    3.\ \textbf{重复调用 \MC{\textbackslash acadappendix}}：全稿只写一次，之后各节正常用 \MC{\textbackslash section} 即自动编号为附录 A、B、C。}
+  \GuideTipBox{严格分页与两作者规则}{%
+    宏包已默认启用 \MC{maxcitenames=2} 与 \MC{pagebreak=strict}，自动保留双作者“和”而不截断为“等”，并阻止单条文献跨页断开。}
+\end{minipage}\par\vspace{1.4mm}
+
+\GuideSubHead{正文常用引文命令速查（\MC{bib=biblatex} 已启用 \MC{natbib} 兼容，命令写法与 \MC{natbib} 一致）}
+\begin{GuideTable}[8.2pt]
+\setlength{\tabcolsep}{4.0pt}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 引文命令 & \sffamily\bfseries 示例写法 & \sffamily\bfseries 输出样式与适用语境 \\
+  \midrule
+  \MC{\textbackslash citep\{k1,k2\}} & \MC{\textbackslash citep\{smith2021,chen2022a\}} & 括号引文：(陈致远和周文博, 2022a; Smith, Rivera, 2021)，用于句末 \\
+  \MC{\textbackslash citet\{key\}} & 正如\MC{\textbackslash citet\{lin2020\}}所指出 & 叙事引文：林启明 (2020)，用于作者作句子主语 \\
+  \MC{\textbackslash citet[第3节]\{key\}} & \MC{\textbackslash citet[第3节]\{miller2023\}} & 带页码或章节定位：Miller et al. (2023) 第 3 节 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+% ============================================================================
+% PAGE 10: EMPIRICAL REGRESSION TABLES & STATA/R IMPORT
+% ============================================================================
+\GuidePageBanner{10 · 实证回归表}{实证回归表：三种表格用法与 Stata / R 外部导入}{用 \MC{\textbackslash input} 直接读入统计脚本生成的回归表片段，配合 \MC{siunitx} 对齐小数点、星号与括号标准误。}{sec:g-p10}
+
+\noindent\begin{minipage}[t]{0.53\linewidth}\vspace{0pt}
+  \GuideSubHead{三种表格用法对照}
+  \begin{GuideTable}[8.2pt]
+  \setlength{\tabcolsep}{3.6pt}%
+  \begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 表格场景 & \sffamily\bfseries 选用方式 & \sffamily\bfseries 说明与注意事项 \\
+    \midrule
+    普通全宽表 & \MC{tabularx} + \MC{\textbackslash acadtablenote} & 全版式保持白底三线，自动对齐版心宽度 \\
+    多面板回归表 & \MC{acadenhancedtable} + \MC{\textbackslash acadpanel} & 修饰版加浅底表头，简约版自动退回白底；退出即复原全局线色 \\
+    窄表（2–4 列） & \MC{acadtablebox} 包裹 \MC{tabular} + 表注 & 自动测算窄表实际宽度，让表注与表格左右齐平 \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\vspace{0pt}
+  \vspace{2.6mm}
+  \GuideCodeStrip{导入外部回归表片段必需导言配置}{%
+    \textbackslash usepackage\{siunitx\} \% 写在 acadpaper 之后\\
+    \textbackslash providecommand\{\textbackslash sym\}[1]\{\#1\} \% 兼容 esttab\\
+    \% 在 table 环境内直接导入外部 .tex 片段：\\
+    \textbackslash begin\{acadenhancedtable\}\\
+    \ \ \textbackslash input\{tables/empirical\_reg\_sample\}\\
+    \textbackslash end\{acadenhancedtable\}%
+  }
+\end{minipage}\par\vspace{1.6mm}
+
+\GuideSubHead{实际排版对照：外部导入多面板回归表（左）与窄表同宽表注（右）}
+\noindent\GuideCropCard[22mm 166mm 22mm 26mm]{0.600}{emp-public-table}{表 1：\texttt{\textbackslash input} 外部导入多面板回归表（含双语表题、\texttt{siunitx} 对齐与表注）}\hfill
+\GuideCropCard[48mm 99mm 48mm 138mm]{0.380}{emp-public-narrow}{表 2：\texttt{acadtablebox} 窄表同宽表注效果}\par\vspace{1.6mm}
+
+\GuideSubHead{Stata \MC{esttab} 与 R \MC{modelsummary} 最小导出片段（直接复用）}
+\noindent\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{Stata esttab（导出纯 tabular 片段）}{%
+    esttab m1 m2 m3 using "tables/reg\_main.tex", ///\\
+    \ \ replace booktabs fragment nonotes se ///\\
+    \ \ star(* 0.1 ** 0.05 *** 0.01) b(3) se(3) alignment(S)%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{R modelsummary（导出纯表格片段）}{%
+    modelsummary(list("(1)"=m1, "(2)"=m2, "(3)"=m3),\\
+    \ \ output="tables/reg\_main.tex", stars=c('*'=.1,'**'=.05,'***'=.01),\\
+    \ \ gof\_omit="AIC|BIC|Log", align="lddd")%
+  }
+\end{minipage}\par\vspace{1.4mm}
+
+\GuideCallout{实证表格三条注意事项}{%
+  1.\ \textbf{\MC{siunitx} \MC{S} 列花括号}：表头文字、中文“是/否”与带逗号的样本量 \MC{\{6,000\}} 必须用花括号括起，否则会报数字解析错。\par
+  2.\ \textbf{列格式首尾禁写 \MC{@\{\}}}：含浅底表头 \MC{\textbackslash acadrowhead} 的增强表若写 \MC{@\{\}} 会使底纹左右留缺口；普通白底表不受限。\par
+  3.\ \textbf{字号、楷体表与纯黑表注}：微调表格字号用 \MC{\textbackslash acadtablesize\{9pt\}}；定性文字表用 \MC{\textbackslash acadtblkai} 切楷体；导言区 \MC{\textbackslash acadSetNoteColor\{black\}} 可同步把表注标签与文字改为纯黑。}
+
+% ============================================================================
+% PAGE 11: MULTI-PANEL FIGURES, BILINGUAL CAPTIONS & LANDSCAPE TABLES
+% ============================================================================
+\GuidePageBanner{11 · 子图与横表}{多面板子图、双语图表标题、横向宽表与长表续页}{配合 \MC{subcaption}、\MC{longtable} 与 \MC{acadfig-stata} 导出的矢量 PDF 或 450 DPI PNG 插图使用。}{sec:g-p11}
+
+\noindent\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{多面板子图 + 双语图题（无需外部 bicaption）}{%
+    \textbackslash usepackage\{subcaption\} \% 导言区加载\\
+    \textbackslash begin\{figure\}[!htbp]\textbackslash centering\\
+    \ \ \textbackslash begin\{subfigure\}[b]\{0.48\textbackslash textwidth\} ... \textbackslash end\{subfigure\}\textbackslash hfill\\
+    \ \ \textbackslash begin\{subfigure\}[b]\{0.48\textbackslash textwidth\} ... \textbackslash end\{subfigure\}\\
+    \ \ \textbackslash caption\{中文图题\}\textbackslash acadbien\{English Caption\}\textbackslash acadfignote\{...\}\\
+    \textbackslash end\{figure\}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{90 度横排宽表与跨页 longtable 续表标题}{%
+    \% 1. 横排宽表（导言区须开启 landscape=true）：\\
+    \textbackslash begin\{acadlandscape\}\textbackslash begin\{table\}[p] ... \textbackslash end\{table\}\textbackslash end\{acadlandscape\}\\
+    \% 2. 跨页 longtable 续页表头（已内置换行，直连 \textbackslash toprule）：\\
+    \textbackslash acadlongtablecontcaption\{5\}\{稳健性检验全样本结果\}\\
+    \textbackslash toprule ... \textbackslash endhead%
+  }
+\end{minipage}\par\vspace{1.6mm}
+
+\GuideSubHead{实际排版效果：双面板实证图（上）与 90 度横向七列稳健性宽表（下）}
+\begin{center}\vspace{-1.6mm}
+\GuideCropCard[22mm 25mm 22mm 201mm]{0.81}{emp-public-fig}{图 1：双面板实证图效果（\texttt{subcaption} + \texttt{\textbackslash acadbien} 自动生成 \texttt{Figure 1} 与图注；实际写作可直接插入 \texttt{acadfig-stata} 图形）}\par\vspace{1.6mm}
+\GuideCropCard[16mm 40mm 16mm 40mm]{0.87}{emp-public-land}{表 3：\texttt{acadlandscape} 90 度横向七列宽表效果（PDF 自动横向旋转、底边居中正向页码，退出后自动恢复纵向与页眉）}
+\end{center}\vspace{-1.4mm}
+
+\GuideTipBox{插图与横向页三条注意事项}{%
+  1.\ \MC{acadlandscape} 内表格推荐用 \MC{\textbackslash begin\{table\}[p]} 垂直居中；单图配窄图注可用 \MC{acadfigurebox} 自动对齐图宽。\par
+  2.\ \MC{\textbackslash acadbien[Table A1]\{...\}} 默认自动生成与中文同步的 \MC{Table N} / \MC{Figure N}，附录中传入可选前缀即可自定义。\par
+  3.\ 配合 \MC{acadfig-stata} 使用时，直接导出矢量 PDF 或 450 DPI PNG 用 \MC{\textbackslash includegraphics} 嵌入，正文图注留在 LaTeX 层统一字体与字号。}
+
+% ============================================================================
+% PAGE 12: DOUBLE-BLIND REVIEW & MANUAL CHECK SCOPE
+% ============================================================================
+\GuidePageBanner{12 · 双盲评审}{双盲审稿切换方法、公开对照与人工核对范围}{导言区只需加上 \MC{anonymous=true}，不改正文即可隐藏作者、单位、致谢、书签与文档属性中的身份信息。}{sec:g-p12}
+
+\GuideSubHead{并排对比：公开版（左）与双盲版（右，仅在导言区加 \MC{anonymous=true}）}
+\noindent\GuideCropCard[23mm 146mm 23mm 23mm]{0.488}{emp-public-p1}{公开版首页：显示作者、单位与“作者前期方法研究（2025）”}\hfill
+\GuideCropCard[23mm 146mm 23mm 23mm]{0.488}{emp-blind-p1}{双盲版首页：作者与单位隐去，自引替换为【匿名文献，2025】}\par\vspace{1.8mm}
+
+\noindent\GuideCropCard[23mm 228mm 23mm 36mm]{0.488}{emp-public-stmt}{公开版文末声明：完整保留致谢与资助、数据、利益冲突三段}\hfill
+\GuideCropCard[23mm 237mm 23mm 36mm]{0.488}{emp-blind-stmt}{双盲版文末声明：带 \texttt{[blindhide]} 的致谢声明自动整段隐藏}\par\vspace{1.8mm}
+
+\noindent\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCodeStrip{正文双盲常用命令（可用于章节标题与书签）}{%
+    \% 1. 行内自引替换（书签同步替换，不泄原文）：\\
+    \textbackslash acadblind[【匿名文献，2025】]\{作者前期研究（2025）\}\\
+    \% 2. 整段非盲审内容（盲审时整段不输出）：\\
+    \textbackslash begin\{acadnonblind\} 仅公开版显示的链接。\textbackslash end\{acadnonblind\}\\
+    \% 3. 文末声明（拼错 blindhide 先隐藏再报错）：\\
+    \textbackslash begin\{acadstatement\}[blindhide]\{致谢\}...\textbackslash end\{acadstatement\}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \begin{GuideTable}[8.1pt]
+  \setlength{\tabcolsep}{3.4pt}%
+  \begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 核对项目 & \sffamily\bfseries 宏包自动处理与人工复查范围 \\
+    \midrule
+    \textbf{\color{ManAction}自动清理} & \MC{\textbackslash author}/\MC{\textbackslash thanks}、\MC{affiliation}/\MC{authornote}、PDF 属性（含 \MC{pdfusetitle}）、书签内 \MC{\textbackslash acadblind}、\MC{[blindhide]} 声明 \\
+    \textbf{\color{ManStruct}异常保护} & 选项拼错、重复冲突或拼错 \MC{blindhide} 会\textbf{先隐藏敏感内容再报错中止} \\
+    \textbf{\color{ManWarn}人工复查} & 外图水印或文件路径、漏标 \MC{\textbackslash acadblind} 的自引机构、参考文献中的个人链接；不要送审报错残留 PDF \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideCallout{双盲送审前五项核对清单（上传投稿系统前逐项检查）}{%
+  1.\ \textbf{核对 PDF 文档属性}：在阅读器点“文件 → 属性”或命令行运行 \MC{pdfinfo paper.pdf}，确认 \MC{Author}、\MC{Subject}、\MC{Keywords} 不含姓名与机构。\par
+  2.\ \textbf{展开 PDF 左侧书签栏}：逐条浏览目录书签，确认章节标题中的 \MC{\textbackslash acadblind} 均已显示替代文字而非原文。\par
+  3.\ \textbf{全文关键词检索}：在 PDF 中按 \MC{Ctrl+F} 搜索作者姓氏、学校院系简称、基金项目号与个人主页域名，确认命中为 0。\par
+  4.\ \textbf{人工核查外部插图与附录}：逐幅放大外部插入的实证图，排查图内注脚、数据来源水印或 Stata/R 脚本导出的本地路径。\par
+  5.\ \textbf{不要误发报错残留 PDF}：若双盲编译过程中出现任何 \MC{\textbackslash PackageError}，须先修正并删除旧 PDF 后重新编译再上传。}
+
+% ============================================================================
+% PAGE 13: LYX 2.3/2.4 SETUP & COMPLETE 10-COMPONENT REFERENCE TABLE
+% ============================================================================
+\GuidePageBanner{13 · LyX 配置}{LyX 2.3 / 2.4 五项关键设置与 10 项增强组件速查}{基础模板（\MC{\textbackslash lyxformat 544}）不用安装模块即可直接导出；安装 \MC{acadpaper.module}（Format 66）后可用菜单或 \MC{Alt+X} 调用 10 项组件。}{sec:g-p13}
+
+\noindent\begin{minipage}[t]{0.52\linewidth}\vspace{0pt}
+  \GuideSubHead{新建空白 LyX 文档五项关键设置（基础模板已预设）}
+  {\fontsize{8.6pt}{12.5pt}\selectfont\raggedright
+  \begin{enumerate}
+    \item \textbf{文档类}：选 \MC{ctex-article}，自定义选项填 \MC{UTF8,fontset=none}，行距保持\textbf{单一（Single）}。
+    \item \textbf{字体与默认输出}：XeLaTeX 勾“使用非 TeX 字体”并设 \MC{PDF (XeTeX)}；pdfLaTeX 取消勾选并设 \MC{PDF (pdflatex)}。
+    \item \textbf{数学选项}：\MC{amsmath}、\MC{amssymb}、\MC{mathtools}、\MC{esint} 四项全部设为\textbf{不加载}。
+    \item \textbf{页边距与 PDF 属性}：保持勾选\textbf{默认边距}；取消勾选\textbf{使用 Hyperref 支持}。
+    \item \textbf{语言与文献}：全文保持\textbf{简体中文}（英文直接打字勿切语言）；文献选 \MC{Biblatex + gb7714-2015ay + biber}，导言区加 \MC{lyx} 且不写 \MC{bib=}。
+  \end{enumerate}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}
+  \vspace{2.2mm}
+  \GuideTipBox{先分清三类文件，再选顺手的插入方式}{%
+    \textbf{三类文件分工}：\MC{.lyx} 模板保存正文与设置；\MC{acadpaper.module} 决定 LyX 菜单与编辑区显示；15 个 \MC{.sty} 决定最终 PDF 排版。\par
+    \textbf{三种插入方式（由稳到快）}：\par
+    1.\ \textbf{复制整块（最稳）}：从 \MC{paper\_enhanced\_xelatex.lyx} 复制浮动体或算法改字；\par
+    2.\ \textbf{菜单点选}：左上角段落样式或 \textbf{插入 → 自定义插入件}；\par
+    3.\ \textbf{\MC{Alt+X} 命令条}：输入下表 \MC{flex-insert ...}；用 \MC{inset-dissolve} 拆除外框且保留文字。}
+\end{minipage}\par\vspace{1.4mm}
+
+\GuideSubHead{可选增强模块（\MC{acadpaper.module}）全部 10 项可视化组件速查表}
+\begin{GuideTable}[8.0pt]
+\setlength{\tabcolsep}{3.6pt}%
+\renewcommand{\arraystretch}{1.20}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.15\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 菜单项名称 & \sffamily\bfseries 编辑区显示标签 & \sffamily\bfseries \MC{Alt+X} 命令条指令 & \sffamily\bfseries 必填参数 & \sffamily\bfseries 可选参数（框内点“插入 → …”）与用法说明 \\
+  \midrule
+  \MC{Acad Algorithm} & 段落样式 \MC{Acadpaper} & \MC{layout Acad\_Algorithm} & \MC{Algorithm Title} & \MC{Algorithm Label}（或在标题框末直接插原生标签） \\
+  \MC{Acad English Abstract} & \MC{Acad English Abstract} & \MC{flex-insert Acad\_English\_Abstract} & \MC{Title / Keywords / Classification} & \MC{Class Label}（默认 \MC{JEL Classification}；后两框留空隐藏） \\
+  \MC{Acad Table Note} & \MC{Table Note} & \MC{flex-insert Acad\_Table\_Note} & — & \MC{Prefix}（默认“注”；须放在表浮动体外框内） \\
+  \MC{Acad Figure Note} & \MC{Figure Note} & \MC{flex-insert Acad\_Figure\_Note} & — & \MC{Prefix}（默认“注”；须放在图浮动体外框内） \\
+  \MC{Acad Enhanced Table} & \MC{Acad Enhanced Table Scope} & \MC{flex-insert Acad\_Enhanced\_Table} & — & 仅包裹含 \MC{\textbackslash acadrowhead} 的浅底表头表格，普通表勿套 \\
+  \MC{Acad Blind Redact} & \MC{Blind Redact} & \MC{flex-insert Acad\_Blind\_Redact} & — & 先拖选文字再插入；\MC{Replacement}（默【匿名隐去】），书签安全 \\
+  \MC{Acad Landscape} & \MC{Acad Landscape Page} & \MC{flex-insert Acad\_Landscape} & — & 跨 2.3/2.4 自动载 \MC{pdflscape}；内部表选位置 \MC{p}、\textbf{勿勾旋转} \\
+  \MC{Acad BiCaption} & \MC{Bilingual Caption (EN)} & \MC{flex-insert Acad\_BiCaption} & — & \MC{Custom Label}；须放在 \MC{[表 1:]} 标题框外紧接其后 \\
+  \MC{Acad Statement} & \MC{Acad Statement} & \MC{flex-insert Acad\_Statement} & \MC{Statement Title} & \MC{Blind Flag} 填精确字样 \MC{blindhide} 随盲审隐藏（拼错报错提醒） \\
+  \MC{Acad Callout} & \MC{Acad Callout} & \MC{flex-insert Acad\_Callout} & \MC{Callout Title} & 支持多段与跨页，样式随 6 套版式自动切换 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}
+
+% ============================================================================
+% PAGE 14: LYX FLOAT NESTING DIAGRAM & REAL LYX 2.4.4 EXPORT SAMPLES
+% ============================================================================
+\GuidePageBanner{14 · LyX 导出效果}{LyX 表格浮动体顺序图与真实 LyX 2.4.4 导出示例}{下方三幅示例均由独立用户目录中的真实 LyX 2.4.4 直接导出 \MC{paper\_enhanced\_xelatex.lyx} 生成。}{sec:g-p14}
+
+\noindent\begin{minipage}[t]{0.57\linewidth}\vspace{0pt}
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{ManRule}{white}{%
+    \resizebox{\dimexpr\linewidth-2\fboxrule\relax}{!}{%
+    \begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize\sffamily]
+      \fill[ManBg] (0,0) rectangle (106,44);
+      \fill[ManStruct!14!white] (0,37.8) rectangle (106,44);
+      \node[anchor=west,text=ManInk,font=\scriptsize\bfseries] at (2.4,40.9) {LyX 编辑区：实证回归表浮动体四步嵌套顺序};
+      \draw[ManWarn!80!white,line width=0.65pt,fill=white] (2.4,2.2) rectangle (103.6,36.0);
+      \node[anchor=west,text=ManWarn,font=\scriptsize\bfseries] at (4.2,33.4) {浮动体：表 (Float: Table) — 双语题与表注必须留在外框内};
+      \draw[ManRule,fill=ManBg] (4.8,26.6) rectangle (101.2,31.0);
+      \node[anchor=west,text=ManInk] at (6.4,28.8) {1.\ \textbf{[表 1:]} 基准双重差分分面板回归结果\ \ {\color{ManMuted}[标签: tab:main]}};
+      \draw[ManCobalt!50!ManRule,fill=ManCard] (4.8,21.2) rectangle (101.2,25.5);
+      \node[anchor=west,text=ManStruct] at (6.4,23.35) {2.\ \textbf{[Bilingual Caption (EN)]} Baseline DID Panel Regressions\ {\color{ManMuted}(放表题框外)}};
+      \draw[ManAction!70!ManRule,dashed,line width=0.55pt,fill=ManActionBg] (4.8,9.8) rectangle (101.2,20.0);
+      \node[anchor=west,text=ManAction,font=\scriptsize\bfseries] at (6.4,17.6) {3.\ [Acad Enhanced Table Scope]（仅当表含 \textbackslash acadrowhead 时套用）};
+      \draw[ManRule,fill=white] (7.2,11.2) rectangle (98.8,15.6);
+      \node[anchor=west,text=ManInk] at (8.8,13.4) {插入 → 文件 → 子文档 → 选 \texttt{tables/reg\_main.tex}（改“所有文件”，选 Input）};
+      \draw[ManRule,fill=ManBg] (4.8,3.8) rectangle (101.2,8.6);
+      \node[anchor=west,text=ManInk] at (6.4,6.2) {4.\ \textbf{[Table Note]} 括号内为聚类标准误；自动按上方表格宽度对齐};
+    \end{tikzpicture}}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.41\linewidth}\vspace{0pt}
+  {\fontsize{8.3pt}{11.8pt}\selectfont\raggedright
+  \textbf{\color{ManAction}安装 \MC{acadpaper.module} 三步（仅一次）}：
+  \begin{enumerate}
+    \item 点 \textbf{帮助 → 关于 LyX} 查“用户目录”，把 \MC{acadpaper.module} 复制进其 \MC{layouts/} 子目录。
+    \item 点 \textbf{工具 → 重新配置}，完成后\textbf{关闭并重启 LyX}。
+    \item 打开文档 → \textbf{文档 → 设置 → 模块} → 添加 \MC{Acadpaper Enhanced Components}。
+  \end{enumerate}
+  \textbf{\color{ManStruct}操作提示}：必填红框填完按右方向键 \MC{→} 跳出（勿按 Enter）；可选参数光标留框内点 \textbf{插入 → 参数名}；随时开 \textbf{视图 → 代码预览栏} 查导出 TeX。}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideSubHead{真实 LyX 2.4.4 导出效果（\MC{paper\_enhanced\_xelatex.lyx}，独立用户目录实测）}
+\noindent\GuideCropCard[22mm 131mm 22mm 21mm]{0.525}{lyx-enhanced-comp}{真实 LyX 2.4 导出第 2 页：模块算法（含嵌套列表）、白底原生表与浅底增强表}\hfill
+\begin{minipage}[t]{0.455\linewidth}\vspace{0pt}
+  \GuideCropCard[22mm 118mm 22mm 122mm]{1.0}{lyx-enhanced-fig}{第 3 页：双语图题与自动对齐图宽的图注}\par\vspace{1.8mm}
+  \GuideCropCard[22mm 122mm 22mm 80mm]{1.0}{lyx-enhanced-enabs}{第 5 页：模块英文摘要与原生附录 A 公式 (A1) 重置}
+\end{minipage}\par\vspace{1.8mm}
+
+\GuideCallout{LyX 2.4 与 LyX 2.3 跨版本文件说明}{%
+  LyX 2.4 默认保存为文件格式 \MC{620}，LyX 2.3 无法直接打开。把稿件发给 LyX 2.3 合作者前，请点击 \textbf{文件 → 导出 → LyX 2.3.x}，并连同 \MC{refs.bib}、外部表图文件与同版 15 个 \MC{.sty} 一并打包发送（本仓库基础与增强模板均保持 \MC{\textbackslash lyxformat 544}，双版本原生打开）。}
+
+\GuideTipBox{LyX 常用快捷键}{%
+  \MC{Ctrl+R} 首次编译预览 PDF · \MC{Ctrl+Shift+R} 刷新已打开的 PDF · \MC{Ctrl+L} 插入 TeX 代码框（用于输入 \MC{hypothesis} 等未入菜单环境）· \MC{Alt+X} 打开底部命令条（输入 \MC{flex-insert ...} 或 \MC{inset-dissolve} 拆除外框不删文字）· \textbf{视图 → 代码预览栏} 实时检查导出 LaTeX 源码。}
+
+% ============================================================================
+% PAGE 15: FOUR-STEP TROUBLESHOOTING GUIDE & TOP 10 ERRORS
+% ============================================================================
+\GuidePageBanner{15 · 常见报错排查}{按四步排查常见报错与查看本机环境}{遇到报错不必急着重装 TeX Live 或乱改正文：先按顺序判断问题出在哪一步，再查下表对照处理。}{sec:g-p15}
+
+\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+\fcolorbox{ManRule}{white}{%
+  \resizebox{\dimexpr\linewidth-2\fboxrule\relax}{!}{%
+  \begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize\sffamily]
+    \fill[ManBg] (0,0) rectangle (184,30);
+    \draw[ManStep1!60!ManRule,line width=0.6pt,fill=white] (2.5,3.2) rectangle (44.0,26.8);
+    \fill[ManStep1] (2.5,20.2) rectangle (44.0,26.8);
+    \node[anchor=west,text=white,font=\scriptsize\bfseries] at (4.0,23.5) {第 1 步 · 缺文件或模块};
+    \node[anchor=west,text=ManInk,font=\fontsize{6.3pt}{8.6pt}\selectfont,align=left] at (3.8,11.6) {查同目录 15 个 .sty\\kpsewhich -all acadpaper.sty\\LyX layouts/ 与重新配置};
+    \draw[->,ManCobalt,line width=1.1pt] (44.4,15.0) -- (48.0,15.0);
+
+    \draw[ManStep2!60!ManRule,line width=0.6pt,fill=white] (48.4,3.2) rectangle (89.9,26.8);
+    \fill[ManStep2] (48.4,20.2) rectangle (89.9,26.8);
+    \node[anchor=west,text=white,font=\scriptsize\bfseries] at (49.9,23.5) {第 2 步 · 编辑器与编译顺序};
+    \node[anchor=west,text=ManInk,font=\fontsize{6.3pt}{8.6pt}\selectfont,align=left] at (49.7,11.6) {确认 XeLaTeX / pdfLaTeX\\确认文献工具 Biber / BibTeX\\开 LyX 代码预览栏看导出};
+    \draw[->,ManCobalt,line width=1.1pt] (90.3,15.0) -- (93.9,15.0);
+
+    \draw[ManStep3!60!ManRule,line width=0.6pt,fill=white] (94.3,3.2) rectangle (135.8,26.8);
+    \fill[ManStep3] (94.3,20.2) rectangle (135.8,26.8);
+    \node[anchor=west,text=white,font=\scriptsize\bfseries] at (95.8,23.5) {第 3 步 · 编译中断报错};
+    \node[anchor=west,text=ManInk,font=\fontsize{6.3pt}{8.6pt}\selectfont,align=left] at (95.6,11.6) {先看 .log 第一条 ! 报错\\查 fontset=none 与宏包冲突\\查 siunitx 花括号与 \textbackslash sym};
+    \draw[->,ManCobalt,line width=1.1pt] (136.2,15.0) -- (139.8,15.0);
+
+    \draw[ManStep4!60!ManRule,line width=0.6pt,fill=white] (140.2,3.2) rectangle (181.5,26.8);
+    \fill[ManStep4] (140.2,20.2) rectangle (181.5,26.8);
+    \node[anchor=west,text=white,font=\scriptsize\bfseries] at (141.7,23.5) {第 4 步 · 版面、字体与双盲};
+    \node[anchor=west,text=ManInk,font=\fontsize{6.3pt}{8.6pt}\selectfont,align=left] at (141.5,11.6) {删 setspace / zhlineskip\\跑 pdffonts 核对嵌入与替换\\核对书签、文档属性与表宽};
+  \end{tikzpicture}}%
+}\par\vspace{2.2mm}
+
+\GuideCodeStrip{三条本机环境检查命令（换电脑或提问反馈前可先运行）}{%
+  \makebox[62mm][l]{xelatex --version}\% 核对 TeX Live 年份（最低要求 2022）\\
+  \makebox[62mm][l]{kpsewhich -var-value=TEXMFHOME}\% 查看本机个人宏包安装根目录\\
+  \makebox[62mm][l]{kpsewhich -all acadpaper.sty}\% 若输出多条路径说明有旧版残留，先删旧版再 mktexlsr%
+}\par\vspace{2.0mm}
+
+\GuideSubHead{十条常见报错与解决办法}
+\begin{GuideTable}[8.5pt]
+\setlength{\tabcolsep}{4.0pt}%
+\renewcommand{\arraystretch}{1.34}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 步骤 & \sffamily\bfseries 报错信息或异常现象 & \sffamily\bfseries 原因与解决办法 \\
+  \midrule
+  1 & \MC{File 'acadpaper.sty' not found} & 误下仓库 \MC{Code → ZIP} 或移动 \MC{.tex} 漏拷 15 个 \MC{.sty}；改用 Releases 独立包或 TDS 解压后执行 \MC{mktexlsr} \\
+  1 & LyX 找不到 \MC{Acadpaper Enhanced Components} & \MC{acadpaper.module} 放错目录或未重启；放入“关于 LyX”用户目录的 \MC{layouts/} 后重新配置并完全重启 \\
+  2 & \MC{Undefined \textbackslash addbibresource} & 改导言区时误删 \MC{bib=biblatex,bibstyle=gb7714-2015ay}；补回即可（若改用 \MC{natbib} 则删除该行） \\
+  2 & 引用显示粗体键名或页眉停在旧节 & 误跑 \MC{bibtex} 或跑完 \MC{biber} 后少编译了后两遍；改用 \MC{latexmk -xelatex} 或完整跑四步 \\
+  3 & \MC{ctexart} 字体选项冲突报错 & \MC{\textbackslash documentclass} 漏写 \MC{fontset=none}；补齐即可 \\
+  3 & pdfLaTeX 报拒绝 \MC{cjkfont=fandol} & pdfLaTeX 不支持直载 Fandol OpenType；Windows 本机换 \MC{cjkfont=songhei} 或 \MC{windows}，其他系统改 XeLaTeX \\
+  3 & \MC{siunitx} \MC{S} 列报错 / \MC{\textbackslash sym} 未定义 & 表头、中文与 \MC{\{6,000\}} 用花括号括起；导言区追加 \MC{\textbackslash providecommand\{\textbackslash sym\}[1]\{\#1\}} \\
+  3 & LyX 导出报 \MC{Option clash for hyperref/amsmath} & 文档设置未关闭 Hyperref 或数学 4 项（\MC{amsmath/amssymb/mathtools/esint}），全部改为不加载 \\
+  4 & 正文行距变松、表格变形或横表歪斜 & 删去多余的 \MC{setspace}/\MC{zhlineskip}；横表放进 \MC{Acad Landscape} 且表本身选 \MC{p}、\textbf{不要勾选旋转} \\
+  4 & 双盲模式报错或仍残留作者信息 & 检查 \MC{acadstatement[blindhide]} 拼写；不要把基金号放 \MC{extrafields}；排查外图水印与漏标 \MC{\textbackslash acadblind} 自引 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}\vspace{1.2mm}
+
+\noindent\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideTipBox{看 \MC{.log} 日志的两条建议}{%
+    1.\ 编译中断时常滚出十余条连锁报错，\textbf{永远先只解决第一条以感叹号 \MC{!} 开头的报错}，重编后其余报错常自动消失。\par
+    2.\ \MC{Underfull \textbackslash hbox} 通常可忽略；超过 \MC{2 pt} 的 \MC{Overfull \textbackslash hbox} 优先调宽表列宽、缩短长行或手动换行。}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+  \GuideCallout{反馈问题或求助时建议附上的四项信息}{%
+    1.\ 上方三条环境检查命令的完整输出；\par
+    2.\ 导言区 \MC{\textbackslash documentclass} 与 \MC{\textbackslash usepackage[...]} 原文；\par
+    3.\ \MC{.log} 第一条 \MC{!} 报错及其前后 5 行上下文；\par
+    4.\ 删去私密正文后仍能复现该报错的 20 行最小示例。}
+\end{minipage}\par
+
+% ============================================================================
+% PAGE 16: CHECKLIST, SUPPORT MATRIX, 15 MODULES & 25 OPTIONS
+% ============================================================================
+\GuidePageBanner{16 · 投稿核对与源码索引}{投稿核对清单、已测环境与 15 个模块 / 25 项选项总览}{投稿或发给合作者前的最后一遍核对，以及进阶定制时可直接查阅的源码模块与选项索引。}{sec:g-p16}
+
+\noindent\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \GuideSubHead{投稿与发给合作者前六项核对清单}
+  {\fontsize{8.6pt}{12.8pt}\selectfont\raggedright
+  \begin{enumerate}
+    \item \textbf{清理占位词}：全文搜“示例 / 某某 / TODO”，确认无模板残字。
+    \item \textbf{双盲完整核对}：审稿稿同时检查正文、页眉、页底脚注、PDF 左侧书签、PDF 文档属性及外部插图。
+    \item \textbf{日志与引用无残留}：日志无严重 \MC{Overfull}、正文无 \MC{[?]} 或粗体键名、页眉与页码收敛。
+    \item \textbf{正文、表格与图形数值一致}：核对正文叙述、回归表与图形中的样本量、点估计与显著性标记完全一致。
+    \item \textbf{附齐依赖文件}：发源码给合作者时，一并打包主 \MC{.tex/.lyx}、\MC{refs.bib}、外部表图目录与同版 15 个 \MC{.sty}。
+    \item \textbf{LyX 跨版本兼容}：发给 LyX 2.3 合作者前，先执行 \textbf{文件 → 导出 → LyX 2.3.x}。
+  \end{enumerate}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}\vspace{0pt}
+  \GuideSubHead{已测与未测环境说明}
+  \begin{GuideTable}[8.2pt]
+  \setlength{\tabcolsep}{3.6pt}%
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.34\linewidth} l >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 环境或检查项 & \sffamily\bfseries 状态 & \sffamily\bfseries 说明 \\
+    \midrule
+    Win 11 + TL 2024（Xe/pdf） & \textbf{\color{ManAction}已实测} & 11 变体、57 项回归、双盲、字体、5 独立包全通过 \\
+    Win 11 + LyX 2.3.5 / 2.4.4 & \textbf{\color{ManAction}已实测} & 基础与 10 项增强模块双版本独立实测通过 \\
+    Ubuntu / Win CI + TL 2026 & \textbf{\color{ManAction}已实测} & GitHub Actions 自动验证 11 变体与回归 \\
+    macOS 本机 / Overleaf & \textbf{\color{ManWarn}未实测} & 按跨平台字体回退设计，尚未实机全量测试 \\
+    外部读者盲测与实体纸样 & \textbf{\color{ManWarn}未实测} & 基于高清屏检与纯灰渲染，未印实体纸样 \\
+    纯英文 \MC{lang=en}（\MC{article}） & 后续规划 & 当前版本明确报错拒绝，专注中文与双语 \\
+    \bottomrule
+  \end{tabularx}
+  \end{GuideTable}
+\end{minipage}\par\vspace{1.6mm}
+
+\GuideSubHead{进阶查阅：15 个 \MC{.sty} 模块说明（由入口 \MC{acadpaper.sty} 自动加载）}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.0pt}%
+\renewcommand{\arraystretch}{1.22}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.28\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 模块分组 & \sffamily\bfseries 文件名（\MC{tex/latex/acadpaper/}） & \sffamily\bfseries 主要作用 \\
+  \midrule
+  1. 入口与选项 & \MC{acadpaper.sty}（1 个） & 唯一版本号来源，解析 25 项选项并按固定顺序加载其余模块 \\
+  2. 语言与本地化 & \MC{acadpaper-lang.sty} & 中文标签、圈码脚注、表图前缀与双语图题名称 \\
+  3. 版面核心与页眉 & \MC{acadpaper-core.sty} & 版心、1.39 行距、多行公式紧凑行距、页眉页脚、脚注两区对齐与附录重置 \\
+  4. 色板与链接 & \MC{acadpaper-palette.sty} & 10 套 sRGB 色板、纯白纸底纯黑正文、\MC{linkmode} 与 \MC{mono} 纯灰控制 \\
+  5. 双引擎字体 & \MC{acadpaper-fonts.sty} & 10 套中文字体预设、独立 \MC{kaifont}、\MC{thmfont} 与西文、数学字体 \\
+  6. 元数据与双盲 & \MC{acadpaper-meta.sty} & \MC{\textbackslash acadsetup}、通讯符号、\MC{\textbackslash acadblind} 书签安全替换与 PDF 文档属性清理 \\
+  7. 文献、组件与 LyX & \MC{acadpaper-bib/components/lyx.sty}（3 个） & 国标文献与防孤行分页、理论/算法/表注/窄表/横排/要点框/声明、LyX 兼容层 \\
+  8. 六套版式定义 & \MC{acadpaper-layout-*.sty}（6 个） & \MC{academy}、\MC{oxford}、\MC{classic}、\MC{minimal}、\MC{moss}、\MC{swiss} 独立视觉定义 \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}\vspace{1.2mm}
+
+\GuideSubHead{全部 25 项公开导言区选项按类总览（完整取值与默认值见仓库 \MC{docs/user-guide.md}）}
+\begin{GuideTable}[8.4pt]
+\setlength{\tabcolsep}{4.0pt}%
+\renewcommand{\arraystretch}{1.20}%
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 功能分类 & \sffamily\bfseries 公开选项键名（共 25 项，与 \MC{acadpaper.sty} 一致） \\
+  \midrule
+  版式与视觉（8） & \MC{layout} · \MC{ornament} · \MC{palette} · \MC{linkmode} · \MC{corrsymbol} · \MC{runninghead} · \MC{sectionrule} · \MC{coverabstract} \\
+  字体与数学（8） & \MC{cjkfont} · \MC{kaifont} · \MC{thmfont} · \MC{font} · \MC{textfont} · \MC{sansfont} · \MC{mathfont} · \MC{cal} \\
+  文献与分页（5） & \MC{bib} · \MC{bibnum} · \MC{bibstyle} · \MC{pagebreak} · \MC{appendixnum} \\
+  双盲与环境（4） & \MC{anonymous} · \MC{landscape} · \MC{lang} · \MC{lyx} \\
+  \bottomrule
+\end{tabularx}
+\end{GuideTable}\vspace{1.2mm}
+
+\GuideTipBox{AcadPub Suite 学术出版工具系列与开源协议（MIT License）}{%
+  \textbf{同系列工具}：\MC{acadpaper}（论文排版，LaTeX / LyX）· \MC{acadtalk-beamer}（研讨会与学术报告幻灯片，Beamer / LyX）· \MC{acadfig-stata}（经管实证期刊图表样式，Stata 16.0+ 无第三方依赖）。\par
+  \textbf{在线仓库与发行页}：\texttt{https://github.com/probmetrics/acadpaper}\quad ·\quad 全部原创代码、模板与手册采用 MIT 协议开源，不含任何闭源商业字体。}
+
+\end{document}

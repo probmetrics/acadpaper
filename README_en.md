@@ -19,13 +19,13 @@ Download the matching bundle from the **[GitHub Releases page](https://github.co
 
 | Editor | Engine | Standalone Archive *(unpack and compile)* | Platform Scope and Starter Template |
 |---|---|---|---|
-| LaTeX | XeLaTeX *(recommended)* | `acadpaper-latex-xelatex-v1.1.1.zip` | Windows / macOS / Linux / **Overleaf** · [`paper_xelatex.tex`](templates/latex/paper_xelatex.tex) (incl. [`paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex)) |
-| LaTeX | pdfLaTeX | `acadpaper-latex-pdflatex-v1.1.1.zip` | **Windows local only** *(use XeLaTeX on macOS, Linux, and Overleaf)* · [`paper_pdflatex.tex`](templates/latex/paper_pdflatex.tex) |
-| LyX 2.3 / 2.4 | XeLaTeX *(recommended)* | `acadpaper-lyx-xelatex-v1.1.1.zip` | Windows / macOS / Linux · Root ships both [`paper_xelatex.lyx`](templates/lyx/paper_xelatex.lyx) and [`paper_enhanced_xelatex.lyx`](templates/lyx/paper_enhanced_xelatex.lyx) alongside `refs.bib` |
-| LyX 2.3 / 2.4 | pdfLaTeX | `acadpaper-lyx-pdflatex-v1.1.1.zip` | **Windows local only** · [`paper_pdflatex.lyx`](templates/lyx/paper_pdflatex.lyx) |
-| Global Install | All | `acadpaper-tds-v1.1.1.zip` | Unpack into `TEXMFHOME` (keeps `tex/latex/acadpaper/`; `acadpaper.module` is at `doc/latex/acadpaper/lyx/acadpaper.module`) |
+| LaTeX | XeLaTeX *(recommended)* | `acadpaper-latex-xelatex-v1.2.0.zip` | Windows / macOS / Linux / **Overleaf** · [`paper_xelatex.tex`](templates/latex/paper_xelatex.tex) (incl. [`paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex)) |
+| LaTeX | pdfLaTeX | `acadpaper-latex-pdflatex-v1.2.0.zip` | **Windows local only** *(use XeLaTeX on macOS, Linux, and Overleaf)* · [`paper_pdflatex.tex`](templates/latex/paper_pdflatex.tex) |
+| LyX 2.3 / 2.4 | XeLaTeX *(recommended)* | `acadpaper-lyx-xelatex-v1.2.0.zip` | Windows / macOS / Linux · Root ships both [`paper_xelatex.lyx`](templates/lyx/paper_xelatex.lyx) and [`paper_enhanced_xelatex.lyx`](templates/lyx/paper_enhanced_xelatex.lyx) alongside `refs.bib` |
+| LyX 2.3 / 2.4 | pdfLaTeX | `acadpaper-lyx-pdflatex-v1.2.0.zip` | **Windows local only** · [`paper_pdflatex.lyx`](templates/lyx/paper_pdflatex.lyx) |
+| Global Install | All | `acadpaper-tds-v1.2.0.zip` | Unpack into `TEXMFHOME` (keeps `tex/latex/acadpaper/`; `acadpaper.module` is at `doc/latex/acadpaper/lyx/acadpaper.module`) |
 
-**Overleaf 3-Step Setup**: Upload `acadpaper-latex-xelatex-v1.1.1.zip` as a new project → open **Menu** and set **Compiler** to **`XeLaTeX`** → click **Recompile** (Overleaf invokes Biber automatically; if Yinshui fonts are not installed on the server, `cjkfont=auto` falls back to bundled open-source Fandol fonts).
+**Overleaf 3-Step Setup**: Upload `acadpaper-latex-xelatex-v1.2.0.zip` as a new project → open **Menu** and set **Compiler** to **`XeLaTeX`** → click **Recompile** (Overleaf invokes Biber automatically; if Yinshui fonts are not installed on the server, `cjkfont=auto` falls back to bundled open-source Fandol fonts). All 5 archives bundle the 2-page A4 quick-reference card `acadpaper-quick-reference.pdf`; the 16-page A4 visual field guide `acadpaper-visual-guide-v1.2.0.pdf` is attached separately on the GitHub Releases page.
 
 **Local build command** *(starter templates default to GB/T 7714-2015 `biblatex` + Biber; replace `biber` with `bibtex` if using `bib=natbib`)*:
 ```bash
@@ -105,9 +105,20 @@ The two highlights below are rendered under **XeLaTeX + Yinshui + Libertinus** (
 
 ---
 
-## Documentation and Included Examples
+## Documentation by Task and Included Examples
 
-- **Guides (Chinese)**: [LaTeX Guide](docs/user-guide.md), [LyX Guide](docs/lyx-guide.md), [Layouts & Specs](docs/layouts.md), and [Font Configuration](docs/fonts.md).
+| What You Want to Do | Start Here |
+|---|---|
+| Compile your first LaTeX draft & run the 5-minute verification lab | [LaTeX Guide (ZH) · Section 1](docs/user-guide.md#1-环境要求安装方式overleaf-与编译命令) |
+| Write in LyX 2.3 / 2.4, install `acadpaper.module`, or open red argument boxes | [LyX Guide (ZH)](docs/lyx-guide.md) |
+| Compare all 6 layouts (11 variants), 10 sRGB palettes, and layout watch-outs | [Layouts & Specs (ZH)](docs/layouts.md) |
+| Switch CJK / KaiTi / Latin / math fonts (`songhei`, `kaifont=kaiti`, `adobe`, `minion`) | [Font Configuration (ZH)](docs/fonts.md) |
+| Look up all 25 preamble options, syntax rules, or migration checklists | [LaTeX Guide (ZH) · Section 2](docs/user-guide.md#2-导言区-25-项选项速查表) |
+| Import Stata `esttab` / R `modelsummary` tables and `acadfig-stata` figures | [LaTeX Guide (ZH) · Section 6](docs/user-guide.md#6-实证回归表statar-导出脚本longtable-与-acadfig-stata-插图) |
+| Switch double-blind review, landscape wide tables, or back-matter statements | [LaTeX Guide (ZH) · Section 7](docs/user-guide.md#7-双盲评审横向宽表要点框与文末声明) |
+| Diagnose build errors (4-step check), review submission list, or inspect `.sty` modules | [LaTeX Guide (ZH) · Sections 8–9](docs/user-guide.md#8-常见报错与排查速查表) |
+| Print or keep offline manuals (2-page cheat sheet / 16-page visual guide) | Bundled `acadpaper-quick-reference.pdf` in every release zip; standalone 16-page `acadpaper-visual-guide-v1.2.0.pdf` on Releases (sources in `manuals/`) |
+
 - **Templates and Examples**: [`templates/latex/paper_minimal_cover.tex`](templates/latex/paper_minimal_cover.tex), [`examples/disciplines/economics.tex`](examples/disciplines/economics.tex), [`management.tex`](examples/disciplines/management.tex), [`social_science.tex`](examples/disciplines/social_science.tex), [`empirical_workflow.tex`](examples/disciplines/empirical_workflow.tex) (with external multi-panel regression table and pure-TikZ two-panel plot), and the 10-component LyX module demo [`templates/lyx/paper_enhanced_xelatex.lyx`](templates/lyx/paper_enhanced_xelatex.lyx).
 
 ---
@@ -118,17 +129,17 @@ Only configurations actually tested locally or in CI are marked **Verified**. Un
 
 | Environment / Target | Engine / Editor | Font Configuration | Status | Notes |
 |---|---|---|---|---|
-| Windows 11 + TeX Live 2024 (LaTeX2e 2023-11-01p1, CTeX 2.5.10) | XeLaTeX (`ctexart`) | Yinshui 6-TTF direct (`yinshui-xe-direct`) | **Verified Locally (`v1.1.1`)** | All 11 variants, 57 targeted regression checks (blind metadata/bookmark scrubbing, moving arguments, table sizing, and pure-black prose), extended Latin/math fonts, 5 `corrsymbol` styles, 21 circled footnotes, and all 5 isolated release archives verified. |
+| Windows 11 + TeX Live 2024 (LaTeX2e 2023-11-01p1, CTeX 2.5.10) | XeLaTeX (`ctexart`) | Yinshui 6-TTF direct (`yinshui-xe-direct`) | **Verified Locally (`v1.2.0`)** | All 11 variants, 57 targeted regression checks, extended Latin/math fonts, 5 `corrsymbol` styles, 21 circled footnotes, 2-page quick card + 16-page visual guide builds, and all 5 isolated release archives verified. |
 | Windows 11 + TeX Live 2024 | XeLaTeX (`ctexart`) | Fandol (`cjkfont=fandol`) | **Compile & PyMuPDF PASS / Poppler GB1 Missing** | Local Windows Poppler lacks the `Adobe-GB1` language pack; PyMuPDF confirms all 5 Fandol faces and text extraction. |
-| Windows 11 + TeX Live 2024 | pdfLaTeX (`ctexart`) | Local `TEXMFCONFIG` Yinshui adapter / `windows` | **Verified Locally (`v1.1.1`)** | Local adapter provides true bold Song; upstream CTeX `zhmetrics`/`windows` maps bold Song to Hei (use XeLaTeX for guaranteed true bold Song). |
+| Windows 11 + TeX Live 2024 | pdfLaTeX (`ctexart`) | Local `TEXMFCONFIG` Yinshui adapter / `windows` | **Verified Locally (`v1.2.0`)** | Local adapter provides true bold Song; upstream CTeX `zhmetrics`/`windows` maps bold Song to Hei (use XeLaTeX for guaranteed true bold Song). |
 | Windows 11 + TeX Live 2024 | pdfLaTeX (`ctexart`) | `cjkfont=fandol` | **Expected Reject** | Direct pdfLaTeX does not support OpenType Fandol; the package stops with a clear error message. |
-| Windows 11 + LyX 2.4.4 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.1.1`)** | All 11 variants × 2 engines (22 exports, body hash byte-identical to master), in-place root enhanced template, and all 10 `acadpaper.module` components (incl. bookmark-safe `Acad Blind Redact`) verified. |
-| Windows 11 + LyX 2.3.5.2 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.1.1`)** | Isolated `-userdir` checks of standalone archives, `-E lyx` round-trip, `Format 66` `acadpaper.module`, and blind-bookmark redaction passed with zero stderr warnings. |
+| Windows 11 + LyX 2.4.4 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.2.0`)** | All 11 variants × 2 engines (22 exports, body hash byte-identical to master), in-place root enhanced template, all 10 `acadpaper.module` components, and real LyX 2.4 manual sample exports verified. |
+| Windows 11 + LyX 2.3.5.2 | XeLaTeX (`xetex`/`pdf4`) & pdfLaTeX (`pdflatex`/`pdf2`) | Same as above | **Verified Locally (`v1.2.0`)** | Isolated `-userdir` checks of standalone archives, `-E lyx` round-trip, `Format 66` `acadpaper.module`, and blind-bookmark redaction passed with zero stderr warnings. |
 | Windows 11 + TeX Live 2024 (Local Licensed) | XeLaTeX & pdfLaTeX | Yinshui / `songhei` / `adobe` (XeLaTeX) + `MinionPro` (+ `MyriadPro`) | **Verified Locally (PASS)** | Verified with no font substitution and zero fake-bold under `songhei`/`windows` on both engines; proprietary fonts are never bundled in this repository or release archives. |
-| Ubuntu Linux / Windows Server + TeX Live 2026 (GitHub Actions CI) | XeLaTeX / pdfLaTeX (`ctexart`) | Official `yinshui` (`cjkfont=yinshui` / `auto`) | **`v1.1.0` CI PASS / `v1.1.1` On Push** | Remote CI verified repository hygiene, all 11 layout variants, starter templates, and blind-metadata/bookmark regression checks on both Ubuntu and Windows Server (TeX Live 2026); `v1.1.1` keeps package typesetting logic unchanged and updates documentation and bundle guides. |
+| Ubuntu Linux / Windows Server + TeX Live 2026 (GitHub Actions CI) | XeLaTeX / pdfLaTeX (`ctexart`) | Official `yinshui` (`cjkfont=yinshui` / `auto`) | **`v1.1.1` CI PASS / `v1.2.0` On Push** | Remote CI verified repository hygiene, all 11 layout variants, starter templates, and blind-metadata/bookmark regression checks on both Ubuntu and Windows Server (TeX Live 2026); `v1.2.0` keeps package typesetting logic unchanged and adds the offline PDF manuals and documentation upgrades. |
 | macOS / Overleaf | Any | Any | **Unverified** | No native macOS or Overleaf end-to-end compile test has been run yet. |
 | External Uninvolved-Reader Blind Test & Physical Printout | — | — | **Unverified** | Current visual QA relies on high-DPI screen inspection and zero-chromatic `palette=mono` grayscale rendering; no external uninvolved-reader test or physical print proof has been run. |
-| Pure English `article` (`lang=en`) | Any | — | **Planned Future Release** | `v1.1.x` explicitly rejects `lang=en` and non-`ctexart` classes. |
+| Pure English `article` (`lang=en`) | Any | — | **Planned Future Release** | The current release explicitly rejects `lang=en` and non-`ctexart` classes. |
 
 ---
 

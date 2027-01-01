@@ -53,6 +53,13 @@
 
 ![XeLaTeX 与 pdfLaTeX 传统宋体黑体楷体（无伪粗体）并排对照](../examples/gallery/10_songhei_xe_vs_pdf.png)
 
+### 换机器与换引擎字体核对清单
+把稿件移到另一台电脑或切换 XeLaTeX / pdfLaTeX 编译后，建议按以下四条快速确认字体未跑偏：
+1. **查文档类选项**：确认首行 `\documentclass` 保留了 `UTF8,fontset=none`。
+2. **查日志回退提示**：在 TeX Live 2022–2025 或 Overleaf 上，默认 `cjkfont=auto` 提示找不到饮水字库并改用 Fandol / Windows 属于正常情况，不影响编译。
+3. **查 PDF 嵌入字体**：在终端运行 `pdffonts main.pdf`（或在 PDF 阅读器“文档属性 → 字体”查看），确认中英文字体已全部嵌入（`emb = yes`）且未出现意外替代。
+4. **目检标题与粗体**：放大查看一级节标题与表头，确认笔画边缘清晰，没有因缺少粗体字重导致的描边发虚伪粗体。
+
 ---
 
 ## 2. 西文正文、无衬线与数学字体选项

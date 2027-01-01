@@ -2,6 +2,20 @@
 
 All notable changes to `acadpaper` are documented in this file.
 
+## [1.2.0] - 2027-01-01
+
+Documentation and offline-manual milestone release (no changes to `.sty` typesetting logic or layout geometry). Introduces a three-tier documentation system—upgraded task-oriented Markdown docs, a bundled 2-page A4 double-sided printable quick-reference card PDF, and a standalone 16-page A4 visual field guide PDF built automatically from real compiled templates and LyX 2.4 exports.
+
+### Added
+- **A4 Double-Sided Quick-Reference Card (`manuals/acadpaper-quick-reference.tex`, strictly 2 pages)**: bundled as `acadpaper-quick-reference.pdf` inside all 5 release archives (`doc/latex/acadpaper/` in TDS and archive root in all 4 standalone bundles) and linked from every `START_HERE.md`. Page 1 covers LaTeX three-layer setup, compile commands, 6 layouts/10 palettes, 4 copy-paste preamble recipes, and core body commands; Page 2 covers LyX 2.3/2.4 setup, all 10 `acadpaper.module` components with exact `Alt+X` commands, a TikZ float-nesting schematic, a 4-step troubleshooting check, top-6 errors, and a 5-item pre-submission checklist.
+- **16-Page A4 Visual Field Guide (`manuals/acadpaper-visual-guide.tex`, standalone GitHub Release reading PDF `acadpaper-visual-guide-v1.2.0.pdf`)**: comfortable 10 pt reading edition (8 duplex A4 sheets) featuring clickable page links, 2×2 large full-page layout showcases across 2 pages, 2×2 zoomed minimal/refined/mono crops, 10 exact sRGB palette swatches, 2×2 font comparisons, title/circled-footnote zooms, theory/algorithm/bibliography/appendix crops, external Stata/R multi-panel regression table & narrow `acadtablebox` examples, two-panel figures & 90-degree landscape wide table, public vs. double-blind comparisons & 5-item verification checklist, dedicated LyX 2.3/2.4 component table & real LyX 2.4.4 exported samples, a 4-step troubleshooting guide, and the 15-module + 25-option index.
+- **Automated Single-Source Manual Builder (`scripts/build_manuals.py`)**: dynamically reads version from `acadpaper.sty`, compiles and SHA-256-caches all 15 real template/example/LyX-2.4 samples, resolves content-anchored PDF page numbers via PyMuPDF (`anchors.tex` + `manual_manifest.json`), and enforces exact page counts (`2` / `16`), zero missing glyphs, zero `> 2 pt` Overfull warnings, clean `pdffonts` embedding/ToUnicode extraction, and zero broken internal PDF links.
+
+### Changed
+- **Task-oriented Markdown documentation upgrades (`README.md`, `README_en.md`, `docs/user-guide.md`, `docs/lyx-guide.md`, `docs/layouts.md`, `docs/fonts.md`)**: added quick-lookup routing tables, three-layer (`ctexart`/`acadpaper`/external) & LyX file-role tables, 5-minute hands-on exercises, syntax legends, layout/engine migration impact tables, `Alt+X` `flex-insert`/`inset-dissolve` commands, 4-step troubleshooting guides with CLI environment checks, pre-submission/cross-version checklists, and the 15-module source index while preserving all prior anchors.
+- **Release packaging (`scripts/build_release.py`)**: bundles and SHA-256-verifies `acadpaper-quick-reference.pdf` inside all 5 release zips and packages `acadpaper-visual-guide-v1.2.0.pdf` alongside them in `dist/` and `SHA256SUMS.txt`.
+- **Single-source version bump to `1.2.0`**: updated all 15 `.sty` `\ProvidesPackage` headers (`2027/01/01 v1.2.0`), starter template headers, and release assets.
+
 ## [1.1.1] - 2026-12-30
 
 Maintenance release focused on documentation accuracy, release-bundle onboarding guides, plain-Chinese readability, and preview gallery consistency (no changes to package typesetting or layout geometry).

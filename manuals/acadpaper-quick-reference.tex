@@ -1,0 +1,239 @@
+% !TeX program = xelatex
+% acadpaper A4 Double-Sided Quick-Reference Card (strictly 2 pages).
+% Compiled via: python scripts/build_manuals.py --target quick
+\documentclass[9pt,a4paper,UTF8,fontset=none,oneside]{ctexart}
+\usepackage[a4paper,left=11.5mm,right=11.5mm,top=10.5mm,bottom=10.5mm,headheight=12pt,headsep=2.8mm,footskip=5.2mm]{geometry}
+\input{parts/acadpaper-manual-layout.tex}
+\IfFileExists{version.tex}{\input{version.tex}}{}
+\IfFileExists{anchors.tex}{\input{anchors.tex}}{}
+
+\renewcommand{\ManualHeaderTitle}{A4 双面速查卡（第 1 页：LaTeX / 第 2 页：LyX 与报错排查）}
+\hypersetup{
+  pdftitle={acadpaper A4 双面速查卡（LaTeX 与 LyX）},
+  pdfsubject={acadpaper 常用版式、色板、字体、导言区配置、LyX 10 项组件与常见报错排查},
+  pdfauthor={acadpaper}
+}
+
+\linespread{1.12}
+\setlength{\parskip}{1.2pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.8pt,topsep=1.0pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=0.8pt,topsep=1.0pt,parsep=0pt}
+
+\begin{document}
+\markboth{第 1 页 · LaTeX 速查}{第 1 页 · LaTeX 速查}
+
+% ==================== PAGE 1: LATEX QUICK REFERENCE ====================
+\thispagestyle{fancy}
+\noindent\begin{minipage}[c]{0.64\linewidth}\vspace{0pt}
+  {\footnotesize\sffamily\bfseries\color{ManAction}ACADPUB SUITE\enspace /\enspace \MakeUppercase{acadpaper}\ \ManualVersion}\par\vspace{0.5mm}
+  {\fontsize{17.0pt}{19.8pt}\selectfont\sffamily\bfseries\color{ManInk}LaTeX 与 LyX 双面速查卡}\par\vspace{0.5mm}
+  {\fontsize{7.9pt}{10.5pt}\selectfont\color{ManMuted}面向经济学、管理学与社会科学中文及双语论文（最低 TeX Live 2022，支持 XeLaTeX、pdfLaTeX 与 LyX 2.3/2.4）。单页正反打印即可放在手边随时查阅。}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}\vspace{0pt}
+  \ManualMiniThumb{0.315}{thumb-academy}{academy（默认）}\hfill
+  \ManualMiniThumb{0.315}{thumb-swiss}{swiss / refined}\hfill
+  \ManualMiniThumb{0.315}{thumb-minimal}{minimal 封面}
+\end{minipage}\par\vspace{0.2mm}
+
+\ManualSection{一、三层分工、安装原则与编译命令（首推 XeLaTeX）}{sec:q-env}
+\noindent\begin{minipage}[t]{0.495\linewidth}\vspace{0pt}
+  \fontsize{7.5pt}{10.0pt}\selectfont\raggedright
+  \textbf{\color{ManStruct}三层分工（写选项勿跨层）}：
+  \begin{itemize}
+    \item \textbf{文档类}：\MC{\textbackslash documentclass[11pt,a4paper,UTF8,fontset=none]\{ctexart\}}（漏 \MC{fontset=none} 会引起字体冲突）。
+    \item \textbf{宏包主层}：全部 25 项设置写在 \MC{\textbackslash usepackage[...]\{acadpaper\}}；\textbf{勿再加载} \MC{setspace}、\MC{zhlineskip} 或重配 \MC{geometry}/\MC{hyperref}。
+    \item \textbf{外部扩展}：按需追加 \MC{siunitx}、\MC{subcaption}、\MC{longtable}、\MC{bicaption}。
+  \end{itemize}
+  \textbf{\color{ManAction}移动文件提醒}：独立包内含 15 个 \MC{acadpaper*.sty}；移走 \MC{.tex} 须同拷这 15 个文件，或用 \MC{tds.zip} 解压到 \MC{TEXMFHOME} 后跑 \MC{mktexlsr}。
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\vspace{0pt}
+  \ManualCodeStrip{本机编译（国标 biblatex 默认用 Biber；natbib 换 bibtex）}{%
+    latexmk -xelatex paper\_xelatex.tex\quad \% 推荐一步收敛\\
+    xelatex paper\_xelatex\ →\ biber\ →\ xelatex ($\times$2)\\
+    latexmk -pdf paper\_pdflatex.tex\quad \% 仅 Windows pdfLaTeX%
+  }\par\vspace{0.8mm}
+  {\fontsize{7.4pt}{9.8pt}\selectfont\raggedright\textbf{\color{ManAction}Overleaf 三步}：上传 \MC{acadpaper-latex-xelatex-*.zip} → 左上角 \textbf{Menu} 将 \textbf{Compiler} 改为 \textbf{XeLaTeX} → \textbf{Recompile}（缺饮水字体时 \MC{cjkfont=auto} 自动改用开源 Fandol 并正常生成 PDF）。}
+\end{minipage}\par
+
+\ManualSection{二、六套版式（11 种组合）与十套 sRGB 色板速查}{sec:q-layouts}
+\begin{ManualDenseTable}[7.2pt]
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\linewidth}{@{} l l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.25\linewidth} @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 版式 \MC{layout} & \sffamily\bfseries 有效 \MC{ornament} & \sffamily\bfseries 色板/链接 & \sffamily\bfseries 视觉与结构特点（统一纯黑正文与宋体/楷体层级） & \sffamily\bfseries 使用注意事项 \\
+  \midrule
+  \MC{academy}（\textbf{默}） & \MC{minimal}（默）/\MC{refined} & \MC{cobalt}/\MC{dual} & 居中传统衬线、钴蓝标题与 32 mm 短横线、灰紫内链；修饰版加浅蓝/淡紫底纹 & 长题名设简短 \MC{shorttitle} \\
+  \MC{oxford} & \MC{minimal}（默）/\MC{refined} & \MC{oxblood}/\MC{mono} & 纯黑标题与正文、32 mm 深红短横线、无节下划线、无侧线摘要 & 英文摘要横线紧凑，查页尾留白 \\
+  \MC{classic} & \MC{refined}（默）/\MC{minimal} & \MC{navy}/\MC{dual} & 国内经管期刊传统藏青配色，修饰版带浅底与节下细线，简约版留左侧细线 & 左右边距 23.5 mm，查 7 列以上宽表 \\
+  \MC{minimal} & 仅 \MC{minimal} & \MC{ocean}/\MC{mono} & 独立无框封面页（摘要后换页）、159 mm 版心、无页眉、2 em 无框定理 & \textbf{无摘要须设 \MC{coverabstract=false}} \\
+  \MC{moss} & \MC{minimal}（默）/\MC{refined} & \MC{moss}/\MC{mono} & 页顶左 30\% 深绿粗线 + 右 70\% 浅灰细线，标题左齐，修饰版加浅灰绿底纹 & 左对齐长单位名建议用 \MC{\textbackslash\textbackslash} 换行 \\
+  \MC{swiss} & \MC{minimal}（默）/\MC{refined} & \MC{indigo}/\MC{dual} & 深蓝灰与暗紫红双色、一级节外侧短竖条\thinspace{\color{ManStruct}\rule[-0.12ex]{2.0pt}{0.88em}}\thinspace、浅灰 \MC{|} 分隔，修饰版浅底栏 & 窄表或双语长表题查 \MC{|} 后折行 \\
+  \bottomrule
+\end{tabularx}
+\end{ManualDenseTable}
+{\fontsize{7.2pt}{9.6pt}\selectfont\raggedright\textbf{\color{ManStruct}十套 sRGB 色板}（\MC{palette=}）：\MC{cobalt}（钴蓝）· \MC{oxblood}（深红）· \MC{navy}（藏青）· \MC{ocean}（海蓝）· \MC{moss}（深绿）· \MC{indigo}（深蓝灰）· \MC{pine}（松绿）· \MC{plum}（灰紫）· \mbox{\MC{graphite}（石墨）}· \MC{mono}（纯灰度打印，零彩色像素）。\textbf{链接模式} \MC{linkmode=auto|mono|dual|black}（\MC{black} 仅将链接字改纯黑，保留版式彩线）。\par}
+
+\ManualSection{三、四组常用导言区配置（直接复制，保留国标 biblatex）}{sec:q-recipes}
+\noindent\begin{minipage}[t]{0.492\linewidth}\vspace{0pt}
+  \ManualCodeStrip{1. 默认学院钴蓝简约版（全平台开源）}{%
+    \textbackslash usepackage[layout=academy,ornament=minimal,cjkfont=auto,\\
+    \ \ font=libertinus,bib=biblatex,bibstyle=gb7714-2015ay]\{acadpaper\}\\
+    \textbackslash addbibresource\{refs.bib\}%
+  }\par\vspace{0.8mm}
+  \ManualCodeStrip{3. 双盲审稿版（加 anonymous=true，不改正文）}{%
+    \textbackslash usepackage[layout=academy,anonymous=true,bib=biblatex,\\
+    \ \ bibstyle=gb7714-2015ay]\{acadpaper\}\ \textbackslash addbibresource\{refs.bib\}\\
+    \% \textbackslash acadblind[【匿名】]\{原文\}；\textbackslash begin\{acadstatement\}[blindhide]\{致谢\}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\linewidth}\vspace{0pt}
+  \ManualCodeStrip{2. 传统“宋体+黑体+楷体”（双引擎无伪粗体）}{%
+    \textbackslash usepackage[layout=academy,cjkfont=songhei,font=stix2,\\
+    \ \ bib=biblatex,bibstyle=gb7714-2015ay]\{acadpaper\}\\
+    \% 换楷体 kaifont=kaiti；定理宋体 thmfont=song；Adobe：cjkfont=adobe%
+  }\par\vspace{0.8mm}
+  \ManualCodeStrip{4. 实证回归宽表、$90^\circ$ 横向页与多面板子图}{%
+    \textbackslash usepackage[layout=moss,ornament=refined,landscape=true,\\
+    \ \ appendixnum=all,bib=biblatex,bibstyle=gb7714-2015ay]\{acadpaper\}\\
+    \textbackslash usepackage\{siunitx,subcaption\}\ \textbackslash providecommand\{\textbackslash sym\}[1]\{\#1\}%
+  }
+\end{minipage}\par
+
+\ManualSection{四、正文核心命令与环境速查}{sec:q-cmds}
+\begin{ManualDenseTable}[7.1pt]
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.415\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 功能类别 & \sffamily\bfseries 命令或环境语法 & \sffamily\bfseries 关键规则与提示 \\
+  \midrule
+  元数据与作者 & \MC{\textbackslash acadsetup\{shorttitle, affiliation, authornote, keywords, jel\}} & 留空自动隐藏；\MC{\textbackslash thanks} 已附星号（\MC{corrsymbol=}）勿与 \MC{\textbackslash acadcorr} 叠用；身份信息勿写入 \MC{extrafields} \\
+  交叉引用 & \MC{\textbackslash acadref\{表\}\{tab:1\}} / \MC{\textbackslash eqref\{eq:1\}} & 中文称谓与编号整段可点；XeLaTeX 自动补字距；\MC{\textbackslash eqref} 统一半角 \MC{(1)} \\
+  理论与算法 & \MC{assumption}/\MC{theorem}/\MC{proposition}/\MC{hypothesis}/\MC{proof}；\MC{acadalgorithm} & 假设/定理/命题/假说默认楷体，定义/例/注/证明保持宋体；无编号加 \MC{*}；算法支持跨页与嵌套列表 \\
+  英文摘要 & \MC{\textbackslash begin\{acadenabstract\}[JEL Classification]\{题名\}\{词\}\{类\}} & 第 3、4 参数不可省略，无分类行时传空花括号 \MC{\{\}} 自动隐藏整行 \\
+  实证回归表 & \MC{acadenhancedtable}（\MC{\textbackslash acadtablecolor}/\MC{\textbackslash acadrowhead}）；\MC{\textbackslash acadpanelhead}/\MC{\textbackslash acadpanel} & 简约版自动退回白底三线；\MC{\textbackslash acadrowhead} 列格式首尾勿写 \MC{@\{\}}；定性楷体表用 \MC{\textbackslash acadtblkai} \\
+  表注与窄表 & \MC{\textbackslash acadtablenote[前缀]\{...\}} / \MC{\textbackslash acadfignote}；\MC{acadtablebox}/\MC{acadfigurebox} & 自动测宽并与图表左/中/右对齐；导言区 \MC{\textbackslash acadSetNoteColor\{black\}} 同步改标签与正文为纯黑 \\
+  双语题与长表 & \MC{\textbackslash acadbien[Table A1]\{English\}}；\MC{\textbackslash acadlongtablecontcaption}\allowbreak\MC{\{列\}\{题\}} & 不依赖外部宏包自动生成 \MC{Table N} / \MC{Figure N}；\MC{longtable} 续表标题自动匹配当前版式 \\
+  横向页与要点 & \MC{acadlandscape}（配 \MC{table[p]}）、\MC{acadcallout\{标题\}} 与 \MC{acadnonblind} & 横向页旋转 $90^\circ$ 且底边居中正向页码，要点框可跨页；\MC{\textbackslash acadblind} 内不可直接写 \MC{\textbackslash verb} \\
+  行距与附录 & \MC{\textbackslash acadSetBodySpread\{1.5\}} / \MC{\textbackslash acadtablesize} / \MC{\textbackslash acadappendix} & 改正文行距不影响公式/脚注/表格；\MC{\textbackslash acadappendix} 自动换页且仅调用一次 \\
+  \bottomrule
+\end{tabularx}
+\end{ManualDenseTable}
+
+% ==================== PAGE 2: LYX & TROUBLESHOOTING QUICK REFERENCE ====================
+\clearpage
+\markboth{第 2 页 · LyX 与报错排查}{第 2 页 · LyX 与报错排查}
+
+\ManualSection{五、LyX 2.3 / 2.4 关键设置与三种操作方式}{sec:q-lyx-setup}
+\noindent\begin{minipage}[t]{0.515\linewidth}\vspace{0pt}
+  \fontsize{7.6pt}{10.2pt}\selectfont\raggedright
+  \textbf{\color{ManStruct}新建空白文档五项关键设置}（基础模板已预设，\MC{\textbackslash lyxformat 544}）：
+  \begin{enumerate}
+    \item \textbf{文档类}：\MC{ctex-article}，自定义选项填 \MC{UTF8,fontset=none}，行距保持\textbf{单一（Single）}。
+    \item \textbf{字体}：XeLaTeX 勾选“使用非 TeX 字体”并设默认输出 \MC{PDF (XeTeX)}；pdfLaTeX 取消勾选并设 \MC{PDF (pdflatex)}。
+    \item \textbf{数学选项}：\MC{amsmath}、\MC{amssymb}、\MC{mathtools}、\MC{esint} 四项全部设为\textbf{不加载}。
+    \item \textbf{页边距与 PDF 属性}：保持勾选\textbf{默认边距}；取消勾选\textbf{使用 Hyperref 支持}。
+    \item \textbf{语言与文献}：全文保持\textbf{简体中文}（英文直接输入勿切语言）；参考文献选 \MC{Biblatex + gb7714-2015ay + biber}，导言区写 \MC{lyx} 且勿再写 \MC{bib=}。
+  \end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.468\linewidth}\vspace{0pt}
+  \ManualTipBox{三种插入方式与常用快捷键}{%
+    1.\ \textbf{复制现成整块（最稳）}：从 \MC{paper\_enhanced\_xelatex.lyx} 复制整套浮动体/算法再改字。\par
+    2.\ \textbf{菜单点选}：左上角段落样式（算法）或 \textbf{插入 → 自定义插入件}。\par
+    3.\ \textbf{\MC{Alt+X} 命令条}：输入下表 \MC{flex-insert ...} 直接插入；\MC{inset-dissolve} 去掉外框并保留正文。\par
+    \textbf{参数红框规则}：必填参数自动弹出，填完按右方向键 \MC{→} 跳出（勿按 Enter）；可选参数须将光标留在框内，点 \textbf{插入 → 参数名} 调出。\par
+    \textbf{常用快捷键}：\MC{Ctrl+R} 首次预览 · \MC{Ctrl+Shift+R} 刷新 · \MC{Ctrl+L} TeX 代码框（如 \MC{hypothesis}）· \textbf{视图 → 代码预览栏} 查导出 TeX。}
+\end{minipage}\par
+
+\ManualSection{六、可选增强模块 10 项可视化组件速查（\MC{acadpaper.module}，Format 66）}{sec:q-lyx-mod}
+\begin{ManualDenseTable}[7.2pt]
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}p{0.165\linewidth} >{\raggedright\arraybackslash}p{0.255\linewidth} >{\raggedright\arraybackslash}p{0.155\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \rowcolor{ManCard}\sffamily\bfseries 菜单项名称 & \sffamily\bfseries 编辑区显示标签 & \sffamily\bfseries \MC{Alt+X} 命令条指令 & \sffamily\bfseries 必填参数（自动出现） & \sffamily\bfseries 可选参数（框内点“插入 → …”）与用法说明 \\
+  \midrule
+  \MC{Acad Algorithm} & 段落样式 \MC{Acadpaper} & \MC{layout Acad\_Algorithm} & \MC{Algorithm Title} & \MC{Algorithm Label}（或在标题框末直接插标签） \\
+  \MC{Acad English Abstract} & \MC{Acad English Abstract} & \MC{flex-insert Acad\_English\_Abstract} & \MC{English Title / Keywords / Classification} & \MC{Class Label}（如 \MC{JEL Classification}；后两框留空隐藏） \\
+  \MC{Acad Table Note} & \MC{Table Note} & \MC{flex-insert Acad\_Table\_Note} & — & \MC{Prefix}（默认“注”；须放在表浮动体外框内） \\
+  \MC{Acad Figure Note} & \MC{Figure Note} & \MC{flex-insert Acad\_Figure\_Note} & — & \MC{Prefix}（默认“注”；须放在图浮动体外框内） \\
+  \MC{Acad Enhanced Table} & \MC{Acad Enhanced Table Scope} & \MC{flex-insert Acad\_Enhanced\_Table} & — & 仅包裹含 \MC{\textbackslash acadrowhead} 的浅底表头表格，普通表勿套用 \\
+  \MC{Acad Blind Redact} & \MC{Blind Redact} & \MC{flex-insert Acad\_Blind\_Redact} & — & 先拖选文字再插入；\MC{Replacement}（默认【匿名隐去】），书签安全 \\
+  \MC{Acad Landscape} & \MC{Acad Landscape Page} & \MC{flex-insert Acad\_Landscape} & — & 跨 2.3/2.4 自动载 \MC{pdflscape}；内部表选位置 \MC{p}、\textbf{勿勾旋转} \\
+  \MC{Acad BiCaption} & \MC{Bilingual Caption (EN)} & \MC{flex-insert Acad\_BiCaption} & — & \MC{Custom Label}；须放在 \MC{[表 1:]} 标题框外紧接其后 \\
+  \MC{Acad Statement} & \MC{Acad Statement} & \MC{flex-insert Acad\_Statement} & \MC{Statement Title} & \MC{Blind Flag} 填精确字样 \MC{blindhide} 随盲审隐藏（拼错会报错提醒） \\
+  \MC{Acad Callout} & \MC{Acad Callout} & \MC{flex-insert Acad\_Callout} & \MC{Callout Title} & 支持多段与跨页，样式随 6 套版式自动切换 \\
+  \bottomrule
+\end{tabularx}
+\end{ManualDenseTable}
+
+\ManualSection{七、LyX 表格浮动体嵌套结构与增强模块安装}{sec:q-lyx-nest}
+\noindent\begin{minipage}[t]{0.57\linewidth}\vspace{0pt}
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{ManRule}{white}{%
+    \resizebox{\dimexpr\linewidth-2\fboxrule\relax}{!}{%
+    \begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize\sffamily]
+      \fill[ManBg] (0,0) rectangle (108,42);
+      \fill[ManStruct!14!white] (0,36.2) rectangle (108,42);
+      \node[anchor=west,text=ManInk,font=\scriptsize\sffamily\bfseries] at (2.2,39.1) {LyX 编辑区：实证回归表浮动体标准顺序（双语题与表注须留在外框内）};
+      % Outer float box
+      \draw[ManWarn!75!white,line width=0.6pt,fill=white] (2.4,2.2) rectangle (105.6,34.4);
+      \node[anchor=west,text=ManWarn,font=\scriptsize\bfseries] at (4.0,32.0) {浮动体：表 (Float: Table)};
+      % 1. Caption
+      \draw[ManRule,fill=ManBg] (4.8,25.5) rectangle (103.2,29.8);
+      \node[anchor=west,text=ManInk] at (6.2,27.65) {1.\ \textbf{[表 1:]} 基准双重差分分面板回归结果\ \ {\color{ManMuted}[标签: tab:main]}};
+      % 2. BiCaption
+      \draw[ManCobalt!50!ManRule,fill=ManCard] (4.8,20.3) rectangle (103.2,24.4);
+      \node[anchor=west,text=ManStruct] at (6.2,22.35) {2.\ \textbf{[Bilingual Caption (EN)]} Baseline DID Panel Regressions\ \ {\color{ManMuted}(放表题框外)}};
+      % 3. Enhanced scope + Input
+      \draw[ManAction!70!ManRule,dashed,line width=0.55pt,fill=ManActionBg] (4.8,9.6) rectangle (103.2,19.2);
+      \node[anchor=west,text=ManAction,font=\scriptsize\bfseries] at (6.2,17.0) {3.\ [Acad Enhanced Table Scope]（仅当表内含 \textbackslash acadrowhead 时套用）};
+      \draw[ManRule,fill=white] (7.2,11.0) rectangle (100.8,15.3);
+      \node[anchor=west,text=ManInk] at (8.8,13.15) {插入 → 文件 → 子文档 → 选 \texttt{tables/reg\_main.tex}（改“所有文件”，选 Input）};
+      % 4. Table Note
+      \draw[ManRule,fill=ManBg] (4.8,3.8) rectangle (103.2,8.4);
+      \node[anchor=west,text=ManInk] at (6.2,6.1) {4.\ \textbf{[Table Note]} 括号内为聚类标准误；自动按上方表格宽度与位置对齐};
+    \end{tikzpicture}}%
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.415\linewidth}\vspace{0pt}
+  \fontsize{7.5pt}{10.1pt}\selectfont\raggedright
+  \textbf{\color{ManAction}安装 \MC{acadpaper.module} 三步（仅需一次）}：
+  \begin{enumerate}
+    \item 点 \textbf{帮助 → 关于 LyX} 查“用户目录”，将 \MC{acadpaper.module} 放入其 \MC{layouts/} 子目录（Win 2.4：\MC{\%APPDATA\%\textbackslash LyX2.4\textbackslash layouts\textbackslash}）。
+    \item 点 \textbf{工具 → 重新配置}，完成后\textbf{关闭并重启 LyX}。
+    \item 打开文档 → \textbf{文档 → 设置 → 模块} → 选 \MC{Acadpaper Enhanced Components} → \textbf{添加} → \textbf{确定}。
+  \end{enumerate}
+  \textbf{\color{ManStruct}跨版本协作}：LyX 2.4 默认保存为 \MC{620}；发给 LyX 2.3 合作者前点 \textbf{文件 → 导出 → LyX 2.3.x}，并同拷 \MC{refs.bib} 与 15 个 \MC{.sty}。
+\end{minipage}\par
+
+\ManualSection{八、按四步排查报错、常见 6 错与投稿前核对清单}{sec:q-trouble}
+\noindent\begin{minipage}[t]{0.595\linewidth}\vspace{0pt}
+  \begin{ManualDenseTable}[7.2pt]
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \rowcolor{ManCard}\sffamily\bfseries 常见报错或异常现象 & \sffamily\bfseries 原因与解决办法 \\
+    \midrule
+    \MC{File 'acadpaper.sty' not found} & 误下仓库 \MC{Code→ZIP} 或移 \MC{.tex} 漏拷 15 个 \MC{.sty}；改从 Releases 下独立包，或 TDS 解压后跑 \MC{mktexlsr} \\
+    \MC{Undefined \textbackslash addbibresource} & 改导言区时漏写了 \MC{bib=biblatex,bibstyle=gb7714-2015ay}；补回即可（用 \MC{natbib} 则删该行） \\
+    引用变粗体键名 / 页眉不更新 & 误跑 \MC{bibtex} 或只编了一遍；改用 \MC{latexmk -xelatex} 或按 \MC{xelatex → biber → xelatex}（再编 2 遍）跑全 \\
+    \MC{ctexart} 字体冲突 / 缺饮水 & \MC{\textbackslash documentclass} 漏 \MC{fontset=none}；旧版 TL/Overleaf 用 \MC{cjkfont=auto} 自动改用开源字体 \\
+    \MC{siunitx} \MC{S} 列报错 / \MC{\textbackslash sym} 未定义 & 表头、中文与 \MC{\{6,000\}} 用花括号括起；加 \MC{\textbackslash providecommand\{\textbackslash sym\}[1]\{\#1\}} \\
+    LyX 冲突 / 横表歪斜 / 盲审报错 & 关数学 4 项与 Hyperref、保默认边距；横表勿勾“旋转”；\MC{[blindhide]} 勿拼错，勿送审报错残余 PDF \\
+    \bottomrule
+  \end{tabularx}
+  \end{ManualDenseTable}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.388\linewidth}\vspace{0pt}
+  \ManualCallout{按四步排查报错（先分清环节再查表）}{%
+    \textbf{\color{ManWarn}1.\ 找不到文件/模块}：查 15 个 \MC{.sty}、\MC{kpsewhich -all acadpaper.sty} 与 LyX \MC{layouts/}。\par
+    \textbf{\color{ManWarn}2.\ 编辑器与编译顺序}：查 XeLaTeX + Biber 与 LyX 代码预览栏。\par
+    \textbf{\color{ManWarn}3.\ 编译中断}：先解决 \MC{.log} 第一条 \MC{!} 报错。\par
+    \textbf{\color{ManWarn}4.\ 版面不对}：删 \MC{setspace}/\MC{zhlineskip}，查 \MC{pdffonts}。}
+  \ManualTipBox{投稿前五项核对清单}{%
+    1.\ 搜删占位词（示例/某某/TODO）；\par
+    2.\ 双盲核查正文、书签、文档属性与外图；\par
+    3.\ 查日志无 \MC{Overfull} 与 \MC{[?]}；\par
+    4.\ 核对表内数值与正文、图形一致；\par
+    5.\ 合作者源码包同附 \MC{refs.bib} 与 15 个 \MC{.sty}。}
+\end{minipage}\par
+\end{document}

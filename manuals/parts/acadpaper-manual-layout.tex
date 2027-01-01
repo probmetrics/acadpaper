@@ -1,0 +1,378 @@
+% Shared A4 manual layout for acadpaper PDF quick-reference card (P1) and visual guide (P2).
+% Requires XeLaTeX + ctexart. Loaded only by parent files under manuals/.
+\usepackage{iftex}
+\ifXeTeX
+  % Use \IfFontExistsTF (probes TTFONTS & OS fonts), never \IfFileExists.
+  % Avoid Fandol .otf (missing /ToUnicode in PDF.js/Chromium viewers).
+  \IfFontExistsTF{YinshuiSong-Regular.ttf}{%
+    \setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+    \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+    \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}[Script=Default]%
+  }{%
+    \IfFontExistsTF{SimSun}{%
+      \setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]%
+      \setCJKsansfont{SimHei}%
+      \setCJKmonofont{FangSong}%
+    }{%
+      \setCJKmainfont{Noto Serif CJK SC}[BoldFont=Noto Sans CJK SC]%
+      \setCJKsansfont{Noto Sans CJK SC}%
+      \setCJKmonofont{Noto Sans Mono CJK SC}%
+    }%
+  }
+  \punctstyle{quanjiao}
+  \IfFontExistsTF{LibertinusSerif-Regular.otf}{%
+    \setmainfont{LibertinusSerif-Regular.otf}[BoldFont=LibertinusSerif-Bold.otf,ItalicFont=LibertinusSerif-Italic.otf]%
+    \setsansfont{LibertinusSans-Regular.otf}[BoldFont=LibertinusSans-Bold.otf]%
+    \setmonofont{LibertinusMono-Regular.otf}[Scale=0.82]%
+  }{%
+    \setmainfont{TeX Gyre Pagella}%
+    \setsansfont{TeX Gyre Heros}%
+    \setmonofont{Latin Modern Mono}[Scale=0.84]%
+  }
+\fi
+
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\IfFileExists{needspace.sty}{\usepackage{needspace}}{\newcommand{\needspace}[1]{}}
+\usepackage[colorlinks=true,bookmarksopen=true,unicode]{hyperref}
+
+% Safe Unicode arrows for clean CJK UI paths (文档 → 设置 → 模块)
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+
+% Cohesive scholarly palette derived from acadpaper's default cobalt theme (zero harsh red)
+\definecolor{ManInk}{HTML}{182233}
+\definecolor{ManStruct}{HTML}{2B3B7D}
+\definecolor{ManCobalt}{HTML}{3B4D9B}
+\definecolor{ManAction}{HTML}{2C6264}
+\definecolor{ManWarn}{HTML}{5E4B70}
+\definecolor{ManMuted}{HTML}{4F5B6B}
+\definecolor{ManRule}{HTML}{C5CCE2}
+\definecolor{ManBg}{HTML}{F5F7FC}
+\definecolor{ManCard}{HTML}{EEF2FA}
+\definecolor{ManActionBg}{HTML}{F3F7F7}
+\definecolor{ManWarnBg}{HTML}{F8F6FA}
+\definecolor{ManStep1}{HTML}{24316B}
+\definecolor{ManStep2}{HTML}{35498F}
+\definecolor{ManStep3}{HTML}{4D598C}
+\definecolor{ManStep4}{HTML}{5E4B70}
+
+\hypersetup{
+  linkcolor=ManStruct,
+  urlcolor=ManAction,
+  filecolor=ManAction
+}
+
+\color{ManInk}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.6em}
+
+% Single-source version & manifest-locked anchor fallbacks (overridden by _build/version.tex & anchors.tex)
+\providecommand{\ManualVersion}{v1.2.0}
+\providecommand{\ManualHeaderTitle}{acadpaper 使用手册}
+\providecommand{\AnchorPdf}[1]{}
+\providecommand{\AnchorPage}[1]{1}
+
+\AtEndDocument{\label{ManualLastPage}}
+
+% Running header & footer with space + version contract
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\textbf{\color{ManStruct}acadpaper}\enspace\color{ManMuted}\ManualHeaderTitle}
+\fancyhead[R]{\footnotesize\sffamily\color{ManMuted}\leftmark}
+\fancyfoot[L]{\scriptsize\sffamily\color{ManMuted}acadpaper \ManualVersion\quad /\quad XeLaTeX · pdfLaTeX · LyX 2.3/2.4\quad /\quad TeX Live 2022+}
+\fancyfoot[R]{\footnotesize\sffamily\bfseries\color{ManStruct}\thepage\ /\ \pageref*{ManualLastPage}}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ManRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.35pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{ManRule}\leaders\hrule height \footrulewidth\hfill}}
+
+% Compact semantic components (zero whatsit-after-heading gap; crisp hrule divider)
+\newcommand{\ManualSection}[2]{%
+  \par\vspace{2.2mm}\needspace{4.5\baselineskip}%
+  \phantomsection\addcontentsline{toc}{section}{#1}\label{#2}%
+  \noindent{\color{ManStruct}\rule[-0.18ex]{2.4pt}{1.02em}}\hspace{2.0mm}%
+  {\fontsize{9.6pt}{11.5pt}\selectfont\sffamily\bfseries\color{ManInk}#1}\par\nopagebreak[4]%
+  \nointerlineskip\vskip 1.0mm{\color{ManRule}\hrule height 0.45pt}\nopagebreak[4]\vskip 1.5mm%
+}
+
+\newcommand{\ManualSubSection}[1]{%
+  \par\vspace{1.5mm}\needspace{3.5\baselineskip}\noindent%
+  {\small\sffamily\bfseries\color{ManStruct}#1}\par\nopagebreak[4]\vspace{0.5mm}%
+}
+
+\newcommand{\ManualExample}[1]{%
+  \par\vspace{1.4mm}\needspace{3.5\baselineskip}\noindent%
+  {\sffamily\bfseries\footnotesize\color{ManAction}\rule[0.24ex]{1.05em}{1.8pt}\enspace#1}\par\nopagebreak[4]\vspace{0.5mm}%
+}
+
+\newenvironment{ManualDenseTable}[1][7.4pt]{%
+  \par\vspace{0.5mm}\noindent\begingroup
+  \linespread{1.0}\fontsize{#1}{9.4pt}\selectfont
+  \setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}%
+  \setlength{\extrarowheight}{0.8pt}%
+  \renewcommand{\arraystretch}{1.12}\ignorespaces%
+}{%
+  \endgroup\par\vspace{0.6mm}%
+}
+
+\DefineVerbatimEnvironment{ManualCode}{Verbatim}{%
+  fontsize=\fontsize{7.7pt}{10.1pt}\selectfont,
+  formatcom=\color{ManInk},
+  frame=leftline,
+  rulecolor=\color{ManCobalt!72},
+  framerule=1.4pt,
+  framesep=4pt,
+  xleftmargin=5pt,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={},
+  baselinestretch=1.0
+}
+
+\newcommand{\ManualCodeStrip}[2]{%
+  \noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.35pt}%
+  \fcolorbox{ManRule}{ManBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManCobalt}\vrule width 2.0pt}%
+      \hskip 1.9mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.0pt-3.8mm\relax}%
+        \vspace{0.9mm}%
+        {\fontsize{7.3pt}{9.0pt}\selectfont\sffamily\bfseries\color{ManAction}#1\par}\vspace{0.45mm}%
+        {\linespread{1.0}\fontsize{6.9pt}{9.4pt}\selectfont\ttfamily\raggedright\color{ManInk}#2\par}%
+        \vspace{0.9mm}%
+      \end{minipage}\hfil}}%
+}
+
+\newcommand{\ManualCallout}[2]{%
+  \par\vspace{0.7mm}\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{ManWarn!28!ManRule}{ManWarnBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManWarn}\vrule width 2.2pt}%
+      \hskip 2.2mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.2pt-4.4mm\relax}%
+        \vspace{1.05mm}%
+        {\fontsize{7.8pt}{9.8pt}\selectfont\sffamily\bfseries\color{ManWarn}#1\par}\vspace{0.5mm}%
+        {\linespread{1.0}\fontsize{7.4pt}{10.2pt}\selectfont\raggedright\setlength{\parskip}{1.4pt}\color{ManInk}#2\par}%
+        \vspace{1.05mm}%
+      \end{minipage}\hfil}}\par\vspace{0.7mm}%
+}
+
+\newcommand{\ManualTipBox}[2]{%
+  \par\vspace{0.7mm}\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{ManAction!35!ManRule}{ManActionBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManAction}\vrule width 2.2pt}%
+      \hskip 2.2mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.2pt-4.4mm\relax}%
+        \vspace{1.05mm}%
+        {\fontsize{7.8pt}{9.8pt}\selectfont\sffamily\bfseries\color{ManAction}#1\par}\vspace{0.5mm}%
+        {\linespread{1.0}\fontsize{7.4pt}{10.2pt}\selectfont\raggedright\setlength{\parskip}{1.4pt}\color{ManInk}#2\par}%
+        \vspace{1.05mm}%
+      \end{minipage}\hfil}}\par\vspace{0.7mm}%
+}
+
+\newcommand{\ManualMiniThumb}[3]{%
+  \begin{minipage}[t]{#1\linewidth}\vspace{0pt}\centering
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+    \fcolorbox{ManRule}{white}{\includegraphics[page=\AnchorPage{#2},width=\dimexpr\linewidth-2\fboxrule\relax]{\AnchorPdf{#2}}}\par\vspace{0.5mm}%
+    {\linespread{1.0}\fontsize{6.7pt}{8.4pt}\selectfont\sffamily\color{ManMuted}#3}\par
+  \end{minipage}%
+}
+
+% CRITICAL: \leavevmode prevents color whatsit from inserting a phantom blank line at top of p{}/X table cells;
+% \texorpdfstring ensures clean PDF bookmarks when \MC appears inside section titles.
+\newcommand{\MC}[1]{\texorpdfstring{\leavevmode\textcolor{ManStruct}{\ttfamily #1}}{#1}}
+
+% ============================================================================
+% P2 Visual Field Guide additive components (never modifies P1 quick-card macros)
+% ============================================================================
+\newcommand{\ManualPageBanner}[4]{%
+  \clearpage
+  \phantomsection\addcontentsline{toc}{section}{#1\texorpdfstring{\enspace}{ }#2}\label{#4}%
+  \markboth{#1}{#1}%
+  \noindent{\color{ManStruct}\rule[-0.18ex]{2.8pt}{1.15em}}\hspace{2.2mm}%
+  {\fontsize{7.8pt}{9.5pt}\selectfont\sffamily\bfseries\color{ManAction}#1}\hspace{2.2mm}%
+  {\fontsize{12.8pt}{15.2pt}\selectfont\sffamily\bfseries\color{ManInk}#2}\par\nopagebreak[4]%
+  \vspace{0.7mm}{\fontsize{8.0pt}{10.8pt}\selectfont\color{ManMuted}#3\par}\nopagebreak[4]%
+  \nointerlineskip\vskip 1.1mm{\color{ManRule}\hrule height 0.55pt}\nopagebreak[4]\vskip 2.0mm%
+}
+
+\newcommand{\ManualSubHead}[1]{%
+  \par\vspace{1.8mm}\needspace{3.5\baselineskip}\noindent%
+  {\color{ManStruct}\rule[-0.08ex]{1.8pt}{0.88em}}\hspace{1.6mm}%
+  {\fontsize{8.7pt}{10.8pt}\selectfont\sffamily\bfseries\color{ManStruct}#1\par}\nopagebreak[4]\vspace{0.7mm}%
+}
+
+\newcommand{\ManualFullPageCard}[3]{%
+  \begin{minipage}[t]{#1\linewidth}\vspace{0pt}%
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+    \fcolorbox{ManRule}{white}{%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule\relax}%
+        \centering
+        \includegraphics[page=\AnchorPage{#2},width=\linewidth]{\AnchorPdf{#2}}\par
+        \nointerlineskip{\color{ManRule}\hrule height 0.35pt}%
+        \colorbox{ManBg}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+          \hspace{1.8mm}\rule[-0.45ex]{0pt}{2.3ex}{\fontsize{7.0pt}{8.8pt}\selectfont\sffamily\color{ManInk}#3}\hfill}}%
+      \end{minipage}}%
+  \end{minipage}%
+}
+
+\newcommand{\ManualCropCard}[4][0mm 0mm 0mm 0mm]{%
+  \begin{minipage}[t]{#2\linewidth}\vspace{0pt}%
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+    \fcolorbox{ManRule}{white}{%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule\relax}%
+        \centering
+        \includegraphics[page=\AnchorPage{#3},trim=#1,clip,width=\linewidth]{\AnchorPdf{#3}}\par
+        \nointerlineskip{\color{ManRule}\hrule height 0.35pt}%
+        \colorbox{ManBg}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+          \hspace{1.8mm}\rule[-0.45ex]{0pt}{2.3ex}{\fontsize{7.0pt}{8.8pt}\selectfont\sffamily\color{ManInk}#4}\hfill}}%
+      \end{minipage}}%
+  \end{minipage}%
+}
+
+\newcommand{\ManualSwatchChip}[1]{%
+  \leavevmode\begingroup\definecolor{man@sw}{HTML}{#1}%
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{ManRule}{man@sw}{\rule{0pt}{1.55ex}\hspace{3.6mm}}%
+  \endgroup%
+}
+
+\newcommand{\ManualGoPage}[2]{%
+  \hyperref[#1]{\textcolor{ManStruct}{\sffamily\bfseries 第~\pageref*{#1}~页}\enspace\textcolor{ManMuted}{\scriptsize(#2)}}%
+}
+
+% ============================================================================
+% Dedicated Reading-Edition Macros for Visual Field Guide (10pt base; NEVER
+% affects the compact 2-page quick-reference card above)
+% ============================================================================
+\newcommand{\GuidePageBanner}[4]{%
+  \clearpage
+  \phantomsection\addcontentsline{toc}{section}{#1\texorpdfstring{\enspace}{ }#2}\label{#4}%
+  \markboth{#1}{#1}%
+  \noindent{\color{ManStruct}\rule[-0.20ex]{3.0pt}{1.22em}}\hspace{2.5mm}%
+  {\fontsize{8.8pt}{10.5pt}\selectfont\sffamily\bfseries\color{ManAction}#1}\hspace{2.5mm}%
+  {\fontsize{13.8pt}{16.5pt}\selectfont\sffamily\bfseries\color{ManInk}#2}\par\nopagebreak[4]%
+  \vspace{1.0mm}{\fontsize{8.8pt}{12.4pt}\selectfont\color{ManMuted}#3\par}\nopagebreak[4]%
+  \nointerlineskip\vskip 1.5mm{\color{ManRule}\hrule height 0.6pt}\nopagebreak[4]\vskip 2.6mm%
+}
+
+\newcommand{\GuideSubHead}[1]{%
+  \par\vspace{2.4mm}\needspace{3.5\baselineskip}\noindent%
+  {\color{ManStruct}\rule[-0.10ex]{2.2pt}{0.95em}}\hspace{2.0mm}%
+  {\fontsize{9.6pt}{12.2pt}\selectfont\sffamily\bfseries\color{ManStruct}#1\par}\nopagebreak[4]\vspace{1.0mm}%
+}
+
+\newenvironment{GuideTable}[1][8.7pt]{%
+  \par\vspace{0.8mm}\noindent\begingroup
+  \linespread{1.0}\fontsize{#1}{12.6pt}\selectfont
+  \setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}%
+  \setlength{\extrarowheight}{1.6pt}%
+  \renewcommand{\arraystretch}{1.26}\ignorespaces%
+}{%
+  \endgroup\par\vspace{1.2mm}%
+}
+
+\newcommand{\GuideCodeStrip}[2]{%
+  \noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{ManRule}{ManBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManCobalt}\vrule width 2.3pt}%
+      \hskip 2.5mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.3pt-5.0mm\relax}%
+        \vspace{1.4mm}%
+        {\fontsize{8.4pt}{10.5pt}\selectfont\sffamily\bfseries\color{ManAction}#1\par}\vspace{0.6mm}%
+        {\linespread{1.0}\fontsize{8.0pt}{11.2pt}\selectfont\ttfamily\raggedright\color{ManInk}#2\par}%
+        \vspace{1.4mm}%
+      \end{minipage}\hfil}}%
+}
+
+\newcommand{\GuideNoteBox}[2]{%
+  \par\vspace{1.2mm}\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{ManRule}{ManBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManCobalt}\vrule width 2.5pt}%
+      \hskip 2.8mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.5pt-5.6mm\relax}%
+        \vspace{1.6mm}%
+        {\fontsize{8.9pt}{11.2pt}\selectfont\sffamily\bfseries\color{ManStruct}#1\par}\vspace{0.7mm}%
+        {\linespread{1.0}\fontsize{8.5pt}{12.4pt}\selectfont\raggedright\setlength{\parskip}{1.8pt}\color{ManInk}#2\par}%
+        \vspace{1.6mm}%
+      \end{minipage}\hfil}}\par\vspace{1.2mm}%
+}
+
+\newcommand{\GuideCallout}[2]{%
+  \par\vspace{1.2mm}\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{ManWarn!28!ManRule}{ManWarnBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManWarn}\vrule width 2.5pt}%
+      \hskip 2.8mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.5pt-5.6mm\relax}%
+        \vspace{1.6mm}%
+        {\fontsize{8.9pt}{11.2pt}\selectfont\sffamily\bfseries\color{ManWarn}#1\par}\vspace{0.7mm}%
+        {\linespread{1.0}\fontsize{8.5pt}{12.4pt}\selectfont\raggedright\setlength{\parskip}{1.8pt}\color{ManInk}#2\par}%
+        \vspace{1.6mm}%
+      \end{minipage}\hfil}}\par\vspace{1.2mm}%
+}
+
+\newcommand{\GuideTipBox}[2]{%
+  \par\vspace{1.2mm}\noindent\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{ManAction!35!ManRule}{ManActionBg}{%
+    \hbox to \dimexpr\linewidth-2\fboxrule\relax{%
+      {\color{ManAction}\vrule width 2.5pt}%
+      \hskip 2.8mm%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule-2.5pt-5.6mm\relax}%
+        \vspace{1.6mm}%
+        {\fontsize{8.9pt}{11.2pt}\selectfont\sffamily\bfseries\color{ManAction}#1\par}\vspace{0.7mm}%
+        {\linespread{1.0}\fontsize{8.5pt}{12.4pt}\selectfont\raggedright\setlength{\parskip}{1.8pt}\color{ManInk}#2\par}%
+        \vspace{1.6mm}%
+      \end{minipage}\hfil}}\par\vspace{1.2mm}%
+}
+
+\newcommand{\GuideFullPageCard}[3]{%
+  \begin{minipage}[t]{#1\linewidth}\vspace{0pt}%
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+    \fcolorbox{ManRule}{white}{%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule\relax}%
+        \centering
+        \includegraphics[page=\AnchorPage{#2},width=\linewidth]{\AnchorPdf{#2}}\par
+        \nointerlineskip{\color{ManRule}\hrule height 0.35pt}%
+        \colorbox{ManBg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+          \vspace{1.0mm}%
+          {\linespread{1.0}\fontsize{7.8pt}{10.4pt}\selectfont\sffamily\raggedright\leftskip=2.0mm\rightskip=2.0mm\color{ManInk}#3\par}%
+          \vspace{1.0mm}%
+        \end{minipage}}%
+      \end{minipage}}%
+  \end{minipage}%
+}
+
+\newcommand{\GuideCropCard}[4][0mm 0mm 0mm 0mm]{%
+  \begin{minipage}[t]{#2\linewidth}\vspace{0pt}%
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}%
+    \fcolorbox{ManRule}{white}{%
+      \begin{minipage}{\dimexpr\linewidth-2\fboxrule\relax}%
+        \centering
+        \includegraphics[page=\AnchorPage{#3},trim=#1,clip,width=\linewidth]{\AnchorPdf{#3}}\par
+        \nointerlineskip{\color{ManRule}\hrule height 0.35pt}%
+        \colorbox{ManBg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+          \vspace{1.0mm}%
+          {\linespread{1.0}\fontsize{7.8pt}{10.4pt}\selectfont\sffamily\raggedright\leftskip=2.0mm\rightskip=2.0mm\color{ManInk}#4\par}%
+          \vspace{1.0mm}%
+        \end{minipage}}%
+      \end{minipage}}%
+  \end{minipage}%
+}
+
+\newcommand{\GuideGoPage}[2]{%
+  \hyperref[#1]{\textcolor{ManStruct}{\sffamily\bfseries 第~\pageref*{#1}~页}\enspace\textcolor{ManMuted}{\fontsize{7.8pt}{9.6pt}\selectfont(#2)}}%
+}

@@ -23,7 +23,9 @@
 - `templates/lyx/`: `\lyxformat 544` module-free starters, `paper_enhanced_xelatex.lyx`, `refs.bib`, and `modules/acadpaper.module` (`Format 66`, 10 visual components).
 - `examples/`: `showcase_body.tex`, `disciplines/` (4 field/empirical demos), `gallery/` (10 PNG previews).
 - `docs/`: `user-guide.md`, `lyx-guide.md`, `layouts.md`, `fonts.md` (Chinese primary; `README.md` is Chinese default, `README_en.md` is English).
-- `scripts/build_release.py`: builds TDS + 4 standalone archives with clean-directory unpack checks.
+- `manuals/`: shared A4 manual layout (`parts/acadpaper-manual-layout.tex`), 2-page double-sided quick-reference card (`acadpaper-quick-reference.tex`), and 16-page reading-edition visual field guide (`acadpaper-visual-guide.tex`).
+- `scripts/build_manuals.py`: single-source real-sample builder & PyMuPDF geometry/link/font verifier for both PDF manuals.
+- `scripts/build_release.py`: builds TDS + 4 standalone archives (each bundling `acadpaper-quick-reference.pdf`) + standalone `acadpaper-visual-guide-v<VER>.pdf` with clean-directory unpack checks.
 - `tests/`: `check_repo_hygiene.py`, `run_m1.py`, `run_m2.py`, `audit_pdf_fonts.py`.
 
 ## 4. Verification Commands
@@ -34,6 +36,6 @@
 - Release archives + clean unpack verification:
   `python scripts/build_release.py --dist dist/<run-id> --verify`
 
-## 5. Current Status & Next Steps (2026-12-30)
-- **Published**: tag `v1.0.0` (`edbb4cd`, never move/rewrite); tag `v1.1.0` (`df80939`, never move/rewrite, remote CI green); maintenance release `v1.1.1` (plain-Chinese documentation rewrite, code-to-docs parity & onboarding fixes, per-bundle `INSTALL_MODULE.md` / `START_HERE.md` fixes, gallery header parity refresh, single-source version `1.1.1` across 15 `.sty` files and 5 release zips, synced local `TEXMFHOME` & LyX 2.3/2.4).
-- **Next**: continue normal maintenance on `main` as requested; never move or rewrite published tags (`v1.0.0`, `v1.1.0`, `v1.1.1`).
+## 5. Current Status & Next Steps (2027-01-01)
+- **Published**: tag `v1.0.0` (`edbb4cd`), tag `v1.1.0` (`df80939`), tag `v1.1.1` (`4974788`), and tag `v1.2.0` (P0–P2 documentation & offline manual milestone: task-oriented Markdown upgrades, bundled 2-page A4 `acadpaper-quick-reference.pdf`, standalone 16-page A4 `acadpaper-visual-guide-v1.2.0.pdf`, `scripts/build_manuals.py`, single-source version `1.2.0` across 15 `.sty` files with zero typesetting changes). Never move or rewrite published tags.
+- **Next**: monitor remote CI on `v1.2.0`, collect user feedback on the new offline PDF manuals, and keep `v1.2.x` maintenance releases focused on documentation/packaging unless explicit typesetting changes are approved.
